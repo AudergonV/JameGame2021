@@ -23,7 +23,6 @@ var _target: Node2D
 ## Player touching the slime: hurt every frame.
 var _player: Player
 
-@onready var _global: Global = get_node("/root/Global")
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _wall_cast: RayCast2D = $WallCast
 @onready var _floor_cast: RayCast2D = $FloorCast
@@ -59,7 +58,7 @@ func _physics_process(_delta: float) -> void:
 			_prejump = true
 	if is_on_floor() and not _floor_cast.is_colliding():
 		direction = -direction
-	velocity.y += _global.gravity_scale
+	velocity.y += GamePhysics.GRAVITY
 	velocity.x = direction.x * speed
 	_animate()
 	move_and_slide()

@@ -30,7 +30,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible | fait |
 | [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible | fait |
 | [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen | fait |
-| [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |  |
+| [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen | fait |
 | [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |  |
 | [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |  |
 | [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |  |
@@ -211,6 +211,12 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
 
   La scène principale `main.tscn` garde la musique, le conteneur de niveau, le HUD et la couche des menus. Les 10 appels `get_node("/root/Global")` disparaissent.
 - **Résultat :** un niveau se lance seul avec F6, sans erreur, et chaque script déclare ce dont il dépend.
+- **Réalisation :**
+  - `SceneRouter` reprend le code de `SceneLoader` et de `Menu`. Dans `main.tscn`, `Level` et `Menus` sont de simples conteneurs que `main.gd` lui confie.
+  - Sans scène principale (F6), un niveau remplace la scène courante, la touche pause est ignorée et le retour au titre charge `main.tscn`. Le test automatique lance ainsi le niveau 1 seul et le suit jusqu'au niveau 2.
+  - La gravité (`gravity_scale`) devient la constante `GamePhysics.GRAVITY`, dans `common/`.
+  - Le laser sélectionné reste dans `LaserWeapon` : il passe dans `GameState` à l'étape 4.2, avec le HUD. D'ici là, le joueur, le laser et le stand joignent le HUD par son groupe (`UI.GROUP`), sans erreur s'il n'y en a pas.
+  - Godot compile un script lancé par `--script` avant que les noms des autoloads existent. Le test automatique et l'outil de captures sont donc découpés en un script de lancement (`smoke_test.gd`, `capture_docs.gd`) et un script d'étapes chargé ensuite. Les commandes ne changent pas.
 
 ### 4.2 HUD piloté par signaux
 

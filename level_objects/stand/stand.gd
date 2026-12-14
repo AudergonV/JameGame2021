@@ -37,7 +37,6 @@ const _MODULATE_OFF: Array[Color] = [
 
 var _took := false
 
-@onready var _global: Global = get_node("/root/Global")
 @onready var _stand: Sprite2D = $Stand
 @onready var _ball: Sprite2D = $Ball
 @onready var _animation_player: AnimationPlayer = $AnimationPlayer
@@ -59,6 +58,6 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 	_animation_player.play(_ANIM_PICKUP)
 	_stand.modulate = _MODULATE_OFF[color]
 	var weapon := color + 1
-	_global.toggle_weapon(weapon)
+	GameState.unlock_laser(weapon)
 	player.weapon.change_weapon(weapon)
-	_global.ui.show_text(_MESSAGES[color])
+	get_tree().call_group(UI.GROUP, "show_text", _MESSAGES[color])

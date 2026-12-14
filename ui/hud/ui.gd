@@ -2,6 +2,9 @@ class_name UI
 extends CanvasLayer
 ## In-game HUD: life bar, current laser and tutorial text box.
 
+## Group of the HUD, which the gameplay nodes call.
+const GROUP := &"hud"
+
 @export var speed_icon: Texture2D
 @export var jump_icon: Texture2D
 @export var gravity_icon: Texture2D
@@ -11,6 +14,10 @@ extends CanvasLayer
 @onready var _weapon_label: Label = $Control/%WeaponLabel
 @onready var _text_box: TextBox = $Control/%TextBox
 @onready var _life_bar: TextureProgressBar = $Control/%LifeBar
+
+
+func _enter_tree() -> void:
+	add_to_group(GROUP)
 
 
 ## Shows the icon and the name of the laser [param weapon], from 1 to 4.

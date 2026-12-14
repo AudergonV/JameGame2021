@@ -1,17 +1,15 @@
 [gd_scene format=3 uid="uid://cpnv3ae88h2xr"]
 
 [ext_resource type="AudioStream" uid="uid://euhs2qiogun2" path="res://assets/music/theme.wav" id="1"]
-[ext_resource type="PackedScene" uid="uid://miqiy8jhbqmm" path="res://main/scene_loader.tscn" id="2"]
 [ext_resource type="Texture2D" uid="uid://bs1eg11edqwh1" path="res://assets/sprites/ui/SpeedIcon.png" id="3"]
-[ext_resource type="Script" uid="uid://dy5vprel0bl5m" path="res://main/global.gd" id="4"]
+[ext_resource type="Script" uid="uid://dy5vprel0bl5m" path="res://main/main.gd" id="4"]
 [ext_resource type="Texture2D" uid="uid://b8g18myci5ngt" path="res://assets/sprites/ui/JumpIcon.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://b67tpmgr0e1ea" path="res://assets/sprites/ui/StickyIcon.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://dd2x6ctqafq08" path="res://assets/sprites/ui/GravityIcon.png" id="7"]
 [ext_resource type="Script" uid="uid://cpd61skh15o2s" path="res://ui/hud/ui.gd" id="8"]
 [ext_resource type="PackedScene" uid="uid://b7r7ywmp3iq4y" path="res://ui/hud/game_ui.tscn" id="9"]
-[ext_resource type="Script" uid="uid://c2x7fqgqjtejx" path="res://ui/menus/menu.gd" id="10"]
 
-[node name="Global" type="Node"]
+[node name="Main" type="Node"]
 script = ExtResource("4")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
@@ -20,7 +18,7 @@ volume_db = -3.586
 autoplay = true
 bus = "Music"
 
-[node name="SceneLoader" parent="." instance=ExtResource("2")]
+[node name="Level" type="Node2D" parent="."]
 
 [node name="UI" type="CanvasLayer" parent="."]
 layer = 0
@@ -32,6 +30,5 @@ sticky_icon = ExtResource("6")
 
 [node name="Control" parent="UI" instance=ExtResource("9")]
 
-[node name="Menu" type="CanvasLayer" parent="."]
+[node name="Menus" type="CanvasLayer" parent="."]
 process_mode = 3
-script = ExtResource("10")

@@ -44,7 +44,6 @@ var _life := 100
 var _floor_direction := Vector2.UP
 
 @onready var weapon: LaserWeapon = $Weapon
-@onready var _global: Global = get_node("/root/Global")
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _gravity_audio: AudioStreamPlayer2D = $Gravity
@@ -82,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		else:
 			_sticky = false
 	if not _sticky:
-		velocity.y += gravity * _global.gravity_scale
+		velocity.y += gravity * GamePhysics.GRAVITY
 	_animate()
 	up_direction = _floor_direction
 	move_and_slide()
@@ -237,7 +236,7 @@ func _set_hit_strength(value: float) -> void:
 
 func _update_life(offset := 0) -> void:
 	_life += offset
-	_global.ui.set_life(_life)
+	get_tree().call_group(UI.GROUP, "set_life", _life)
 
 
 ## Adds an effect (particles, sound) at the player's position.

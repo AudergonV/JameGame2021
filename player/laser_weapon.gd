@@ -19,7 +19,6 @@ var _hflipped := false
 var _vflipped := false
 var _tween: Tween
 
-@onready var _global: Global = get_node("/root/Global")
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _lasers: Array[Line2D] = [$BlueLaser, $GreenLaser, $PurpleLaser, $RedLaser]
 @onready var _arms: Array[Sprite2D] = [$BlueArm, $GreenArm, $PurpleArm, $RedArm]
@@ -63,7 +62,7 @@ func flip(left: bool, upside_down: bool) -> void:
 
 
 func toggle_casting(casting: bool) -> void:
-	if not _global.is_weapon_unlocked():
+	if not GameState.has_any_laser():
 		return
 	if casting != _is_casting:
 		_is_casting = casting
@@ -76,16 +75,16 @@ func toggle_casting(casting: bool) -> void:
 
 ## Switches to the laser [param id] (1 to 4), or to the next unlocked one if [param id] < 1.
 func change_weapon(id := -1) -> void:
-	if not _global.is_weapon_unlocked():
+	if not GameState.has_any_laser():
 		return
 	if id < 1:
 		while true:
 			_bullet_type = _bullet_type % 4 + 1
-			if _global.is_weapon_enabled(_bullet_type):
+			if GameState.is_laser_unlocked(_bullet_type):
 				break
-	elif _global.is_weapon_enabled(id):
+	elif GameState.is_laser_unlocked(id):
 		_bullet_type = id
-	_global.ui.set_weapon(_bullet_type)
+	get_tree().call_group(UI.GROUP, "set_weapon", _bullet_type)
 	for i in _lasers.size():
 		_lasers[i].visible = i == _bullet_type - 1
 		_arms[i].visible = i == _bullet_type - 1

@@ -205,7 +205,7 @@ L'étape 3.1 de la roadmap a réorganisé ces fichiers par fonctionnalité (voir
 
 Chaque point a un identifiant, repris dans la roadmap.
 
-**F1. Tout dépend de `Global`, trouvé par chemin absolu.** Dix scripts font `get_node("/root/Global")`. Lancé seul (F6 dans l'éditeur), un niveau produit une erreur à chaque image (`Invalid access to property 'gravity_scale' on a null instance`) : le joueur ne tombe pas et le laser ne marche pas. `Global` mélange aussi beaucoup de rôles : volumes, plein écran, inventaire des lasers, pause, retour au titre, et références vers le HUD, le chargeur de niveaux et les menus.
+**F1. Tout dépend de `Global`, trouvé par chemin absolu.** Dix scripts font `get_node("/root/Global")`. Lancé seul (F6 dans l'éditeur), un niveau produit une erreur à chaque image (`Invalid access to property 'gravity_scale' on a null instance`) : le joueur ne tombe pas et le laser ne marche pas. `Global` mélange aussi beaucoup de rôles : volumes, plein écran, inventaire des lasers, pause, retour au titre, et références vers le HUD, le chargeur de niveaux et les menus. L'étape 4.1 de la roadmap a remplacé `Global` par trois autoloads.
 
 **F2. La notion de couleur est éclatée et numérotée de trois façons.**
 - `PaintTiles.PaintColor` : 0 = neutre, 1 à 4 = couleurs.
@@ -308,8 +308,8 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. | [text_box.gd:13](../ui/hud/text_box.gd#L13) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
 | D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:42-44](../enemies/slime/slime.gd#L42-L44) |
-| D5 | On peut mettre le jeu en pause sur l'écran de fin. | [global.gd:30](../main/global.gd#L30) |
+| D5 | On peut mettre le jeu en pause sur l'écran de fin. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
 | D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [player.gd:167](../player/player.gd#L167), [player.gd:186](../player/player.gd#L186), [laser.gd:126-129](../player/laser_weapon.gd#L126-L129) |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. | `Player.tscn` |
-| D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. | [global.gd:23](../main/global.gd#L23) |
+| D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. | `Global._ready` ; depuis l'étape 4.1, [settings.gd](../autoload/settings.gd) |
 | D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. | [player.gd:119-141](../player/player.gd#L119-L141) |

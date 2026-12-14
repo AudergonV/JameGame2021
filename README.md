@@ -36,7 +36,9 @@ Keys are read by physical position, so they also work on AZERTY keyboards (Q/Z/S
 
 Each scene sits next to its script, grouped by feature. File names are in snake_case.
 
-- `main/`: main scene (`main.tscn`) and the node that holds the current level
+- `main/`: main scene (`main.tscn`): music, current level, HUD and menus
+- `autoload/`: `GameState` (lasers picked up), `Settings` (volumes, full screen) and
+  `SceneRouter` (levels, menus, pause)
 - `common/`: names shared by the whole project (input actions, physics layers)
 - `player/`: the player and its paint laser
 - `paint/`: the paint tiles
