@@ -2,6 +2,14 @@ class_name Slime
 extends CharacterBody2D
 ## Slime: patrols, jumps over the walls and chases the player when it comes close.
 
+## Sprite animations, calm then chasing the player.
+const _ANIM_MOVING: Array[StringName] = [&"moving", &"moving_triggered"]
+const _ANIM_PREJUMP: Array[StringName] = [&"prejump", &"prejump_triggered"]
+const _ANIM_FALLING: Array[StringName] = [&"falling", &"falling_triggered"]
+const _ANIM_JUMPING: Array[StringName] = [&"jumping", &"jumping_triggered"]
+## Animation of the [AnimationPlayer].
+const _ANIM_DEATH := &"death"
+
 @export var speed := 40.0
 @export var damage := 20
 @export var direction := Vector2.RIGHT
@@ -67,7 +75,7 @@ func lose_life(amount: int) -> void:
 	if life <= 0:
 		_dead = true
 		set_physics_process(false)
-		_animation_player.play("death")
+		_animation_player.play(_ANIM_DEATH)
 
 
 func _jump() -> void:
@@ -77,13 +85,13 @@ func _jump() -> void:
 
 func _animate() -> void:
 	_flip(velocity.x > 0)
-	var suffix := "_triggered" if _triggered else ""
+	var mood := int(_triggered)
 	if is_on_floor():
-		_sprite.play(("prejump" if _prejump else "moving") + suffix)
+		_sprite.play(_ANIM_PREJUMP[mood] if _prejump else _ANIM_MOVING[mood])
 	elif velocity.y > 0:
-		_sprite.play("falling" + suffix)
+		_sprite.play(_ANIM_FALLING[mood])
 	else:
-		_sprite.play("jumping" + suffix)
+		_sprite.play(_ANIM_JUMPING[mood])
 
 
 func _flip(hflip: bool) -> void:

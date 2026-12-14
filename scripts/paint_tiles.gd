@@ -13,6 +13,8 @@ enum PaintColor {
 	RED,  ## Sticky: sticks the player to the ceiling.
 }
 
+## Group of the paintable [TileMapLayer] of each level.
+const GROUP := &"paint_platforms"
 ## Returned by [method get_color] for cells without a paint tile.
 const NO_PAINT := -1
 ## Atlas source of the paint tiles in the tile set.

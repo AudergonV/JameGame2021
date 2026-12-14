@@ -3,6 +3,9 @@ extends Node2D
 
 enum StandColor { BLUE, GREEN, PURPLE, RED }
 
+## Animations of the [AnimationPlayer].
+const _ANIM_IDLE := &"default"
+const _ANIM_PICKUP := &"Pickup"
 const _MESSAGES: Array[String] = [
 	"You picked up the blue laser. Color the platforms in blue to run faster!",
 	"You picked up the green laser. Color the platforms in green to jump higher!",
@@ -45,7 +48,7 @@ func _ready() -> void:
 	_ball.texture = [blue_ball, green_ball, purple_ball, red_ball][color]
 	_stand.modulate = _MODULATE_ON[color]
 	_ball.modulate = _MODULATE_ON[color]
-	_animation_player.play("default")
+	_animation_player.play(_ANIM_IDLE)
 
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
@@ -53,7 +56,7 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 	if _took or player == null:
 		return
 	_took = true
-	_animation_player.play("Pickup")
+	_animation_player.play(_ANIM_PICKUP)
 	_stand.modulate = _MODULATE_OFF[color]
 	var weapon := color + 1
 	_global.toggle_weapon(weapon)

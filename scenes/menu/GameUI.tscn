@@ -41,6 +41,7 @@ offset_right = -64.0
 offset_bottom = -56.0
 
 [node name="TextBox" type="ColorRect" parent="."]
+unique_name_in_owner = true
 visible = false
 anchor_left = 0.5
 anchor_top = 1.0
@@ -83,7 +84,8 @@ stretch_mode = 2
 
 [node name="Control" type="Control" parent="HBoxContainer"]
 
-[node name="TextureProgress" type="TextureProgressBar" parent="HBoxContainer/Control"]
+[node name="LifeBar" type="TextureProgressBar" parent="HBoxContainer/Control"]
+unique_name_in_owner = true
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 16.0
@@ -101,13 +103,15 @@ texture = ExtResource("3")
 stretch_mode = 2
 
 [node name="WeaponIcon" type="TextureRect" parent="."]
+unique_name_in_owner = true
 offset_left = 80.0
 offset_top = 120.0
 offset_right = 112.0
 offset_bottom = 160.0
 stretch_mode = 2
 
-[node name="Label" type="Label" parent="."]
+[node name="WeaponLabel" type="Label" parent="."]
+unique_name_in_owner = true
 offset_left = 136.0
 offset_top = 128.0
 offset_right = 228.0

@@ -61,7 +61,7 @@ func _run() -> void:
 	await _shot("pickup")
 
 	# The four paints on the floor of level 1, the red one being painted by the laser.
-	(_global.ui.get_node("Control/TextBox") as CanvasItem).hide()
+	(_global.ui.get_node("Control/%TextBox") as CanvasItem).hide()
 	_unlock_all_lasers()
 	_paint(_row(4, 56, 62), PaintTiles.PaintColor.BLUE)
 	_paint(_row(4, 71, 73), PaintTiles.PaintColor.BLUE)

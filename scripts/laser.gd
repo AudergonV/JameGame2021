@@ -29,7 +29,7 @@ var _tween: Tween
 	purple_material,
 	red_material,
 ]
-@onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group("paint_platforms")
+@onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
 func _ready() -> void:

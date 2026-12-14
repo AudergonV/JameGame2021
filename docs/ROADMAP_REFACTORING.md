@@ -27,7 +27,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible | fait |
 | [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible | fait |
 | [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible | fait |
-| [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |  |
+| [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible | fait |
 | [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |  |
 | [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |  |
 | [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |  |
@@ -138,11 +138,16 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 2.2 Constantes et noms uniques à la place des chaînes
 
-*F6 · S · risque faible*
+*F6 · S · risque faible · fait*
 
 - **Quoi :**
-  - Remplacer les noms de groupes, d'actions d'entrée et d'animations par des constantes `StringName`.
-  - Remplacer les chemins de nœuds profonds (`$Control/HBoxContainer/Control/TextureProgress`) par des noms uniques de scène (`%LifeBar`).
+  - Remplacer les noms de groupes, d'actions d'entrée et d'animations par des constantes `StringName` :
+    - `PaintTiles.GROUP` pour le groupe des plateformes peignables ;
+    - la classe `InputActions` pour les 7 actions ;
+    - des constantes `_ANIM_*` dans les scripts du joueur, du slime, du stand, du téléporteur et de la boîte de texte.
+
+    Le groupe `player` n'est lu par aucun script ; il reste tel quel. Le test automatique vérifie que chaque action et chaque animation nommée par une constante existe.
+  - Remplacer les chemins de nœuds profonds (`$Control/HBoxContainer/Control/TextureProgress`) par des noms uniques de scène (`%LifeBar`). C'est fait dans le HUD (`TextureProgress` devient `LifeBar`, le `Label` de l'arme devient `WeaponLabel`) et dans l'écran des réglages.
 - **Résultat :** une faute de frappe devient une erreur à l'analyse du script, et réorganiser une scène ne casse plus le code.
 
 ### 2.3 Rendre explicite la durée des boutons

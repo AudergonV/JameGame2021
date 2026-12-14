@@ -14,6 +14,16 @@ const DEATH_PARTICLES := preload("res://scenes/DeathParticles.tscn")
 const BOUNCE_SOUND := preload("res://scenes/BounceSound.tscn")
 const SPLAT_SOUND := preload("res://scenes/SplatSound.tscn")
 
+## Sprite animations, facing right then left.
+const _ANIM_IDLE := &"Idle"
+const _ANIM_IDLE_LEFT := &"IdleLeft"
+const _ANIM_RUNNING := &"Running"
+const _ANIM_RUNNING_LEFT := &"RunningLeft"
+const _ANIM_FALLING := &"Falling"
+const _ANIM_FALLING_LEFT := &"FallingLeft"
+const _ANIM_JUMPING := &"Jumping"
+const _ANIM_JUMPING_LEFT := &"JumpingLeft"
+
 @export var speed := 1.0
 @export var jump_force := 1.0
 ## Gravity multiplier, negative while the gravity is reversed.
@@ -39,7 +49,7 @@ var _floor_direction := Vector2.UP
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _gravity_audio: AudioStreamPlayer2D = $Gravity
 @onready var _invincibility_timer: Timer = $InvincibilityTimer
-@onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group("paint_platforms")
+@onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
 func _ready() -> void:
@@ -50,23 +60,23 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	weapon.rotation = weapon.global_position.angle_to_point(get_global_mouse_position())
 	_running = false
-	if Input.is_action_pressed("left"):
+	if Input.is_action_pressed(InputActions.LEFT):
 		velocity.x = -_actual_speed
 		_facing_left = true
 		_running = true
-	if Input.is_action_pressed("right"):
+	if Input.is_action_pressed(InputActions.RIGHT):
 		velocity.x = _actual_speed
 		_facing_left = false
 		_running = true
-	weapon.toggle_casting(Input.is_action_pressed("fire"))
-	if Input.is_action_just_pressed("secondary"):
+	weapon.toggle_casting(Input.is_action_pressed(InputActions.FIRE))
+	if Input.is_action_just_pressed(InputActions.SECONDARY):
 		weapon.change_weapon()
-	if Input.is_action_just_pressed("down"):
+	if Input.is_action_just_pressed(InputActions.DOWN):
 		if gravity > 0:
 			_sticky = false
 		else:
 			_jump()
-	if Input.is_action_pressed("jump"):
+	if Input.is_action_pressed(InputActions.JUMP):
 		if gravity > 0:
 			_jump()
 		else:
@@ -118,7 +128,7 @@ func take_damage(damage: int) -> void:
 
 func die() -> void:
 	_spawn(DEATH_PARTICLES, get_parent())
-	_sprite.play("Idle" if velocity.x >= 0 else "IdleLeft")
+	_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
 	set_physics_process(false)
 	weapon.flash()
 	_set_hit_strength(1.0)
@@ -169,7 +179,7 @@ func _sticky_cell() -> void:
 
 
 func _speed_cell() -> void:
-	if Input.is_action_pressed("left") or Input.is_action_pressed("right"):
+	if Input.is_action_pressed(InputActions.LEFT) or Input.is_action_pressed(InputActions.RIGHT):
 		_actual_speed = lerpf(_actual_speed, speed * MAX_SPEED, 0.02)
 	else:
 		_actual_speed = lerpf(_actual_speed, speed * MIN_SPEED, 0.2)
@@ -206,13 +216,13 @@ func _animate() -> void:
 	_sprite.speed_scale = absf(velocity.x) / 150.0 if _running else 1.0
 	if is_on_floor():
 		if _running:
-			_sprite.play("Running" if velocity.x > 0 else "RunningLeft")
+			_sprite.play(_ANIM_RUNNING if velocity.x > 0 else _ANIM_RUNNING_LEFT)
 		else:
-			_sprite.play("Idle" if velocity.x >= 0 else "IdleLeft")
+			_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
 	elif velocity.y * gravity > 0:
-		_sprite.play("Falling" if velocity.x > 0 else "FallingLeft")
+		_sprite.play(_ANIM_FALLING if velocity.x > 0 else _ANIM_FALLING_LEFT)
 	else:
-		_sprite.play("Jumping" if velocity.x > 0 else "JumpingLeft")
+		_sprite.play(_ANIM_JUMPING if velocity.x > 0 else _ANIM_JUMPING_LEFT)
 
 
 func _flash(duration: float) -> void:

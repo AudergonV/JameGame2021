@@ -6,10 +6,10 @@ const _FULLSCREEN_MODES := [
 ]
 
 @onready var _global: Global = get_node("/root/Global")
-@onready var _music_slider: Slider = $GridContainer/PanelContainer/MusicSlider
-@onready var _sfx_slider: Slider = $GridContainer/PanelContainer2/SFXSlider
-@onready var _global_slider: Slider = $GridContainer/PanelContainer3/GlobalSlider
-@onready var _fullscreen: CheckBox = $GridContainer/Fullscreen
+@onready var _music_slider: Slider = %MusicSlider
+@onready var _sfx_slider: Slider = %SFXSlider
+@onready var _global_slider: Slider = %GlobalSlider
+@onready var _fullscreen: CheckBox = %Fullscreen
 
 
 func _ready() -> void:

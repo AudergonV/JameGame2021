@@ -50,6 +50,18 @@ func _run() -> void:
 	var laser_sound: AudioStreamWAV = load("res://sounds/laser.wav")
 	check(laser_sound.loop_mode == AudioStreamWAV.LOOP_FORWARD, "laser sound loops")
 
+	# The names given by constants exist.
+	var actions: Dictionary = InputActions.new().get_script().get_script_constant_map()
+	var unknown := actions.values().filter(
+		func(action: StringName) -> bool: return not InputMap.has_action(action)
+	)
+	check(unknown.is_empty(), "input actions exist %s" % [unknown])
+	_check_animations("res://scenes/Player.tscn")
+	_check_animations("res://scenes/Slime.tscn")
+	_check_animations("res://scenes/Stand.tscn")
+	_check_animations("res://scenes/Teleporter.tscn")
+	_check_animations("res://scenes/menu/GameUI.tscn", "TextBox")
+
 	global = load("res://scenes/Global.tscn").instantiate()
 	root.add_child(global)
 	await frames(5)
@@ -67,22 +79,22 @@ func _run() -> void:
 
 	# Walk right to the stand: picks up the blue laser.
 	var x0 := player.position.x
-	Input.action_press("right")
+	Input.action_press(InputActions.RIGHT)
 	await frames(90)
-	Input.action_release("right")
+	Input.action_release(InputActions.RIGHT)
 	check(
 		player.position.x > x0 + 100, "player walked right (%.1f -> %.1f)" % [x0, player.position.x]
 	)
 	check(global.is_weapon_unlocked() and global.is_weapon_enabled(1), "blue laser picked up")
-	check(global.ui.get_node("Control/Label").text == "Speed", "HUD shows the speed laser")
-	check(global.ui.get_node("Control/TextBox").visible, "tutorial text shown")
+	check(global.ui.get_node("Control/%WeaponLabel").text == "Speed", "HUD shows the speed laser")
+	check(global.ui.get_node("Control/%TextBox").visible, "tutorial text shown")
 
 	# Jump.
 	await frames(20)
 	var y0 := player.position.y
-	Input.action_press("jump")
+	Input.action_press(InputActions.JUMP)
 	await frames(8)
-	Input.action_release("jump")
+	Input.action_release(InputActions.JUMP)
 	check(player.position.y < y0 - 10, "player jumped (%.1f -> %.1f)" % [y0, player.position.y])
 	await frames(60)
 
@@ -130,10 +142,10 @@ func _run() -> void:
 	)
 
 	# Pause, then resume.
-	Input.action_press("pause")
+	Input.action_press(InputActions.PAUSE)
 	await process_frame
 	await process_frame
-	Input.action_release("pause")
+	Input.action_release(InputActions.PAUSE)
 	check(paused and global.menu.get_child(0).name == "Pause", "pause menu")
 	global.menu.get_child(0).get_node("VBoxContainer/ResumeButton").pressed.emit()
 	await process_frame
@@ -207,7 +219,7 @@ func _run() -> void:
 	# Settings and credits menus.
 	global.menu.load_menu("Settings")
 	await process_frame
-	global.menu.get_child(0).get_node("GridContainer/PanelContainer/MusicSlider").value = 0.5
+	global.menu.get_child(0).get_node("%MusicSlider").value = 0.5
 	check(is_equal_approx(global.music_volume, 0.5), "music slider")
 	global.menu.get_child(0).get_node("GridContainer/BackButton").pressed.emit()
 	await process_frame
@@ -231,6 +243,29 @@ func _check_barrier(barrier: Node2D) -> void:
 	barrier.toggle_laser(false)
 	await frames(30)
 	check(laser.width == 2.0 and not shape.disabled, "%s on again" % barrier.name)
+
+
+## Checks that the animations named by the [code]_ANIM_*[/code] constants of the script of
+## [param node_path], in the scene [param path], exist in its sprite or animation player.
+func _check_animations(path: String, node_path := NodePath(".")) -> void:
+	var instance: Node = load(path).instantiate()
+	var node := instance.get_node(node_path)
+	var available := PackedStringArray()
+	for child in node.get_children():
+		if child is AnimatedSprite2D:
+			available.append_array((child as AnimatedSprite2D).sprite_frames.get_animation_names())
+		elif child is AnimationPlayer:
+			available.append_array((child as AnimationPlayer).get_animation_list())
+	var missing: Array[String] = []
+	var constants: Dictionary = node.get_script().get_script_constant_map()
+	for constant: String in constants:
+		if constant.begins_with("_ANIM_"):
+			var value: Variant = constants[constant]
+			for animation: StringName in value if value is Array else [value]:
+				if String(animation) not in available:
+					missing.append(animation)
+	instance.free()
+	check(missing.is_empty(), "animations of %s exist %s" % [path.get_file(), missing])
 
 
 ## Returns every scene file under [param dir], subfolders included.

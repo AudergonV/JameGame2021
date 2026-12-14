@@ -7,10 +7,10 @@ extends CanvasLayer
 @export var gravity_icon: Texture2D
 @export var sticky_icon: Texture2D
 
-@onready var _weapon_icon: TextureRect = $Control/WeaponIcon
-@onready var _weapon_label: Label = $Control/Label
-@onready var _text_box: TextBox = $Control/TextBox
-@onready var _life_progress: TextureProgressBar = $Control/HBoxContainer/Control/TextureProgress
+@onready var _weapon_icon: TextureRect = $Control/%WeaponIcon
+@onready var _weapon_label: Label = $Control/%WeaponLabel
+@onready var _text_box: TextBox = $Control/%TextBox
+@onready var _life_bar: TextureProgressBar = $Control/%LifeBar
 
 
 ## Shows the icon and the name of the laser [param weapon], from 1 to 4.
@@ -35,4 +35,4 @@ func show_text(text: String) -> void:
 
 
 func set_life(amount: int) -> void:
-	_life_progress.value = amount
+	_life_bar.value = amount

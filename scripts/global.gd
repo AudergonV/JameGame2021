@@ -27,7 +27,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed("pause") and menu.get_child_count() == 0:
+	if Input.is_action_just_pressed(InputActions.PAUSE) and menu.get_child_count() == 0:
 		toggle_pause(true)
 
 
