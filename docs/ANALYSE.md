@@ -155,7 +155,7 @@ flowchart LR
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter. Depuis l'étape 6.5, les pièges et le slime passent par [contact_damage.gd](../components/contact_damage.gd). |
 | Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:53](../player/player.gd#L53), [laser.gd:25](../player/laser_weapon.gd#L25) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau | `[connection]` dans les fichiers `Level*.tscn` |
-| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint | [laser.gd:41-46](../player/laser_weapon.gd#L41-L46) |
+| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. | [laser.gd:39-44](../player/laser_weapon.gd#L39-L44) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
 
 ### 3.4 La peinture
@@ -219,7 +219,7 @@ Ajouter une couleur demande de modifier une dizaine d'endroits :
 - les effets dans `player.gd` ;
 - `laser.gd` (4 exports de matériau, 4 `Line2D`, 4 bras) et `LaserWeapon.tscn` ;
 - les 4 scènes `*Laser.tscn` et les 4 matériaux de particules ;
-- le `match` de [ui.gd](../ui/hud/ui.gd#L17-L30) et les 4 icônes exportées dans `Global.tscn` ;
+- le `match` de [ui.gd](../ui/hud/ui.gd#L19-L28) et les 4 icônes exportées dans `Global.tscn` ;
 - les messages, teintes et 8 textures de `stand.gd`.
 
 L'étape 5.1 a gardé une seule numérotation : les lasers et les socles utilisent aussi `PaintTiles.PaintColor`. L'étape 5.2 a regroupé l'apparence de chaque couleur dans une ressource `PaintType`, que lisent le laser, le HUD et le socle.
