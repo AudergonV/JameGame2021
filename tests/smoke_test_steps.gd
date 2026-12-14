@@ -138,6 +138,12 @@ func _run() -> void:
 	await paint_effects.run(self)
 	paint_effects.queue_free()
 
+	# The level format: its catalog describes the objects of the levels.
+	var level_format: Node = load("res://tests/level_format_test.gd").new()
+	add_child(level_format)
+	level_format.run(self)
+	level_format.queue_free()
+
 	main = load("res://main/main.tscn").instantiate()
 	get_tree().root.add_child(main)
 	await frames(5)

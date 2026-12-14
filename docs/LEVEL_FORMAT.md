@@ -145,7 +145,7 @@ Les valeurs d'une propriété sont de l'un de ces types :
 | `laser_barrier` | Barrière laser : tue le joueur, coupée tant qu'un de ses boutons est enfoncé. | `direction` : choix `horizontal` (vers la droite) ou `vertical` (vers le bas), défaut `horizontal`.<br>`length` : nombre ≥ 1, défaut `48`, longueur du rayon en pixels. |
 | `teleporter` | Téléporteur de fin de niveau. | `target_level` : niveau, défaut vide. Vide, le téléporteur mène au niveau suivant de la séquence. |
 
-Le catalogue du jeu fait foi pour ces types et leurs propriétés. Il est décrit dans le code par la ressource `EntityCatalog`, à partir de l'étape 8.2.
+Le catalogue du jeu, [entity_catalog.tres](../levels/entity_catalog.tres), fait foi pour ces types et leurs propriétés. Un éditeur de niveaux peut y lire la description de chaque propriété, et la valeur par défaut est celle de la scène de l'objet.
 
 ## Liens
 

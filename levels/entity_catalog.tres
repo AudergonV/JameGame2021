@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="EntityCatalog" format=3 uid="uid://chvlrf36hsbqs"]
+
+[ext_resource type="PackedScene" uid="uid://dbao83uy6k7d" path="res://levels/parallax_background.tscn" id="1_mux0q"]
+[ext_resource type="Environment" uid="uid://d4igr5s457xw2" path="res://levels/level_environment.tres" id="2_krqtg"]
+[ext_resource type="Script" uid="uid://crxvf6rv23klq" path="res://levels/entity_catalog.gd" id="3_h473y"]
+[ext_resource type="TileSet" uid="uid://subtyp7lc1ud" path="res://assets/tilesets/cave_tile_set.tres" id="4_aseid"]
+[ext_resource type="Script" uid="uid://drys25fj8sbuy" path="res://levels/entity_type.gd" id="5_osq5i"]
+[ext_resource type="Script" uid="uid://dwhp2d1g5qwqi" path="res://levels/entity_property.gd" id="6_02win"]
+[ext_resource type="PackedScene" uid="uid://bypy3k1tew3gd" path="res://enemies/slime/slime.tscn" id="7_umw1g"]
+[ext_resource type="PackedScene" uid="uid://drsn4bnhh4uu" path="res://level_objects/spike/spike.tscn" id="8_mw2em"]
+[ext_resource type="PackedScene" uid="uid://b3d8tb0nc8dxb" path="res://level_objects/stand/stand.tscn" id="9_4t4uk"]
+[ext_resource type="PackedScene" uid="uid://1f2gha0n26d1" path="res://level_objects/switches/floor_switch.tscn" id="10_0es5m"]
+[ext_resource type="PackedScene" uid="uid://dbgc03tlx1k44" path="res://level_objects/switches/wall_switch.tscn" id="11_gl7l0"]
+[ext_resource type="PackedScene" uid="uid://b07em8tgxn8xa" path="res://level_objects/laser_barrier/laser_barrier.tscn" id="12_5p06v"]
+[ext_resource type="PackedScene" uid="uid://cwv533o6mpqdi" path="res://level_objects/teleporter/teleporter.tscn" id="13_ctgu8"]
+
+[sub_resource type="Resource" id="Resource_y8hec"]
+script = ExtResource("6_02win")
+name = &"direction"
+kind = 2
+description = "Direction it starts walking in."
+choices = {
+"left": Vector2(-1, 0),
+"right": Vector2(1, 0)
+}
+
+[sub_resource type="Resource" id="Resource_icvsp"]
+script = ExtResource("6_02win")
+name = &"patrol_speed"
+description = "Walking speed while patrolling, in px/s."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_p3uhp"]
+script = ExtResource("6_02win")
+name = &"chase_speed"
+description = "Walking speed while chasing the player, in px/s."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_631s1"]
+script = ExtResource("6_02win")
+name = &"laser_damage"
+kind = 1
+description = "Life lost each physics frame the player's laser hits it."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_nlvkw"]
+script = ExtResource("5_osq5i")
+id = &"slime"
+scene = ExtResource("7_umw1g")
+description = "Slime: patrols, jumps over the low walls and chases the player who comes close."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_y8hec"), SubResource("Resource_icvsp"), SubResource("Resource_p3uhp"), SubResource("Resource_631s1")])
+
+[sub_resource type="Resource" id="Resource_vvgfq"]
+script = ExtResource("5_osq5i")
+id = &"spike"
+scene = ExtResource("8_mw2em")
+description = "Spike: kills the player. It points up when not rotated."
+
+[sub_resource type="Resource" id="Resource_ll3gw"]
+script = ExtResource("6_02win")
+name = &"color"
+kind = 2
+description = "Color of the laser."
+choices = {
+"blue": 1,
+"green": 2,
+"purple": 3,
+"red": 4
+}
+
+[sub_resource type="Resource" id="Resource_vcg7u"]
+script = ExtResource("5_osq5i")
+id = &"stand"
+scene = ExtResource("9_4t4uk")
+description = "Stand holding a laser, which the player picks up by touching it."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_ll3gw")])
+
+[sub_resource type="Resource" id="Resource_dcjqj"]
+script = ExtResource("6_02win")
+name = &"time"
+description = "Seconds the switch stays on after what turned it on left it."
+minimum = 0.05
+
+[sub_resource type="Resource" id="Resource_8iqs4"]
+script = ExtResource("5_osq5i")
+id = &"floor_switch"
+scene = ExtResource("10_0es5m")
+description = "Floor switch, on while the player stands on it."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_dcjqj")])
+link_property = &"targets"
+link_types = Array[StringName]([&"laser_barrier"])
+
+[sub_resource type="Resource" id="Resource_o5ear"]
+script = ExtResource("6_02win")
+name = &"time"
+description = "Seconds the switch stays on after what turned it on left it."
+minimum = 0.05
+
+[sub_resource type="Resource" id="Resource_yiwmi"]
+script = ExtResource("5_osq5i")
+id = &"wall_switch"
+scene = ExtResource("11_gl7l0")
+description = "Wall switch, on while the player's laser touches it."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_o5ear")])
+link_property = &"targets"
+link_types = Array[StringName]([&"laser_barrier"])
+
+[sub_resource type="Resource" id="Resource_p23ub"]
+script = ExtResource("6_02win")
+name = &"direction"
+kind = 2
+description = "Direction of the beam from the barrier's position: right or down."
+choices = {
+"horizontal": 0,
+"vertical": 1
+}
+
+[sub_resource type="Resource" id="Resource_6jtht"]
+script = ExtResource("6_02win")
+name = &"length"
+description = "Length of the beam, in pixels."
+minimum = 1.0
+
+[sub_resource type="Resource" id="Resource_5pvwv"]
+script = ExtResource("5_osq5i")
+id = &"laser_barrier"
+scene = ExtResource("12_5p06v")
+description = "Laser barrier: kills the player, off while one of its switches is on."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_p23ub"), SubResource("Resource_6jtht")])
+
+[sub_resource type="Resource" id="Resource_hk2yb"]
+script = ExtResource("6_02win")
+name = &"target_level"
+kind = 3
+description = "Level to send the player to. Empty: the next level of the sequence."
+
+[sub_resource type="Resource" id="Resource_xkykf"]
+script = ExtResource("5_osq5i")
+id = &"teleporter"
+scene = ExtResource("13_ctgu8")
+description = "Teleporter: sends the player to another level."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_hk2yb")])
+
+[resource]
+script = ExtResource("3_h473y")
+types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf")])
+tilesets = Dictionary[StringName, TileSet]({
+&"cave": ExtResource("4_aseid")
+})
+backgrounds = Dictionary[StringName, PackedScene]({
+&"cave": ExtResource("1_mux0q")
+})
+environments = Dictionary[StringName, Environment]({
+&"cave": ExtResource("2_krqtg")
+})

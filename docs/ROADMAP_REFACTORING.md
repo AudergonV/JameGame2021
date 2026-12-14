@@ -48,7 +48,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen | fait |
 | [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible | fait |
 | [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible | fait |
-| [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |  |
+| [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible | fait |
 | [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |  |
 | [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |  |
 | [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |  |
@@ -505,13 +505,21 @@ Alternatives écartées :
 
 ### 8.2 Catalogue d'entités
 
-*F13 · M · risque faible · après la phase 6 et 8.1*
+*F13 · M · risque faible · après la phase 6 et 8.1 · fait*
 
 - **Quoi :**
   - Une ressource `EntityCatalog` associe chaque type du format (`slime`, `spike`, `stand`, `floor_switch`, `wall_switch`, `laser_barrier`, `teleporter`) à sa scène.
   - Pour chaque type, elle décrit les propriétés modifiables : nom, type de valeur, valeur par défaut et bornes.
   - Les entités ne se règlent que par ces propriétés exportées, ce que les phases 5 et 6 préparent.
 - **Résultat :** le constructeur, le convertisseur et un futur éditeur partagent la même description des objets. Ajouter un type d'objet demande une scène et une entrée de catalogue.
+- **Réalisation :**
+  - `levels/entity_catalog.tres` est une ressource `EntityCatalog`. Elle liste les sept types (`EntityType`) : identifiant, scène, description et propriétés (`EntityProperty`).
+  - Une propriété a un nom, celui de l'export de la scène, une sorte de valeur (nombre, entier, choix ou niveau), des bornes et une description. Un choix associe chaque nom du fichier à sa valeur dans le jeu : `green` au vert de `PaintColor`, `left` à `Vector2.LEFT` pour un slime. `to_data()` et `from_data()` convertissent les valeurs dans les deux sens.
+  - La valeur par défaut d'une propriété n'est pas recopiée dans le catalogue : elle est lue sur une instance de la scène (`EntityType.get_default()`). Elle ne peut donc pas diverger de la scène.
+  - Les boutons déclarent leurs liens : la propriété qui les reçoit (`targets`) et le type qu'ils commandent (`laser_barrier`).
+  - Le catalogue désigne aussi le tileset, le fond et l'environnement `cave`. Il regroupe ainsi tout ce qu'un fichier de niveau nomme par un identifiant.
+  - Les propriétés retenues sont les exports qui ont un sens d'un objet à l'autre. Les teintes des boutons (`color_off`, `color_on`) restent propres à leur scène.
+  - `tests/level_format_test.gd`, lancé par le test automatique, vérifie le catalogue (`get_problems()` : scènes, propriétés existantes, défauts dans les bornes, liens), la conversion des valeurs, et que chaque objet des quatre scènes de niveau a un type dont il ne règle que les propriétés. Retirer `time` des boutons ou une valeur de `direction` des barrières le fait échouer.
 
 ### 8.3 Constructeur de niveau
 
