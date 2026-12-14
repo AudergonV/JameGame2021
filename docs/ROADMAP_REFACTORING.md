@@ -47,7 +47,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen | fait |
 | [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen | fait |
 | [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible | fait |
-| [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |  |
+| [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible | fait |
 | [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |  |
 | [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |  |
 | [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |  |
@@ -485,7 +485,7 @@ Alternatives écartées :
 
 ### 8.1 Format de niveau v1
 
-*F13 · S · risque faible · après 7.1*
+*F13 · S · risque faible · après 7.1 · fait*
 
 - **Quoi :** définir et documenter le format dans `docs/LEVEL_FORMAT.md`. Un fichier de niveau contient :
   - un en-tête : `format_version`, l'identifiant et le nom du niveau ;
@@ -494,6 +494,14 @@ Alternatives écartées :
   - les entités : identifiant unique, type, position, rotation, échelle et propriétés (`color`, `time`, `length`, `direction`, `target_level`…) ;
   - les liens : les barrières commandées par chaque bouton, désignées par leurs identifiants.
 - **Résultat :** tout ce que contiennent les quatre niveaux actuels s'exprime dans ce format, sans dépendre de Godot.
+- **Réalisation :**
+  - [LEVEL_FORMAT.md](LEVEL_FORMAT.md) décrit la version 1, avec un exemple complet et la correspondance avec les anciennes scènes.
+  - Les trois couches ont un rôle : `paint` (`Platforms`), `terrain` (`Landscape`) et `decor` (`BackLandscape`). Une cellule est un tableau `[x, y, source, atlas_x, atlas_y, alternative]`, où l'alternative garde le codage des retournements de Godot : les niveaux en utilisent, surtout dans le terrain.
+  - Les réglages reprennent les exports de caméra de l'étape 7.1, dont la marge gauche que règle le niveau 4. Le tileset, le fond et l'environnement sont désignés par un identifiant ; la version 1 n'en a qu'un de chaque, `cave`.
+  - Une entité a un identifiant, qui devient le nom de son nœud : les tests et les captures retrouvent ainsi `Button` ou `Slime2` comme aujourd'hui. Les rotations sont en degrés. Les propriétés à choix (couleur du socle, sens d'une barrière ou d'un slime) s'écrivent par leur nom.
+  - Un lien relie un bouton à une barrière. Il remplace un élément du tableau `targets` du bouton.
+  - Le format n'a pas de dossiers. Les pics que le niveau 4 range dans un nœud `Spikes`, dont deux portent le même nom qu'un pic de la racine, deviendront des entités `Spikes_Spike`, `Spikes_Spike2`…
+  - Les nombres sont écrits avec le moins de chiffres qui redonnent la même valeur au jeu. Les niveaux convertis seront donc reconstruits à l'identique, au prix de valeurs comme `-179.99985` degrés pour les pics retournés du niveau 4.
 
 ### 8.2 Catalogue d'entités
 

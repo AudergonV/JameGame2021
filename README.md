@@ -54,7 +54,7 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `assets/`: sprites, sounds, music, fonts, tile set and shaders, sorted by type
 - `tests/`: automated tests
 - `tools/`: development tools
-- `docs/`: analysis of the game and refactoring roadmap (in French)
+- `docs/`: analysis of the game, refactoring roadmap and level file format (in French)
 
 ## Development
 

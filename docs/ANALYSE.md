@@ -300,7 +300,7 @@ Les étapes 1.1 et 1.2 de la roadmap ont retiré ces fichiers ; le tag git `arch
 
 **F12. Il n'y a ni test ni outil de qualité dans le dépôt.** Le portage a été vérifié avec un test automatique qui charge chaque niveau, fait jouer le joueur et vérifie la peinture, les dégâts, la pause et les menus. Ce test n'était pas versionné ; les étapes 0.1 et 0.3 de la roadmap traitent ce point.
 
-**F13. Les niveaux n'existent que sous forme de scènes Godot.** Chaque niveau est un `.tscn` de 125 à 184 Ko, qu'on ne peut créer ou modifier que dans l'éditeur Godot. Il n'y a pas de format de niveau indépendant du moteur, donc pas d'éditeur de niveaux possible sans passer par Godot. Le lien entre un bouton et ses barrières n'existe que comme connexion de signal posée à la main dans la scène.
+**F13. Les niveaux n'existent que sous forme de scènes Godot.** Chaque niveau est un `.tscn` de 125 à 184 Ko, qu'on ne peut créer ou modifier que dans l'éditeur Godot. Il n'y a pas de format de niveau indépendant du moteur, donc pas d'éditeur de niveaux possible sans passer par Godot. Le lien entre un bouton et ses barrières n'existe que comme connexion de signal posée à la main dans la scène. Depuis l'étape 6.2, ce lien est une propriété du bouton, `targets`. L'étape 8.1 définit un format de niveau indépendant du moteur, décrit dans [LEVEL_FORMAT.md](LEVEL_FORMAT.md).
 
 ## 5. Défauts de comportement relevés
 
