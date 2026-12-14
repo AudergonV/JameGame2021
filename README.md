@@ -48,8 +48,8 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `level_objects/`: stands, teleporters, spikes, switches (buttons), laser barriers,
   out-of-bounds zone
 - `effects/`: particles and one-shot sounds
-- `levels/`: the levels, their order (`level_sequence.tres`), the end screen and the shared
-  background
+- `levels/`: the levels, the base scene they inherit (`level_base.tscn`), their order
+  (`level_sequence.tres`), the end screen and the shared background
 - `ui/`: HUD, menus and themes
 - `assets/`: sprites, sounds, music, fonts, tile set and shaders, sorted by type
 - `tests/`: automated tests

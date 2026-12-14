@@ -29,9 +29,10 @@ const _ANIM_JUMPING_LEFT := &"JumpingLeft"
 @export var jump_force := 1.0
 ## Gravity multiplier, negative while the gravity is reversed.
 @export var gravity := 1.0
-@export var respawn_point := Vector2.ZERO
 @export var pointer: Texture2D
 
+## Where the player comes back after its death. The [Level] sets it from its Spawn marker.
+var respawn_point := Vector2.ZERO
 ## Running speed. The blue paint raises it.
 var run_speed := MIN_SPEED
 ## Strength of the next jump. The green paint raises it.

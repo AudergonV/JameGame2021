@@ -4,6 +4,7 @@ extends Node
 
 ## Seconds after which the test gives up.
 const TIMEOUT := 120.0
+const LEVEL_BASE_PATH := "res://levels/level_base.tscn"
 
 var main: Node
 var failures := 0
@@ -99,6 +100,11 @@ func _run() -> void:
 			check(
 				instance.get_node("Platforms") is PaintLayer,
 				"%s: the platforms are a laser target" % entry.id
+			)
+			var base := entry.scene.get_state().get_node_instance(0)
+			check(
+				instance is Level and base and base.resource_path == LEVEL_BASE_PATH,
+				"%s: inherits level_base.tscn" % entry.id
 			)
 		# Each switch commands barriers.
 		for node in instance.get_children():
@@ -456,6 +462,11 @@ func _run() -> void:
 	# Every other level runs for a while.
 	for id: StringName in [&"level_3", &"level_4"]:
 		SceneRouter.load_level(id)
+		var spawn: Vector2 = level().get_node("Spawn").position
+		check(
+			level().get_node("Player").position == spawn,
+			"level %s: player placed at its spawn point %s" % [id, spawn]
+		)
 		await frames(120)
 		check(level().get_node("Player").is_on_floor(), "level %s: player on the ground" % id)
 

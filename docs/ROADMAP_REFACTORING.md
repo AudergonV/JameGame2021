@@ -43,7 +43,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen | fait |
 | [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible | fait |
 | [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible | fait |
-| [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |  |
+| [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen | fait |
 | [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |  |
 | [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |  |
 | [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |  |
@@ -399,7 +399,7 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 7.1 Scène de base pour les niveaux
 
-*F8 · M · risque moyen · à faire dans l'éditeur*
+*F8 · M · risque moyen · à faire dans l'éditeur · fait*
 
 - **Quoi :**
   - Créer une scène `level_base.tscn`, dont les niveaux héritent. Elle contient :
@@ -410,6 +410,13 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
   - Un script `Level` exporte les réglages propres à chaque niveau : limites et décalage de la caméra.
   - Convertir les 4 niveaux et vérifier chacun par capture.
 - **Résultat :** un nouveau niveau part d'une base complète, et un réglage commun se change une seule fois. En phase 8, cette base devient la coquille que le constructeur remplit avec les données d'un niveau.
+- **Réalisation :**
+  - `levels/level_base.tscn` contient l'environnement (`levels/level_environment.tres`), le joueur et sa caméra, les couches `Platforms` (peignable), `Landscape` (terrain) et `BackLandscape` (décor), le fond, la zone hors-jeu et le marqueur `Spawn`.
+  - Le script `levels/level.gd` (`Level`) exporte le décalage de la caméra, ses limites haute et basse, et sa marge de suivi à gauche : le niveau 4 a une marge différente des autres. Il place le joueur sur `Spawn` et règle la caméra dans `_enter_tree`, avant que la caméra entre dans l'arbre : elle démarre donc du même endroit qu'avant. `Player.respawn_point` n'est plus un export.
+  - Chaque niveau ne garde que ses tuiles, la position de `Spawn`, ses réglages de caméra s'ils diffèrent des valeurs par défaut, et ses objets, inchangés. La conversion est faite par un script sur le texte des scènes : `PackedScene.pack` appelé depuis un script n'écrit pas de scène héritée.
+  - `position_smoothing_speed` (2 dans les niveaux 2 à 4) disparaît : le lissage de la caméra est désactivé, ce réglage n'avait aucun effet. Le fond et la zone hors-jeu passent avant les objets du niveau dans l'arbre.
+  - Vérification : une empreinte de chaque nœud et de ses propriétés est identique avant et après, à ces points près. Le joueur et la caméra sont aux mêmes positions après 30 images de physique, et les captures ne changent pas. Le test automatique vérifie que chaque niveau hérite de la base et que le joueur démarre sur `Spawn`.
+  - Dans l'éditeur, le joueur s'affiche à l'origine du niveau : il n'est placé sur `Spawn` qu'au lancement.
 
 ### 7.2 Découper `player.gd`
 
