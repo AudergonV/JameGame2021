@@ -26,7 +26,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible | fait |
 | [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible | fait |
 | [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible | fait |
-| [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |  |
+| [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible | fait |
 | [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |  |
 | [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |  |
 | [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |  |
@@ -125,12 +125,15 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 2.1 Nommer les calques de collision
 
-*F6 · S · risque faible*
+*F6 · S · risque faible · fait*
 
 - **Quoi :**
-  - Établir le rôle des trois calques utilisés. D'après les masques : 1 = monde, 2 = peignable, 3 = cible du laser. À confirmer.
+  - Établir le rôle des trois calques utilisés. Confirmé : 1 = monde (`World`), 2 = peignable (`Paintable`), 3 = cible du laser (`Laser target`).
+    - Le masque 7 est celui du rayon du laser (nœud `Weapon` de `Player.tscn`). Le corps du joueur ne voit que le calque 1.
+    - Le bouton mural n'est que sur le calque 3 : le joueur le traverse, le laser le touche.
+    - Le calque 2 ne marque que les tuiles de peinture ; aucun masque ne le lit seul.
   - Les nommer dans `project.godot` (`layer_names/2d_physics`).
-  - Ajouter une classe de constantes `CollisionLayers` pour le code.
+  - Ajouter une classe de constantes `CollisionLayers` pour le code. Le test automatique s'en sert pour vérifier les calques des scènes et du tileset, puis il active le bouton mural du niveau 2 au laser.
 - **Résultat :** les valeurs 7, 5 et 4 lues dans l'inspecteur ont un sens.
 
 ### 2.2 Constantes et noms uniques à la place des chaînes

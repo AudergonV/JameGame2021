@@ -155,6 +155,32 @@ func _run() -> void:
 		await _check_barrier(barrier)
 	vertical.queue_free()
 
+	# The wall button is alone on its physics layer: the player walks through it, the laser hits
+	# it and turns the barriers off.
+	player = level().get_node("Player")
+	var wall_button: WallButton = level().get_node("Button")
+	var tiles: TileSet = level().get_node("Platforms").tile_set
+	var all_layers := (
+		CollisionLayers.WORLD | CollisionLayers.PAINTABLE | CollisionLayers.LASER_TARGET
+	)
+	check(player.collision_mask == CollisionLayers.WORLD, "player mask")
+	check(player.weapon.collision_mask == CollisionLayers.LASER_MASK, "laser mask")
+	check(wall_button.collision_layer == CollisionLayers.LASER_TARGET, "wall button layer")
+	check(tiles.get_physics_layer_collision_layer(0) == all_layers, "paint tile layers")
+	var terrain_layers := CollisionLayers.WORLD | CollisionLayers.LASER_TARGET
+	check(tiles.get_physics_layer_collision_layer(1) == terrain_layers, "terrain tile layers")
+	var button_point: Vector2 = wall_button.get_node("CollisionShape2D").global_position
+	player.set_physics_process(false)
+	player.global_position = button_point + Vector2(-40, 0)
+	await physics_frame
+	player.weapon.rotation = player.weapon.global_position.angle_to_point(button_point)
+	player.weapon.toggle_casting(true)
+	await frames(5)
+	player.weapon.toggle_casting(false)
+	player.set_physics_process(true)
+	var barrier_area: Area2D = level().get_node("HorizontalLaser/Area2D")
+	check(barrier_area.get_child(0).disabled, "laser activated the wall button: barrier off")
+
 	# Every other level runs for a while.
 	for id in ["3", "4"]:
 		global.scene_loader.load_level(id)
