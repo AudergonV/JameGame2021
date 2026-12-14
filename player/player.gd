@@ -15,6 +15,10 @@ const MIN_JUMP_FORCE := 170.0
 const FRICTION := 0.3
 ## Share of the horizontal speed lost in 1/60 s, before the friction.
 const DRAG := 0.1
+## Seconds the player takes to vanish in a teleporter.
+const TELEPORT_TIME := 0.75
+## Seconds the player takes to slide over the teleporter, at the start.
+const TELEPORT_SLIDE_TIME := 0.2
 
 const JUMP_PARTICLES := preload("res://effects/jump_particles.tscn")
 const DEATH_PARTICLES := preload("res://effects/death_particles.tscn")
@@ -40,6 +44,7 @@ var fall_energy := 0.0
 var facing_left := false
 
 var _running := false
+var _teleporting := false
 var _floor_direction := Vector2.UP
 ## Paint of the last floor the player stood on, until it jumps from it.
 var _floor_paint: PaintType
@@ -103,9 +108,32 @@ func reverse_gravity() -> void:
 	_gravity_audio.play()
 
 
-## Takes [param damage] life points, unless the player is invincible.
+## Takes [param damage] life points, unless the player is invincible or teleporting.
 func take_damage(damage: int) -> void:
-	health.take_damage(damage)
+	if not _teleporting:
+		health.take_damage(damage)
+
+
+## Leaves the level through the teleporter at [param point]: the player stops, slides over it
+## and vanishes in [constant TELEPORT_TIME] seconds. Meanwhile, the controls do nothing and the
+## player takes no damage. The teleporter loads the next level.
+func teleport_from(point: Vector2) -> void:
+	if _teleporting:
+		return
+	_teleporting = true
+	set_physics_process(false)
+	velocity = Vector2.ZERO
+	_running = false
+	weapon.toggle_casting(false)
+	_animator.stand(Vector2.LEFT if facing_left else Vector2.RIGHT)
+	var slide := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	slide.tween_property(self, "global_position:x", point.x, TELEPORT_SLIDE_TIME)
+	_animator.vanish(TELEPORT_TIME, up_direction)
+
+
+## Whether the player is leaving the level through a teleporter.
+func is_teleporting() -> bool:
+	return _teleporting
 
 
 ## Connected to [signal Health.died]: the player flashes, then comes back at its respawn point.

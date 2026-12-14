@@ -13,6 +13,13 @@ const _ANIM_FALLING_LEFT := &"FallingLeft"
 const _ANIM_JUMPING := &"Jumping"
 const _ANIM_JUMPING_LEFT := &"JumpingLeft"
 
+## Tint of the player vanishing in a teleporter. Channels above 1 make it glow.
+const _VANISH_COLOR := Color(2.0, 2.4, 3.2)
+## Scale of the sprite once it vanished: a thin vertical line.
+const _VANISH_SCALE := Vector2(0.0, 1.8)
+## How far the sprite rises while it vanishes, in pixels, against the gravity.
+const _VANISH_RISE := 8.0
+
 @export var weapon: LaserWeapon
 
 @onready var _hit_flash: HitFlash = $HitFlash
@@ -40,6 +47,19 @@ func animate(player: Player) -> void:
 ## Shows the player standing, facing the way it moved at [param velocity].
 func stand(velocity: Vector2) -> void:
 	play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
+
+
+## Makes the player vanish in [param duration] seconds: it glows, its laser fades, then it
+## narrows into a line of light that rises toward [param up].
+func vanish(duration: float, up: Vector2) -> void:
+	speed_scale = 1.0
+	var half := duration / 2.0
+	var tween := create_tween().set_parallel()
+	tween.tween_property(self, "modulate", _VANISH_COLOR, half)
+	tween.tween_property(weapon, "modulate:a", 0.0, half)
+	var narrow := tween.chain().tween_property(self, "scale", _VANISH_SCALE, half)
+	narrow.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(self, "position", position + up * _VANISH_RISE, half)
 
 
 ## Makes the player and its laser flash, and returns once the flash is over.

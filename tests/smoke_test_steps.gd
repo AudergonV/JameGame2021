@@ -392,9 +392,36 @@ func _run() -> void:
 	check(names == ["BLUE", "GREEN", "BLUE"], "lasers picked up, in turn %s" % [names])
 	player.weapon.change_weapon(PaintTiles.PaintColor.GREEN)
 	var teleporter: Node2D = level().get_node("Teleporter")
-	player.global_position = teleporter.global_position + Vector2(0, -10)
+	player.global_position = teleporter.global_position + Vector2(-8, -10)
 	player.velocity = Vector2.ZERO
-	await frames(90)
+	var life: int = player.health.life
+	for i in 10:
+		if player.is_teleporting():
+			break
+		await frames(1)
+	var vulnerable := not player.health.is_invincible()
+	player.take_damage(10)
+	check(
+		(
+			vulnerable
+			and player.is_teleporting()
+			and not player.is_physics_processing()
+			and player.health.life == life
+		),
+		"teleporter: the player stops and takes no damage"
+	)
+	await frames(30)
+	var sprite: Node2D = player.get_node("Sprite")
+	check(
+		(
+			is_equal_approx(player.global_position.x, teleporter.global_position.x)
+			and sprite.scale.x < 1.0
+			and sprite.modulate.b > 1.0
+			and player.weapon.modulate.a == 0.0
+		),
+		"teleporter: the player slid over it and vanishes"
+	)
+	await frames(60)
 	check(level() != null and level().has_node("HorizontalLaser"), "teleported to level 2")
 	# A new player: it keeps the laser selected and starts with its whole life.
 	var weapon: LaserWeapon = level().get_node("Player").weapon

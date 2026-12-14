@@ -1,7 +1,11 @@
 extends StaticBody2D
 ## Sends the player to another level: the next one of the [LevelSequence], or [member target_level].
+##
+## When the player steps on it, the pad lights up, a column of light rises with sparks, and the
+## player vanishes in it (see [method Player.teleport_from]). Then the level changes.
 
-## Animation of the [AnimationPlayer]. It calls [method teleport].
+## Animation of the [AnimationPlayer]: the light of the pad, the column of light and the sparks.
+## It calls [method teleport] at its end.
 const _ANIM_TELEPORT := &"teleport"
 
 ## Identifier of the level to send the player to, in the [LevelSequence]. Empty: the next
@@ -26,5 +30,8 @@ func teleport() -> void:
 
 
 func _on_area_2d_body_entered(body: Node2D) -> void:
-	if body is Player:
-		_animation_player.play(_ANIM_TELEPORT)
+	var player := body as Player
+	if player == null or player.is_teleporting() or _animation_player.is_playing():
+		return
+	_animation_player.play(_ANIM_TELEPORT)
+	player.teleport_from(global_position)

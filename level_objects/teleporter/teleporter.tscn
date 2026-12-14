@@ -7,6 +7,42 @@
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1"]
 height = 40.0
 
+[sub_resource type="Gradient" id="Gradient_beam_fade"]
+colors = PackedColorArray(0.6, 0.85, 1, 1, 0.6, 0.85, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_beam_edges"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_beam"]
+gradient = SubResource("Gradient_beam_edges")
+width = 4
+height = 32
+fill_to = Vector2(0, 1)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_sparks"]
+gradient = SubResource("Gradient_sparks")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sparks"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(9, 1, 1)
+direction = Vector3(0, -1, 0)
+spread = 8.0
+initial_velocity_min = 30.0
+initial_velocity_max = 70.0
+gravity = Vector3(0, -40, 0)
+scale_min = 1.0
+scale_max = 2.0
+color = Color(1.2, 1.7, 2.4, 1)
+color_ramp = SubResource("GradientTexture1D_sparks")
+
 [sub_resource type="Animation" id="Animation_2"]
 resource_name = "teleport"
 tracks/0/type = "value"
@@ -35,6 +71,54 @@ tracks/1/keys = {
 "method": &"teleport"
 }]
 }
+tracks/2/type = "value"
+tracks/2/path = NodePath("Sprite:modulate")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.3, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1.4, 1), Color(1.3, 1.5, 2.4, 1), Color(1.3, 1.5, 2.4, 1)]
+}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Beam:width")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.7, 0.95),
+"transitions": PackedFloat32Array(0.5, 1, 2, 1),
+"update": 0,
+"values": [0.0, 10.0, 14.0, 0.0]
+}
+tracks/4/type = "value"
+tracks/4/path = NodePath("Beam:modulate")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.7, 0.95),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1.2, 1.6, 0), Color(1, 1.2, 1.6, 0.7), Color(1.3, 1.5, 2, 1), Color(1, 1.2, 1.6, 0)]
+}
+tracks/5/type = "value"
+tracks/5/path = NodePath("Sparks:emitting")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.7),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_1"]
 _data = {
@@ -56,6 +140,23 @@ shape = SubResource("CapsuleShape2D_1")
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
 position = Vector2(-1688.3, -47.8977)
 polygon = PackedVector2Array(1671.95, 64.0222, 1678.07, 59.983, 1697.94, 59.9499, 1703.96, 64.0222)
+
+[node name="Beam" type="Line2D" parent="."]
+modulate = Color(1, 1.2, 1.6, 0)
+material = SubResource("CanvasItemMaterial_add")
+points = PackedVector2Array(0, 12, 0, -40)
+width = 0.0
+gradient = SubResource("Gradient_beam_fade")
+texture = SubResource("GradientTexture2D_beam")
+texture_mode = 2
+
+[node name="Sparks" type="GPUParticles2D" parent="."]
+material = SubResource("CanvasItemMaterial_add")
+position = Vector2(0, 12)
+emitting = false
+amount = 24
+lifetime = 0.6
+process_material = SubResource("ParticleProcessMaterial_sparks")
 
 [node name="Audio" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("3")
