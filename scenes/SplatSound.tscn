@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwxyj7w7vmcbh"]
 
-[ext_resource type="AudioStream" path="res://sounds/slime.wav" id="1"]
-[ext_resource type="Script" path="res://scripts/random_pitch.gd" id="2"]
+[ext_resource type="AudioStream" uid="uid://bgsm7mfsfuyne" path="res://sounds/slime.wav" id="1"]
+[ext_resource type="Script" uid="uid://dhokinywmbruu" path="res://scripts/random_pitch.gd" id="2"]
 
 [sub_resource type="Animation" id="Animation_1"]
 resource_name = "default"

@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crlbhtn4qgyee"]
 
-[ext_resource type="Texture2D" path="res://sprites/player/arm.png" id="1"]
-[ext_resource type="Script" path="res://scripts/weapon.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://dnm2m57wj3qff" path="res://sprites/player/arm.png" id="1"]
+[ext_resource type="Script" uid="uid://bpfwf2j1kxy57" path="res://scripts/weapon.gd" id="2"]
 
 [node name="Weapon" type="Sprite2D"]
 position = Vector2(-4.50162, -5.97186)

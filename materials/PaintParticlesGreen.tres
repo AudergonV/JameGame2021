@@ -1,4 +1,4 @@
-[gd_resource type="ParticleProcessMaterial" format=3]
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://dvdjjyybnu27q"]
 
 [sub_resource type="Curve" id="Curve_1"]
 min_value = -1.0

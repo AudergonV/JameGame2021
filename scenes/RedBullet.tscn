@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cshxna3bpto4c"]
 
-[ext_resource type="Script" path="res://scripts/bullet.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/player/bullets/BulletRed.png" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/PaintParticles.tscn" id="3"]
-[ext_resource type="Material" path="res://materials/PaintParticlesRed.tres" id="4"]
+[ext_resource type="Script" uid="uid://b4h8coao4e5bj" path="res://scripts/bullet.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cv2hsn6mthfsm" path="res://sprites/player/bullets/BulletRed.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://c3m6tcrpjfnde" path="res://scenes/PaintParticles.tscn" id="3"]
+[ext_resource type="Material" uid="uid://yppro1u2mxht" path="res://materials/PaintParticlesRed.tres" id="4"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(8.02658, 8.00348)

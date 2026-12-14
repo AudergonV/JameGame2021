@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dbgc03tlx1k44"]
 
-[ext_resource type="Texture2D" path="res://sprites/obj/Button.png" id="1"]
-[ext_resource type="Script" path="res://scripts/wall_button.gd" id="2"]
-[ext_resource type="AudioStream" path="res://sounds/220166__gameaudio__button-confirm-spacey(1).wav" id="3"]
+[ext_resource type="Texture2D" uid="uid://dkuk00t0f06d1" path="res://sprites/obj/Button.png" id="1"]
+[ext_resource type="Script" uid="uid://camlgnx5qk50w" path="res://scripts/wall_button.gd" id="2"]
+[ext_resource type="AudioStream" uid="uid://c8jfuuihfaqi4" path="res://sounds/220166__gameaudio__button-confirm-spacey(1).wav" id="3"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(2.4567, 11.8533)

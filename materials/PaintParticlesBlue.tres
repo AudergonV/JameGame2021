@@ -1,6 +1,6 @@
-[gd_resource type="ParticleProcessMaterial" format=3]
+[gd_resource type="ParticleProcessMaterial" format=3 uid="uid://bbic5ktioxl7i"]
 
-[ext_resource type="Gradient" path="res://gradients/BlueRamp.tres" id="1"]
+[ext_resource type="Gradient" uid="uid://dgik2ra4xpyhe" path="res://gradients/BlueRamp.tres" id="1"]
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_1"]
 gradient = ExtResource("1")

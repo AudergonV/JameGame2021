@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://crkkh46ecf7fp"]
 
-[ext_resource type="TileSet" path="res://tilesets/CaveTileSet.tres" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/Spike.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://scenes/OutOfZone.tscn" id="7"]
+[ext_resource type="TileSet" uid="uid://subtyp7lc1ud" path="res://tilesets/CaveTileSet.tres" id="1"]
+[ext_resource type="PackedScene" uid="uid://djfgklg1y1por" path="res://scenes/Player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://drsn4bnhh4uu" path="res://scenes/Spike.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://fax3ggarptmt" path="res://scenes/OutOfZone.tscn" id="7"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 3

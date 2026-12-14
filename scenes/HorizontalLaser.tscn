@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b07em8tgxn8xa"]
 
-[ext_resource type="Texture2D" path="res://sprites/player/bullets/bullet.png" id="1"]
-[ext_resource type="Script" path="res://scripts/horizontal_laser.gd" id="2"]
-[ext_resource type="AudioStream" path="res://sounds/laser.wav" id="3"]
+[ext_resource type="Texture2D" uid="uid://nqt8kxjw38th" path="res://sprites/player/bullets/bullet.png" id="1"]
+[ext_resource type="Script" uid="uid://e88yjstd2v28" path="res://scripts/horizontal_laser.gd" id="2"]
+[ext_resource type="AudioStream" uid="uid://d08auy2xpjk0d" path="res://sounds/laser.wav" id="3"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_1"]
 b = Vector2(50, 0)

@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://drsn4bnhh4uu"]
 
-[ext_resource type="Texture2D" path="res://sprites/obj/Spike.png" id="1"]
-[ext_resource type="Script" path="res://scripts/death_object.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://dnx2llawq50c3" path="res://sprites/obj/Spike.png" id="1"]
+[ext_resource type="Script" uid="uid://cmswxy48ij1il" path="res://scripts/death_object.gd" id="2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(9.86576, 3.52548)

@@ -1,6 +1,6 @@
-[gd_resource type="ShaderMaterial" format=3]
+[gd_resource type="ShaderMaterial" format=3 uid="uid://slqv8b8yix47"]
 
-[ext_resource type="Shader" path="res://shaders/flash.gdshader" id="1_flash"]
+[ext_resource type="Shader" uid="uid://bn6rw28yjwah8" path="res://shaders/flash.gdshader" id="1_flash"]
 
 [resource]
 shader = ExtResource("1_flash")

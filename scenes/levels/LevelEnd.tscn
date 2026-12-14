@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cre4irn6wvh72"]
 
-[ext_resource type="Theme" path="res://themes/label.tres" id="1"]
-[ext_resource type="Script" path="res://scripts/level_end.gd" id="2"]
+[ext_resource type="Theme" uid="uid://bxx2dgxxigr45" path="res://themes/label.tres" id="1"]
+[ext_resource type="Script" uid="uid://c46kfq0134sda" path="res://scripts/level_end.gd" id="2"]
 
 [sub_resource type="Animation" id="Animation_1"]
 resource_name = "default"

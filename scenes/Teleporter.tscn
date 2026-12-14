@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwv533o6mpqdi"]
 
-[ext_resource type="Script" path="res://scripts/teleporter.gd" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/obj/Teleporter.png" id="2"]
-[ext_resource type="AudioStream" path="res://sounds/220173__gameaudio__spacey-1up-power-up.wav" id="3"]
+[ext_resource type="Script" uid="uid://nenwjxswrdwd" path="res://scripts/teleporter.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bgkxyakl6j4wk" path="res://sprites/obj/Teleporter.png" id="2"]
+[ext_resource type="AudioStream" uid="uid://b1h4whil8bbvt" path="res://sounds/220173__gameaudio__spacey-1up-power-up.wav" id="3"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1"]
 height = 40.0

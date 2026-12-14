@@ -1,4 +1,4 @@
-[gd_resource type="Gradient" format=3]
+[gd_resource type="Gradient" format=3 uid="uid://b0phy0rwb2kyi"]
 
 [resource]
 offsets = PackedFloat32Array(0, 0, 0, 1)

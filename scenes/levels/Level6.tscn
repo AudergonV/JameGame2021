@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://oay3bnpmjvu"]
 
-[ext_resource type="TileSet" path="res://tilesets/CaveTileSet.tres" id="1"]
-[ext_resource type="PackedScene" path="res://scenes/Player.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/ParallaxBackground.tscn" id="6"]
-[ext_resource type="PackedScene" path="res://scenes/OutOfZone.tscn" id="7"]
-[ext_resource type="PackedScene" path="res://scenes/Teleporter.tscn" id="10"]
+[ext_resource type="TileSet" uid="uid://subtyp7lc1ud" path="res://tilesets/CaveTileSet.tres" id="1"]
+[ext_resource type="PackedScene" uid="uid://djfgklg1y1por" path="res://scenes/Player.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://dbao83uy6k7d" path="res://scenes/ParallaxBackground.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://fax3ggarptmt" path="res://scenes/OutOfZone.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://cwv533o6mpqdi" path="res://scenes/Teleporter.tscn" id="10"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 3

@@ -1,9 +1,9 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dbao83uy6k7d"]
 
-[ext_resource type="Texture2D" path="res://sprites/background/bg3.png" id="1"]
-[ext_resource type="Texture2D" path="res://sprites/background/bg1.png" id="2"]
-[ext_resource type="Texture2D" path="res://sprites/background/bg4.png" id="3"]
-[ext_resource type="Texture2D" path="res://sprites/background/bg2.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://dqkwh6c3j0etj" path="res://sprites/background/bg3.png" id="1"]
+[ext_resource type="Texture2D" uid="uid://dyq75u1byxuxo" path="res://sprites/background/bg1.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://cc5r8un8pjlk8" path="res://sprites/background/bg4.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://6v7a5dyignrk" path="res://sprites/background/bg2.png" id="4"]
 
 [node name="ParallaxBackground" type="ParallaxBackground"]
 

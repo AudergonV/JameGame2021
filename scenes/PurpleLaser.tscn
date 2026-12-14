@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bp7wcfqxnvth4"]
 
 
 [node name="Line2D" type="Line2D"]

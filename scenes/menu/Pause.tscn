@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bko4pw68tnmdw"]
 
-[ext_resource type="Script" path="res://scripts/pause.gd" id="1"]
-[ext_resource type="Theme" path="res://themes/ButtonFont.tres" id="2"]
-[ext_resource type="FontFile" path="res://fonts/FFFFORWA.TTF" id="3"]
-[ext_resource type="StyleBox" path="res://themes/ButtonHover.tres" id="4"]
-[ext_resource type="StyleBox" path="res://themes/ButtonNormal.tres" id="5"]
+[ext_resource type="Script" uid="uid://bcar6bbxgrkq2" path="res://scripts/pause.gd" id="1"]
+[ext_resource type="Theme" uid="uid://dih12r21n0j5s" path="res://themes/ButtonFont.tres" id="2"]
+[ext_resource type="FontFile" uid="uid://1u0xoe811kwg" path="res://fonts/FFFFORWA.TTF" id="3"]
+[ext_resource type="StyleBox" uid="uid://co767mpotfipk" path="res://themes/ButtonHover.tres" id="4"]
+[ext_resource type="StyleBox" uid="uid://biscevddpcbgq" path="res://themes/ButtonNormal.tres" id="5"]
 
 [sub_resource type="Theme" id="Theme_2"]
 default_font = ExtResource("3")

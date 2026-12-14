@@ -19,39 +19,39 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 
 ## Vue d'ensemble
 
-| Étape | Objectif | Traite | Taille | Risque |
-| --- | --- | --- | --- | --- |
-| [0.1](#01-versionner-le-test-automatique-et-loutil-de-captures) | Versionner le test automatique et l'outil de captures | F12 | S | faible |
-| [0.2](#02-ajouter-des-uid-à-toutes-les-références) | Ajouter des `uid://` à toutes les références | F10 | S | faible |
-| [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible |
-| [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible |
-| [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible |
-| [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |
-| [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |
-| [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |
-| [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |
-| [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |
-| [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |
-| [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |
-| [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |
-| [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |
-| [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |
-| [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |
-| [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |
-| [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |
-| [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |
-| [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |
-| [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |
-| [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |
-| [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |
-| [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |
-| [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |
-| [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |
-| [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |
-| [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |
-| [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |
-| [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |
-| [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |
+| Étape | Objectif | Traite | Taille | Risque | État |
+| --- | --- | --- | --- | --- | --- |
+| [0.1](#01-versionner-le-test-automatique-et-loutil-de-captures) | Versionner le test automatique et l'outil de captures | F12 | S | faible | fait |
+| [0.2](#02-ajouter-des-uid-à-toutes-les-références) | Ajouter des `uid://` à toutes les références | F10 | S | faible | fait |
+| [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible |  |
+| [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible |  |
+| [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible |  |
+| [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |  |
+| [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |  |
+| [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |  |
+| [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |  |
+| [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |  |
+| [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |  |
+| [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |  |
+| [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |  |
+| [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |  |
+| [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |  |
+| [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |  |
+| [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |  |
+| [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |  |
+| [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |  |
+| [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |  |
+| [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |  |
+| [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |  |
+| [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |  |
+| [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |  |
+| [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |  |
+| [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |  |
+| [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |  |
+| [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |  |
+| [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |  |
+| [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |  |
+| [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |  |
 
 ```mermaid
 flowchart LR
@@ -71,7 +71,7 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 0.1 Versionner le test automatique et l'outil de captures
 
-*F12 · S · risque faible*
+*F12 · S · risque faible · fait*
 
 - **Quoi :**
   - Ajouter `tests/smoke_test.gd`, le test qui a validé le portage : il charge chaque niveau, fait marcher et sauter le joueur, peint, tue un slime, meurt sur un pic, met en pause et parcourt les menus.
@@ -81,9 +81,9 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 0.2 Ajouter des `uid://` à toutes les références
 
-*F10 · S · risque faible · diff volumineux mais mécanique*
+*F10 · S · risque faible · fait*
 
-- **Quoi :** ré-enregistrer toutes les scènes et ressources avec Godot 4.8, avec un petit script d'éditeur qui charge et sauvegarde chaque `.tscn` et `.tres`. Chaque `ext_resource` reçoit ainsi son `uid`.
+- **Quoi :** l'outil `tools/add_uids.gd` donne un `uid://` à chaque `.tscn` et `.tres`, et écrit l'uid de chaque dépendance à côté de son chemin. Godot n'écrit ces uid que lorsque l'éditeur enregistre un fichier : un ré-enregistrement en ligne de commande ne fait que normaliser le format. L'outil modifie donc les fichiers comme du texte et n'ajoute que les attributs `uid`.
 - **Résultat :** une scène retrouve ses dépendances même si elles changent de chemin. C'est le prérequis de la phase 3.
 
 ### 0.3 Lint et intégration continue GitHub Actions

@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c3m6tcrpjfnde"]
 
-[ext_resource type="Material" path="res://materials/PaintParticlesRed.tres" id="1"]
+[ext_resource type="Material" uid="uid://yppro1u2mxht" path="res://materials/PaintParticlesRed.tres" id="1"]
 
 [sub_resource type="Animation" id="Animation_1"]
 resource_name = "default"

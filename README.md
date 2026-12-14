@@ -55,3 +55,11 @@ Regenerate the screenshots of `docs/images/`. This one needs a window, so no `--
 ```sh
 godot --path . --script tools/capture_docs.gd
 ```
+
+Scenes and resources refer to their dependencies by uid. The editor adds these uids itself. For
+files created or edited outside the editor, add the missing ones with:
+
+```sh
+godot --headless --path . --script tools/add_uids.gd
+godot --headless --path . --import
+```
