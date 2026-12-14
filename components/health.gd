@@ -26,6 +26,7 @@ func _ready() -> void:
 	if invincibility > 0.0:
 		_timer = Timer.new()
 		_timer.wait_time = invincibility
+		_timer.one_shot = true
 		_timer.timeout.connect(_on_timer_timeout)
 		add_child(_timer)
 

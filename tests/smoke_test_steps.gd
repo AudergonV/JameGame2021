@@ -275,7 +275,10 @@ func _run() -> void:
 		"player and arm flash when hit (%s, then %s)" % [white, normal]
 	)
 	await get_tree().create_timer(0.6).timeout
-	check(not player.health.is_invincible(), "player no longer invincible 1.1 s after the hit")
+	check(
+		not player.health.is_invincible() and player.health._timer.is_stopped(),
+		"player no longer invincible 1.1 s after the hit, timer stopped"
+	)
 
 	# Two messages in a row: the second one stays for its whole duration.
 	var label: Label = text_box.get_node("Label")
