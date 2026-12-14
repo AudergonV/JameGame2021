@@ -5,6 +5,10 @@ extends Node
 ## Without them, as when a level is started alone with F6 in the editor, a level replaces the
 ## current scene and there is no pause menu.
 
+## Emitted when the level of the container changes. [param level] is null when there is no
+## level anymore, back on the title screen.
+signal level_changed(level: Node)
+
 const TITLE_MENU := "TitleScreen"
 const PAUSE_MENU := "Pause"
 const FIRST_LEVEL := "1"
@@ -35,11 +39,19 @@ func load_level(id: String) -> void:
 		get_tree().change_scene_to_file(path)
 		return
 	_clear(_levels)
-	_levels.add_child((load(path) as PackedScene).instantiate())
+	var level := (load(path) as PackedScene).instantiate()
+	_levels.add_child(level)
+	level_changed.emit(level)
 
 
 func current_level() -> Node:
 	return _levels.get_child(0) if _levels and _levels.get_child_count() > 0 else null
+
+
+## Whether a level is being played: the current level has a player, unlike the end screen.
+func is_playing() -> bool:
+	var level := current_level()
+	return level != null and level.get_node_or_null(^"Player") is Player
 
 
 ## Replaces the current menu with [code]res://ui/menus/<menu_name>.tscn[/code], where
@@ -83,6 +95,7 @@ func restart() -> void:
 		get_tree().change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 		return
 	_clear(_levels)
+	level_changed.emit(null)
 	load_menu(TITLE_MENU)
 
 

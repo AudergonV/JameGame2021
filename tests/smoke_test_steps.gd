@@ -64,11 +64,13 @@ func _run() -> void:
 	await frames(5)
 	check(menu().name == "TitleScreen", "title screen shown")
 	check(main.get_node("Music").playing, "music playing")
+	check(not main.get_node("UI").visible, "no HUD on the title screen")
 
 	# Play.
 	menu().get_node("VBoxContainer/PlayButton").pressed.emit()
 	await frames(5)
 	check(level() != null and level().has_node("Platforms"), "level 1 loaded")
+	check(main.get_node("UI").visible, "HUD shown in the level")
 	var player: Player = level().get_node("Player")
 	var platforms: TileMapLayer = level().get_node("Platforms")
 	await frames(60)
@@ -209,8 +211,11 @@ func _run() -> void:
 	menu().get_node("VBoxContainer/ExitButton").pressed.emit()
 	await get_tree().process_frame
 	check(not get_tree().paused and menu().name == "TitleScreen", "main menu from pause, unpaused")
+	check(not main.get_node("UI").visible, "no HUD back on the title screen")
 	SceneRouter.clear_menu()
 	SceneRouter.load_level("End")
+	await get_tree().process_frame
+	check(not main.get_node("UI").visible, "no HUD on the end screen")
 	await frames(200)
 	check(
 		main.get_node("Menus").get_child_count() == 1 and menu().name == "TitleScreen",
