@@ -287,13 +287,24 @@ func _run() -> void:
 	check(life_bar.value == 100, "level 2: HUD shows the life of the new player")
 
 	# A laser barrier is off while its button is on.
-	var vertical: Node2D = (
-		load("res://level_objects/laser_barrier/vertical_laser.tscn").instantiate()
+	var vertical: LaserBarrier = (
+		load("res://level_objects/laser_barrier/laser_barrier.tscn").instantiate()
 	)
+	vertical.direction = LaserBarrier.Direction.VERTICAL
 	vertical.length = 40.0
 	vertical.position = Vector2(-1000, -1000)
 	level().add_child(vertical)
-	for barrier: Node2D in [level().get_node("HorizontalLaser"), vertical]:
+	var horizontal: LaserBarrier = level().get_node("HorizontalLaser")
+	check(
+		(
+			horizontal.get_node("Laser").points[1] == Vector2(112, 0)
+			and horizontal.get_node("End").position == Vector2(112, 0)
+			and vertical.get_node("Laser").points[1] == Vector2(0, 40)
+			and vertical.get_node("End").position == Vector2(0, 40)
+		),
+		"laser barriers: horizontal and vertical beams"
+	)
+	for barrier: LaserBarrier in [horizontal, vertical]:
 		await _check_barrier(barrier)
 	vertical.queue_free()
 

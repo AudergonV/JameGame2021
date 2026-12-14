@@ -1,20 +1,20 @@
 [gd_scene format=3 uid="uid://b07em8tgxn8xa"]
 
 [ext_resource type="Texture2D" uid="uid://nqt8kxjw38th" path="res://assets/sprites/player/bullets/bullet.png" id="1"]
-[ext_resource type="Script" uid="uid://e88yjstd2v28" path="res://level_objects/laser_barrier/horizontal_laser.gd" id="2"]
+[ext_resource type="Script" uid="uid://e88yjstd2v28" path="res://level_objects/laser_barrier/laser_barrier.gd" id="2"]
 [ext_resource type="AudioStream" uid="uid://d08auy2xpjk0d" path="res://assets/sounds/laser.wav" id="3"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_1"]
-b = Vector2(50, 0)
+b = Vector2(48, 0)
 
-[node name="HorizontalLaser" type="Node2D"]
+[node name="LaserBarrier" type="Node2D"]
 script = ExtResource("2")
 
-[node name="Left" type="Sprite2D" parent="."]
+[node name="Start" type="Sprite2D" parent="."]
 texture = ExtResource("1")
 texture_filter = 2
 
-[node name="Right" type="Sprite2D" parent="."]
+[node name="End" type="Sprite2D" parent="."]
 position = Vector2(48, 0)
 texture = ExtResource("1")
 texture_filter = 2

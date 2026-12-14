@@ -37,7 +37,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen | fait |
 | [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible | fait |
 | [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé | fait |
-| [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |  |
+| [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible | fait |
 | [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |  |
 | [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |  |
 | [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |  |
@@ -320,10 +320,14 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 6.1 Une seule barrière laser
 
-*F5 · S · risque faible*
+*F5 · S · risque faible · fait*
 
 - **Quoi :** un script `LaserBarrier` remplace `horizontal_laser.gd` et `vertical_laser.gd`, avec deux exports : la direction et la longueur. La barrière inclinée du niveau 4 continue de fonctionner par rotation.
 - **Résultat :** une seule logique à maintenir.
+- **Réalisation :**
+  - `level_objects/laser_barrier/laser_barrier.tscn` et son script `LaserBarrier` remplacent les deux barrières. La scène garde l'uid de l'ancienne barrière horizontale. L'export `direction` vaut `HORIZONTAL` (vers la droite) ou `VERTICAL` (vers le bas). Les embouts s'appellent `Start` et `End`.
+  - Les barrières verticales des niveaux 1 et 4 indiquent `direction = 1`. Les nœuds des niveaux gardent leur nom (`HorizontalLaser`, `VerticalLaser`).
+  - Le test automatique vérifie la géométrie des deux directions.
 
 ### 6.2 Classe de base pour les boutons
 

@@ -1,26 +1,38 @@
+class_name LaserBarrier
 extends Node2D
-## Horizontal laser barrier that kills the player. Connect a button to [method toggle_laser].
+## Laser barrier that kills the player. A button turns it off: connect the button to
+## [method toggle_laser].
+##
+## The beam starts at the barrier's position and goes right or down, see [member direction]. A
+## rotation of the barrier tilts it.
+
+## Direction of the beam.
+enum Direction { HORIZONTAL, VERTICAL }
 
 ## Laser width and sound volume (dB), off and on.
 const _WIDTH := {false: 0.0, true: 2.0}
 const _VOLUME := {false: -40.0, true: -15.0}
 
-@export var length := 0.0
+## Direction of the beam from the barrier's position: right or down.
+@export var direction := Direction.HORIZONTAL
+## Length of the beam, in pixels.
+@export var length := 48.0
 
 var _status := true
 var _tween: Tween
 
-@onready var _left: Sprite2D = $Left
-@onready var _right: Sprite2D = $Right
+@onready var _start: Sprite2D = $Start
+@onready var _end: Sprite2D = $End
 @onready var _laser: Line2D = $Laser
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _collision_shape: CollisionShape2D = $Area2D/CollisionShape2D
 
 
 func _ready() -> void:
-	_laser.set_point_position(1, _laser.points[0] + Vector2(length, 0))
-	_left.position = _laser.points[0]
-	_right.position = _laser.points[1]
+	var axis := Vector2.RIGHT if direction == Direction.HORIZONTAL else Vector2.DOWN
+	_laser.set_point_position(1, _laser.points[0] + axis * length)
+	_start.position = _laser.points[0]
+	_end.position = _laser.points[1]
 	# The shape is shared by every barrier of the scene: give this one its own copy.
 	var segment := _collision_shape.shape.duplicate() as SegmentShape2D
 	segment.a = _laser.points[0]
