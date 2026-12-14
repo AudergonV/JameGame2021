@@ -46,7 +46,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen | fait |
 | [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen | fait |
 | [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen | fait |
-| [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |  |
+| [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible | fait |
 | [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |  |
 | [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |  |
 | [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |  |
@@ -456,12 +456,17 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 7.4 Machine à états du slime
 
-*F3, F6 · S · risque faible*
+*F3, F6 · S · risque faible · fait*
 
 - **Quoi :**
   - Une petite machine à états (patrouille, poursuite, préparation du saut, mort) remplace les booléens.
   - Les vitesses de patrouille et de poursuite deviennent des exports, avec 40 et 60 par défaut. Aucun niveau ne règle la vitesse, donc rien ne change.
 - **Résultat :** un nouvel ennemi peut partir du même modèle.
+- **Réalisation :**
+  - L'état du slime (`State`) vaut `WALK`, `PREJUMP` ou `DEAD`. Il remplace les booléens `_prejump` et la mort implicite (physique coupée).
+  - La poursuite n'est pas un état à part : un slime prépare aussi ses sauts en poursuivant le joueur (animation `prejump_triggered`). C'est la cible `_target`, le joueur présent dans la zone de détection, qui distingue la poursuite de la patrouille. Elle remplace le booléen `_triggered`, et elle est vidée quand le joueur sort de la zone.
+  - Les vitesses de patrouille et de poursuite (40 et 60 px/s) et la vitesse de saut (200 px/s) deviennent des constantes nommées. Pour garder la correction de D4 dans son propre commit, l'export `speed` reste écrasé à chaque image dans cette étape. Le commit suivant remplace `speed` par deux exports, comme prévu ci-dessus.
+  - Vérification : une trace des 14 slimes des 4 niveaux sur 600 images (position, vitesse, animation et image, vie), avec le joueur figé près d'un slime pour déclencher la poursuite, est identique avant et après. Elle est lancée avec `--fixed-fps 60`, pour que les animations, qui déclenchent les sauts, avancent pareil d'un lancement à l'autre.
 
 ## Phase 8 : niveaux décrits par des données
 
