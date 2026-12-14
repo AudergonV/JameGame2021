@@ -4,7 +4,7 @@ Paint Runner est un jeu de plateforme 2D créé en 2021 pour la Jame Gam #11 (th
 
 Ce document décrit le jeu tel qu'il fonctionne après le portage, puis son architecture et les points faibles du code. La roadmap de refactoring qui en découle est dans [ROADMAP_REFACTORING.md](ROADMAP_REFACTORING.md).
 
-Les captures ont été prises automatiquement dans le jeu en 1280×720. Sur les cartes de niveau, la luminosité a été rehaussée et des repères ont été ajoutés.
+Les captures sont prises automatiquement dans le jeu en 1280×720 par `tools/capture_docs.gd`, qui ajoute aussi des repères sur les cartes de niveau.
 
 ## Sommaire
 
@@ -23,7 +23,7 @@ Les captures ont été prises automatiquement dans le jeu en 1280×720. Sur les 
 | Code | 25 scripts `.gd`, environ 1 170 lignes |
 | Scènes | 30 scènes d'objets dans `scenes/`, 5 menus, 7 niveaux (4 jouables, 2 prototypes, 1 écran de fin) |
 | Assets | 118 images PNG, 13 sons et musiques, 3 tilesets, 1 police |
-| Tests | aucun dans le dépôt (le portage a été vérifié avec un test automatique gardé hors du dépôt) |
+| Tests | un test automatique de bout en bout, `tests/smoke_test.gd` (ajouté à l'étape 0.1 de la roadmap) |
 
 ## 2. Le jeu
 
@@ -288,7 +288,7 @@ Cette dispersion crée des désynchronisations (voir D1).
 
 </details>
 
-**F12. Il n'y a ni test ni outil de qualité dans le dépôt.** Le portage a été vérifié avec un test automatique qui charge chaque niveau, fait jouer le joueur et vérifie la peinture, les dégâts, la pause et les menus. Ce test n'est pas versionné.
+**F12. Il n'y a ni test ni outil de qualité dans le dépôt.** Le portage a été vérifié avec un test automatique qui charge chaque niveau, fait jouer le joueur et vérifie la peinture, les dégâts, la pause et les menus. Ce test n'était pas versionné ; les étapes 0.1 et 0.3 de la roadmap traitent ce point.
 
 **F13. Les niveaux n'existent que sous forme de scènes Godot.** Chaque niveau est un `.tscn` de 125 à 184 Ko, qu'on ne peut créer ou modifier que dans l'éditeur Godot. Il n'y a pas de format de niveau indépendant du moteur, donc pas d'éditeur de niveaux possible sans passer par Godot. Le lien entre un bouton et ses barrières n'existe que comme connexion de signal posée à la main dans la scène.
 

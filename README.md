@@ -37,3 +37,21 @@ Keys are read by physical position, so they also work on AZERTY keyboards (Q/Z/S
 - `scripts/`: GDScript files
 - `sprites/`, `tilesets/`, `materials/`, `shaders/`, `themes/`, `fonts/`: assets
 - `music/`, `sounds/`: audio
+- `tests/`: automated tests
+- `tools/`: development tools
+- `docs/`: analysis of the game and refactoring roadmap (in French)
+
+## Development
+
+Run the smoke test, which loads every scene and plays through the levels and menus. It exits
+with code 1 if a check fails:
+
+```sh
+godot --headless --path . --script tests/smoke_test.gd
+```
+
+Regenerate the screenshots of `docs/images/`. This one needs a window, so no `--headless`:
+
+```sh
+godot --path . --script tools/capture_docs.gd
+```

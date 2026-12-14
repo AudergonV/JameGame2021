@@ -1,0 +1,377 @@
+extends SceneTree
+## Regenerates the screenshots of docs/images/ by driving the game.
+##
+## It needs a window, so do not pass [code]--headless[/code]:
+## [codeblock]
+## godot --path . --script tools/capture_docs.gd
+## [/codeblock]
+## The game runs windowed in 1280x720. The level maps are stitched from several captures,
+## then scaled down and annotated.
+
+const OUT_DIR := "res://docs/images/"
+const SCREEN := Vector2i(1280, 720)
+## Zoom of the cameras of the levels.
+const GAME_ZOOM := 2.04082
+const MAP_WIDTH := 1600
+## Zoom of the captures stitched into a map. Close to the zoom of the game: the parallax
+## background does not cover the screen when the camera zooms out much further.
+const MAP_CAPTURE_ZOOM := 2.0
+## Color of the rock of the caves, behind the parts of the map with nothing drawn.
+const MAP_BACKGROUND := Color8(19, 0, 36)
+const MARKER_COLOR := Color8(255, 214, 0)
+const MARKER_TEXT_COLOR := Color8(255, 235, 120)
+const FONT := preload("res://fonts/FFFFORWA.TTF")
+const LASER_NAMES: Array[String] = ["bleu", "vert", "violet", "rouge"]
+const MARKER_NAMES := {
+	"Player": "Départ",
+	"Teleporter": "Téléporteur",
+	"Button": "Bouton",
+	"WallButton": "Bouton mural",
+}
+
+var _global: Global
+
+
+func _initialize() -> void:
+	_run()
+
+
+func _run() -> void:
+	DisplayServer.window_set_size(SCREEN)
+	_global = load("res://scenes/Global.tscn").instantiate()
+	_global.set_script(load("res://tools/windowed_global.gd"))
+	root.add_child(_global)
+	await _frames(10)
+	await _shot("title")
+	_global.menu.load_menu("Settings")
+	await _frames(3)
+	await _shot("settings")
+	_global.menu.load_menu("Credits")
+	await _frames(3)
+	await _shot("credits")
+	_global.menu.load_menu("TitleScreen")
+	await _frames(2)
+	_global.menu.get_child(0).get_node("VBoxContainer/PlayButton").pressed.emit()
+	await _frames(30)
+	await _shot("level1_start")
+
+	# Picking up the blue laser: HUD and tutorial message.
+	_player().global_position = _level().get_node("Stand").global_position + Vector2(0, -8)
+	await _frames(100)
+	await _shot("pickup")
+
+	# The four paints on the floor of level 1, the red one being painted by the laser.
+	(_global.ui.get_node("Control/TextBox") as CanvasItem).hide()
+	_unlock_all_lasers()
+	_paint(_row(4, 56, 62), PaintTiles.PaintColor.BLUE)
+	_paint(_row(4, 71, 73), PaintTiles.PaintColor.BLUE)
+	_paint(_row(4, 74, 77), PaintTiles.PaintColor.GREEN)
+	_paint(_row(4, 85, 87), PaintTiles.PaintColor.PURPLE)
+	_player().global_position = _cell_top(Vector2i(72, 4)) - Vector2(0, 20)
+	await _frames(40)
+	_player().set_physics_process(false)
+	_player().weapon.change_weapon(PaintTiles.PaintColor.RED)
+	_player().weapon.toggle_casting(true)
+	for x in range(88, 91):
+		var target := _cell_top(Vector2i(x, 4)) + Vector2(0, 3)
+		_player().weapon.rotation = _player().weapon.global_position.angle_to_point(target)
+		await _frames(6)
+	await _frames(2)
+	await _shot("paint_colors")
+	_player().weapon.toggle_casting(false)
+	_player().set_physics_process(true)
+
+	# Close-up on two slimes.
+	_look_at(_level().get_node("Slime2").global_position + Vector2(0, -20), 4.0)
+	await _frames(2)
+	await _shot("slime", Rect2i(SCREEN / 4, SCREEN / 2))
+
+	# Red: stuck to the ceiling in level 3.
+	await _load_level("3")
+	_player().weapon.change_weapon(PaintTiles.PaintColor.RED)
+	_paint(_row(-1, 14, 37), PaintTiles.PaintColor.RED)
+	_player().global_position = Vector2(300, 18)
+	_player().velocity = Vector2(0, -60)
+	await _frames(30)
+	await _shot("sticky")
+
+	# Purple: reversed gravity in level 4.
+	await _load_level("4")
+	_player().weapon.change_weapon(PaintTiles.PaintColor.PURPLE)
+	_paint(_row(2, 32, 43), PaintTiles.PaintColor.PURPLE)
+	_paint(_row(-8, 32, 36), PaintTiles.PaintColor.PURPLE)
+	_player().global_position = Vector2(560, -60)
+	_player().gravity = -1.0
+	_player()._floor_direction = Vector2.DOWN
+	await _frames(60)
+	await _shot("gravity")
+
+	# Traps of level 4: laser barriers, floor buttons and spikes.
+	_look_at(Vector2(1110, -80))
+	await _frames(10)
+	await _shot("traps")
+
+	# Laser barriers of level 2 and their wall button.
+	await _load_level("2")
+	_look_at(Vector2(1300, -80))
+	await _frames(10)
+	await _shot("wall_button")
+
+	# Pause menu over the start of level 4.
+	await _load_level("4")
+	await _frames(20)
+	_global.toggle_pause(true)
+	await _frames(3)
+	await _shot("pause")
+	_global.toggle_pause(false)
+
+	# Level maps.
+	_global.ui.hide()
+	for id in ["1", "2", "3", "4"]:
+		await _load_level(id)
+		await _map(id)
+	_global.ui.show()
+
+	await _load_level("End")
+	await _frames(60)
+	await _shot("level_end")
+
+	await _paint_atlas()
+	quit()
+
+
+func _frames(count: int) -> void:
+	for i in count:
+		await process_frame
+
+
+## Returns the last rendered frame, at the base size of the game whatever the window size.
+func _screen() -> Image:
+	await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	# With HDR 2D (see project.godot) the viewport holds linear colors: convert them to the
+	# sRGB colors shown on screen.
+	if image.get_format() in [Image.FORMAT_RGBH, Image.FORMAT_RGBAH]:
+		image.linear_to_srgb()
+	image.convert(Image.FORMAT_RGB8)
+	if image.get_size() != SCREEN:
+		image.resize(SCREEN.x, SCREEN.y, Image.INTERPOLATE_LANCZOS)
+	return image
+
+
+## Saves the screen, or the [param region] of it, as docs/images/<file_name>.png.
+func _shot(file_name: String, region := Rect2i()) -> void:
+	var image: Image = await _screen()
+	if region.has_area():
+		image = image.get_region(region)
+	_save(image, file_name)
+
+
+func _save(image: Image, file_name: String) -> void:
+	image.save_png(ProjectSettings.globalize_path(OUT_DIR + file_name + ".png"))
+	print("captured ", file_name)
+
+
+func _level() -> Node2D:
+	return _global.scene_loader.get_child(0)
+
+
+func _player() -> Player:
+	return _level().get_node("Player")
+
+
+func _platforms() -> TileMapLayer:
+	return _level().get_node("Platforms")
+
+
+func _load_level(id: String) -> void:
+	_global.scene_loader.load_level(id)
+	await _frames(20)
+
+
+func _unlock_all_lasers() -> void:
+	for color in range(PaintTiles.PaintColor.BLUE, PaintTiles.PaintColor.RED + 1):
+		_global.toggle_weapon(color)
+
+
+func _row(y: int, from_x: int, to_x: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for x in range(from_x, to_x + 1):
+		cells.append(Vector2i(x, y))
+	return cells
+
+
+func _paint(cells: Array[Vector2i], color: PaintTiles.PaintColor) -> void:
+	var platforms := _platforms()
+	for cell in cells:
+		var coords := platforms.get_cell_atlas_coords(cell)
+		coords.x = color * PaintTiles.BLOCK_SIZE.x + coords.x % PaintTiles.BLOCK_SIZE.x
+		var alternative := platforms.get_cell_alternative_tile(cell)
+		platforms.set_cell(cell, PaintTiles.SOURCE_ID, coords, alternative)
+
+
+## Global position of the middle of the top edge of [param cell].
+func _cell_top(cell: Vector2i) -> Vector2:
+	var platforms := _platforms()
+	return platforms.to_global(platforms.map_to_local(cell)) - Vector2(0, 8)
+
+
+## Adds a camera at [param target] and makes it current. It keeps working while paused.
+func _look_at(target: Vector2, zoom := GAME_ZOOM) -> Camera2D:
+	var camera := Camera2D.new()
+	camera.process_mode = Node.PROCESS_MODE_ALWAYS
+	camera.zoom = Vector2(zoom, zoom)
+	_level().add_child(camera)
+	camera.global_position = target
+	camera.make_current()
+	camera.force_update_scroll()
+	return camera
+
+
+## Saves an annotated map of the current level as docs/images/level<id>_map.png.
+func _map(id: String) -> void:
+	var level := _level()
+	var bounds := _tiles_rect(level, ["Landscape", "Platforms"])
+	var area := _tiles_rect(level, ["BackLandscape", "Platforms"])
+	var markers: Array[Array] = []
+	for node in level.get_children():
+		if node is not Node2D or node.scene_file_path.is_empty():
+			continue
+		var kind: String = node.scene_file_path.get_file().get_basename()
+		if kind != "OutOfZone":
+			area = area.expand(node.global_position)
+		var text: String = MARKER_NAMES.get(kind, "")
+		if kind == "Stand":
+			text = "Laser " + LASER_NAMES[node.color]
+		if not text.is_empty():
+			markers.append([node.global_position, text])
+	area = area.grow_individual(56, 96, 56, 56).intersection(bounds)
+	area = Rect2(area.position.floor(), area.size.floor())
+	var scale := MAP_WIDTH / area.size.x
+
+	markers.sort_custom(func(a: Array, b: Array) -> bool: return a[0].x < b[0].x)
+	var placed: Array[Rect2] = []
+	for marker in markers:
+		_add_marker(level, marker[0], marker[1], scale, area, placed)
+	for layer in level.get_node("ParallaxBackground").get_children():
+		(layer as ParallaxLayer).motion_scale = Vector2.ONE
+
+	var clear_color := RenderingServer.get_default_clear_color()
+	RenderingServer.set_default_clear_color(MAP_BACKGROUND)
+	paused = true
+	var camera := _look_at(Vector2.ZERO, MAP_CAPTURE_ZOOM)
+	var map_size := Vector2i(area.size * MAP_CAPTURE_ZOOM)
+	var map := Image.create(map_size.x, map_size.y, false, Image.FORMAT_RGB8)
+	var step := Vector2i(Vector2(SCREEN) / MAP_CAPTURE_ZOOM)
+	for y in range(int(area.position.y), int(area.end.y), step.y):
+		for x in range(int(area.position.x), int(area.end.x), step.x):
+			camera.global_position = Vector2(x, y) + Vector2(step) / 2
+			camera.force_update_scroll()
+			await _frames(3)
+			var tile: Image = await _screen()
+			var at := Vector2i((Vector2(x, y) - area.position) * MAP_CAPTURE_ZOOM)
+			map.blit_rect(tile, Rect2i(Vector2i.ZERO, SCREEN), at)
+	paused = false
+	RenderingServer.set_default_clear_color(clear_color)
+
+	map.resize(MAP_WIDTH, roundi(area.size.y * scale), Image.INTERPOLATE_LANCZOS)
+	_save(map, "level%s_map" % id)
+
+
+## Union of the cells used by the tile layers [param layer_names], in global coordinates.
+func _tiles_rect(level: Node, layer_names: Array[String]) -> Rect2:
+	var rect := Rect2()
+	for layer_name in layer_names:
+		var layer: TileMapLayer = level.get_node(layer_name)
+		var cells := layer.get_used_rect()
+		var half_tile := Vector2(layer.tile_set.tile_size) / 2
+		var start := layer.to_global(layer.map_to_local(cells.position)) - half_tile
+		var end := layer.to_global(layer.map_to_local(cells.end)) - half_tile
+		var layer_rect := Rect2(start, end - start)
+		rect = layer_rect if rect.size == Vector2.ZERO else rect.merge(layer_rect)
+	return rect
+
+
+## Draws a ring and a label in the level at [param where]. Sizes are divided by
+## [param scale], so that they have the wanted size in pixels on the scaled-down map. The label
+## goes above or below the ring, where it does not overlap the labels already [param placed].
+func _add_marker(
+	level: Node, where: Vector2, text: String, scale: float, area: Rect2, placed: Array[Rect2]
+) -> void:
+	var ring := Line2D.new()
+	ring.closed = true
+	ring.width = 2.0 / scale
+	ring.default_color = MARKER_COLOR
+	ring.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	for i in 32:
+		ring.add_point(where + Vector2.from_angle(TAU * i / 32) * 9.0 / scale)
+	level.add_child(ring)
+
+	var settings := LabelSettings.new()
+	settings.font = FONT
+	settings.font_size = roundi(13 / scale)
+	settings.font_color = MARKER_TEXT_COLOR
+	settings.outline_size = roundi(6 / scale)
+	settings.outline_color = Color.BLACK
+	var text_size := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size)
+	var box := Rect2()
+	for offset: float in [-34.0, 14.0, -54.0, 34.0]:
+		box = Rect2(where.x - text_size.x / 2 - 3 / scale, where.y + offset / scale,
+				text_size.x + 6 / scale, 20 / scale)
+		if area.encloses(box) and placed.all(func(other: Rect2) -> bool: return not other.intersects(box)):
+			break
+	placed.append(box)
+	var label := Label.new()
+	label.text = text
+	label.label_settings = settings
+	label.position = Vector2(where.x - text_size.x / 2, box.position.y)
+	label.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	level.add_child(label)
+
+
+## Saves the paint tiles of the atlas, one labelled block per color, as
+## docs/images/paint_atlas.png.
+func _paint_atlas() -> void:
+	const ZOOM := 4
+	var block_size := Vector2(PaintTiles.BLOCK_SIZE * 16 * ZOOM)
+	var colors := PaintTiles.PaintColor.size()
+	var size := Vector2i(int(block_size.x) * colors, int(block_size.y) + 40)
+
+	var overlay := CanvasLayer.new()
+	overlay.layer = 128
+	root.add_child(overlay)
+	var background := ColorRect.new()
+	background.color = Color8(20, 16, 28)
+	background.size = size
+	overlay.add_child(background)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = load("res://sprites/env/Tilesetv3.png")
+	atlas.region = Rect2(Vector2.ZERO, block_size * Vector2(colors, 1) / ZOOM)
+	var tiles := TextureRect.new()
+	tiles.texture = atlas
+	tiles.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tiles.stretch_mode = TextureRect.STRETCH_SCALE
+	tiles.size = block_size * Vector2(colors, 1)
+	overlay.add_child(tiles)
+	var settings := LabelSettings.new()
+	settings.font = FONT
+	settings.font_size = 16
+	settings.font_color = Color8(255, 235, 120)
+	for color in colors:
+		var frame := ReferenceRect.new()
+		frame.editor_only = false
+		frame.border_color = Color8(255, 214, 0)
+		frame.border_width = 2
+		frame.position = Vector2(color * block_size.x, 0)
+		frame.size = block_size
+		overlay.add_child(frame)
+		var label := Label.new()
+		label.text = "%s (%d)" % [PaintTiles.PaintColor.keys()[color], color]
+		label.label_settings = settings
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.position = Vector2(color * block_size.x, block_size.y + 8)
+		label.size = Vector2(block_size.x, 30)
+		overlay.add_child(label)
+	await _frames(3)
+	await _shot("paint_atlas", Rect2i(Vector2i.ZERO, size))
+	overlay.queue_free()
