@@ -25,7 +25,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [0.2](#02-ajouter-des-uid-à-toutes-les-références) | Ajouter des `uid://` à toutes les références | F10 | S | faible | fait |
 | [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible | fait |
 | [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible | fait |
-| [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible |  |
+| [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible | fait |
 | [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |  |
 | [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |  |
 | [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |  |
@@ -113,10 +113,11 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 1.2 Retirer les assets inutilisés et le build de 2021
 
-*F11 · S · risque faible*
+*F11 · S · risque faible · fait*
 
 - **Quoi :**
   - Supprimer les 15 assets référencés nulle part (liste dans l'analyse).
+  - Supprimer aussi les 8 assets que seuls les fichiers retirés à l'étape 1.1 utilisaient : les 4 sprites de billes, `sprites/player/arm.png`, `sprites/env/Spike.png`, `sprites/env/Tileset.png` et `sprites/env/Tilesetv2.png`.
   - Retirer `paintrunner.exe` (42 Mo) du dépôt, sans le publier ailleurs. Il reste accessible dans l'historique git et par le tag `archive-2021`.
 - **Résultat :** le dépôt ne contient que ce que le jeu utilise.
 

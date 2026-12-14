@@ -16,7 +16,8 @@ The game was first made with Godot 3.3 Mono (C#). It now runs on **Godot 4.8 (st
 2. Open `project.godot` in the editor, or run `godot --path .` from this folder.
 3. Press F5 to play.
 
-`paintrunner.exe` is the original 2021 Windows build (Godot 3.3).
+The original 2021 Windows build (`paintrunner.exe`, Godot 3.3) and the code and assets the game no
+longer uses are kept under the git tag `archive-2021`.
 
 ## Controls
 
