@@ -309,7 +309,7 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
   - Garder exactement les valeurs actuelles (facteurs de `lerp`, formule de l'énergie).
 - **Résultat :** les effets sont isolés et testables. Ajouter une mécanique ne touche plus le cœur du joueur.
 - **Réalisation :**
-  - Les tests ciblés ont leur propre commit, avant l'extraction. [tests/paint_effects_test.gd](../tests/paint_effects_test.gd) construit une petite salle de tuiles pour chaque test et pilote le joueur avec les actions du clavier. Il ne mesure que ce qui se voit : position, vitesse, sens de la gravité, contact avec le sol. Un cinquième test couvre une interaction des couleurs : en passant du violet au vert, le rebond inverse la gravité. Les valeurs attendues ont été mesurées sur l'ancien code. Cinq modifications volontaires de `player.gd` font chacune échouer au moins un contrôle.
+  - Les tests ciblés ont leur propre commit, avant l'extraction. [tests/paint_effects_test.gd](../tests/paint_effects_test.gd) construit une petite salle de tuiles pour chaque test et pilote le joueur avec les actions du clavier. Il ne mesure que ce qui se voit : position, vitesse, sens de la gravité, contact avec le sol. Un cinquième test couvre une interaction des couleurs : en passant du violet au vert, le rebond inverse la gravité. C'est le défaut D10, corrigé après la phase 8 : le test vérifie depuis que la gravité ne change pas. Les valeurs attendues ont été mesurées sur l'ancien code. Cinq modifications volontaires de `player.gd` font chacune échouer au moins un contrôle.
   - `paint/effects/` contient `PaintEffect`, avec `on_floor`, `on_ceiling`, `on_jump` et `reset`, et les quatre effets : `SpeedEffect`, `BounceEffect`, `GravityEffect` et `StickyEffect`. Leurs valeurs sont des exports réglables dans l'inspecteur, avec les valeurs d'origine. Chaque `PaintType` contient son effet.
   - `reset` est appelé à chaque image pour chaque peinture que le joueur ne touche pas. C'est là que la vitesse retombe, que la force de saut revient à la normale et que le joueur se décolle du plafond.
   - `Player` expose `run_speed`, `jump_strength`, `friction`, `sticky`, `fall_energy`, `jump()`, `reverse_gravity()`, `is_running()` et `spawn_effect()`. Le drapeau `_on_gravity_cell` devient la peinture du dernier sol (`_floor_paint`), qui reçoit `on_jump` au saut suivant. Les sons de rebond et d'éclaboussure passent dans leurs effets.
@@ -612,6 +612,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 · corrigé |
 | D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) · corrigé |
 | D9 | Le code de `Player.die()` peut reprendre sur un nœud libéré | 7.2 · corrigé |
+| D10 | Passer du violet au vert inverse la gravité | 5.4 · corrigé après la phase 8 |
 
 ## Décisions
 
@@ -627,3 +628,4 @@ Prises le 14 décembre 2026.
 | 6 | Ajouter une intégration continue ? | Oui, avec GitHub Actions (étape 0.3) |
 | 7 | Corriger les défauts D1 à D9 ? | Oui, au fil des étapes, en commits séparés ([Corrections de défauts](#corrections-de-défauts)) |
 | 8 | Décrire les niveaux par des données ? | Oui, ajouté le 14 décembre 2026 (phase 8), pour permettre à terme un éditeur de niveaux, externe ou intégré au jeu |
+| 9 | Corriger D10, le rebond sur le vert qui inverse la gravité quand le joueur arrive du violet ? | Oui, le 14 décembre 2026, après la phase 8 |

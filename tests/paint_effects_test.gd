@@ -102,8 +102,8 @@ func _check_red() -> void:
 		_clear()
 
 
-## Purple then green: the player walks from purple onto green, and the bounce on green reverses
-## the gravity. The flag set on purple is only cleared after the effect of the next floor.
+## Purple then green: the player walks from purple onto green, and bounces on green without
+## reversing the gravity: the bounce is a jump from green, not from purple (defect D10).
 func _check_purple_then_green() -> void:
 	for color: PaintTiles.PaintColor in [
 		PaintTiles.PaintColor.NEUTRAL, PaintTiles.PaintColor.PURPLE
@@ -121,7 +121,7 @@ func _check_purple_then_green() -> void:
 		if color == PaintTiles.PaintColor.NEUTRAL:
 			_test.check(not reversed, "neutral then green: the bounce keeps the gravity")
 		else:
-			_test.check(reversed, "purple then green: the bounce reverses the gravity")
+			_test.check(not reversed, "purple then green: the bounce keeps the gravity")
 
 
 ## The physics does not depend on the frame rate (step 7.3): at 30 and 120 physics frames per

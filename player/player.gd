@@ -135,6 +135,9 @@ func die() -> void:
 func _apply_paint(delta: float) -> void:
 	var paint := _touched_paint()
 	friction = FRICTION
+	# Before the effects: a bounce on green is a jump from green, not from the previous floor.
+	if is_on_floor():
+		_floor_paint = paint
 	if paint:
 		if is_on_floor():
 			paint.effect.on_floor(self)
@@ -145,7 +148,6 @@ func _apply_paint(delta: float) -> void:
 			other.effect.reset(self)
 	velocity.x = lerpf(velocity.x, 0.0, GamePhysics.lerp_weight(friction, delta))
 	if is_on_floor():
-		_floor_paint = paint
 		fall_energy = 0.0
 	elif gravity > 0 and velocity.y > 0:
 		fall_energy += velocity.y * delta
