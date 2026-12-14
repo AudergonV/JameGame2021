@@ -67,6 +67,20 @@ func _run() -> void:
 		ids == [&"level_1", &"level_2", &"level_3", &"level_4", &"level_end"],
 		"level order %s" % [ids]
 	)
+	# One complete paint type per color but the neutral one.
+	var colors: Array[String] = []
+	for paint_type in PaintPalette.TYPES:
+		var color_name: String = PaintTiles.PaintColor.find_key(paint_type.color)
+		colors.append(color_name)
+		var missing := []
+		for property in paint_type.get_property_list():
+			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				var value: Variant = paint_type.get(property.name)
+				if value == null or (value is String and value.is_empty()):
+					missing.append(property.name)
+		check(missing.is_empty(), "paint type %s complete %s" % [color_name, missing])
+	check(colors == ["BLUE", "GREEN", "PURPLE", "RED"], "paint types %s" % [colors])
+
 	# Each level has the stand of its laser.
 	var stand_colors := {}
 	for entry in sequence.levels:
@@ -237,11 +251,12 @@ func _run() -> void:
 	check(level() != null and level().has_node("HorizontalLaser"), "teleported to level 2")
 	# A new player: it keeps the laser selected and starts with its whole life.
 	var weapon: LaserWeapon = level().get_node("Player").weapon
+	var green := PaintPalette.get_type(PaintTiles.PaintColor.GREEN)
 	check(
 		(
 			GameState.selected_laser == PaintTiles.PaintColor.GREEN
-			and weapon.get_node("GreenArm").visible
-			and not weapon.get_node("BlueArm").visible
+			and weapon.get_node("Arm").texture == green.arm_texture
+			and weapon.get_node("Beam").default_color == green.beam_color
 			and main.get_node("UI/Control/%WeaponLabel").text == "Jump"
 		),
 		"level 2: green laser kept, HUD in step"

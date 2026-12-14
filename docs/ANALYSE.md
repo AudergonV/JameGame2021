@@ -118,7 +118,7 @@ Global (Node, global.gd) : état partagé, volumes, armes, pause, navigation
 │       ├── WorldEnvironment : glow 2D
 │       ├── Player (CharacterBody2D, player.gd)
 │       │   ├── Camera2D : limites propres à chaque niveau
-│       │   └── Weapon (RayCast2D, laser.gd) : 4 Line2D et 4 bras, un par couleur
+│       │   └── Weapon (RayCast2D, laser.gd) : 4 Line2D et 4 bras, un par couleur (un seul de chaque depuis l'étape 5.2)
 │       ├── Platforms (TileMapLayer, groupe "paint_platforms") : tuiles peignables
 │       ├── Landscape, BackLandscape (TileMapLayer) : décor et collisions
 │       ├── ParallaxBackground
@@ -220,7 +220,7 @@ Ajouter une couleur demande de modifier une dizaine d'endroits :
 - le `match` de [ui.gd](../ui/hud/ui.gd#L17-L30) et les 4 icônes exportées dans `Global.tscn` ;
 - les messages, teintes et 8 textures de `stand.gd`.
 
-L'étape 5.1 a gardé une seule numérotation : les lasers et les socles utilisent aussi `PaintTiles.PaintColor`.
+L'étape 5.1 a gardé une seule numérotation : les lasers et les socles utilisent aussi `PaintTiles.PaintColor`. L'étape 5.2 a regroupé l'apparence de chaque couleur dans une ressource `PaintType`, que lisent le laser, le HUD et le socle.
 
 **F3. `player.gd` fait tout.** En 240 lignes, il gère :
 - les entrées clavier et souris ;

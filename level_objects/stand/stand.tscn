@@ -1,13 +1,7 @@
 [gd_scene format=3 uid="uid://b3d8tb0nc8dxb"]
 
-[ext_resource type="Texture2D" uid="uid://vpapjnxtb28o" path="res://assets/sprites/obj/PurpleStand.png" id="1"]
-[ext_resource type="Texture2D" uid="uid://cc4q7euopbtqv" path="res://assets/sprites/obj/PurpleBall.png" id="2"]
-[ext_resource type="Texture2D" uid="uid://cbjkygyftjemh" path="res://assets/sprites/obj/RedBall.png" id="3"]
 [ext_resource type="Texture2D" uid="uid://ba5hl6wxteeue" path="res://assets/sprites/obj/BlueBall.png" id="4"]
-[ext_resource type="Texture2D" uid="uid://dif0h74nmabjb" path="res://assets/sprites/obj/GreenStand.png" id="5"]
-[ext_resource type="Texture2D" uid="uid://djtxvo624in4d" path="res://assets/sprites/obj/RedStand.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://d3f2juwud8qt3" path="res://assets/sprites/obj/BlueStand.png" id="7"]
-[ext_resource type="Texture2D" uid="uid://p7teobc3ae2n" path="res://assets/sprites/obj/GreenBall.png" id="8"]
 [ext_resource type="Script" uid="uid://c5qngbuejseck" path="res://level_objects/stand/stand.gd" id="9"]
 [ext_resource type="AudioStream" uid="uid://ck31yrvbu1voj" path="res://assets/sounds/220171__gameaudio__flourish-spacey-1.wav" id="10"]
 
@@ -77,14 +71,6 @@ _data = {
 
 [node name="Stand" type="Node2D"]
 script = ExtResource("9")
-blue_ball = ExtResource("4")
-green_ball = ExtResource("8")
-purple_ball = ExtResource("2")
-red_ball = ExtResource("3")
-blue_stand = ExtResource("7")
-green_stand = ExtResource("5")
-purple_stand = ExtResource("1")
-red_stand = ExtResource("6")
 
 [node name="Stand" type="Sprite2D" parent="."]
 modulate = Color(1, 1, 1.4, 1)

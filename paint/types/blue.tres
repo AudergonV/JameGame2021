@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PaintType" format=3 uid="uid://cr7e427ly2x40"]
+
+[ext_resource type="Script" uid="uid://wfycul7md8p2" path="res://paint/paint_type.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bs1eg11edqwh1" path="res://assets/sprites/ui/SpeedIcon.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://crfvkf8tl2ufx" path="res://assets/sprites/player/arm_blue.png" id="3"]
+[ext_resource type="Material" uid="uid://bbic5ktioxl7i" path="res://effects/paint_particles_blue.tres" id="4"]
+[ext_resource type="Texture2D" uid="uid://d3f2juwud8qt3" path="res://assets/sprites/obj/BlueStand.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://ba5hl6wxteeue" path="res://assets/sprites/obj/BlueBall.png" id="6"]
+
+[resource]
+script = ExtResource("1")
+color = 1
+display_name = "Speed"
+icon = ExtResource("2")
+pickup_message = "You picked up the blue laser. Color the platforms in blue to run faster!"
+beam_color = Color(0.780392, 0.94902, 1.25, 1)
+arm_texture = ExtResource("3")
+particles_material = ExtResource("4")
+stand_texture = ExtResource("5")
+ball_texture = ExtResource("6")
+stand_tint = Color(1, 1, 1.4, 1)
+stand_tint_taken = Color(1, 1, 0.8, 1)

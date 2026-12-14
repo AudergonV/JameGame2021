@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PaintType" format=3 uid="uid://cqkuk753e0xhd"]
+
+[ext_resource type="Script" uid="uid://wfycul7md8p2" path="res://paint/paint_type.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b67tpmgr0e1ea" path="res://assets/sprites/ui/StickyIcon.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://duwy1ipsxqq41" path="res://assets/sprites/player/arm_red.png" id="3"]
+[ext_resource type="Material" uid="uid://yppro1u2mxht" path="res://effects/paint_particles_red.tres" id="4"]
+[ext_resource type="Texture2D" uid="uid://djtxvo624in4d" path="res://assets/sprites/obj/RedStand.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cbjkygyftjemh" path="res://assets/sprites/obj/RedBall.png" id="6"]
+
+[resource]
+script = ExtResource("1")
+color = 4
+display_name = "Sticky"
+icon = ExtResource("2")
+pickup_message = "You picked up the red laser. Color the ceiling in red and get sticked to it!"
+beam_color = Color(1.25, 0.709804, 0.709804, 1)
+arm_texture = ExtResource("3")
+particles_material = ExtResource("4")
+stand_texture = ExtResource("5")
+ball_texture = ExtResource("6")
+stand_tint = Color(1.4, 1, 1, 1)
+stand_tint_taken = Color(0.8, 1, 1, 1)

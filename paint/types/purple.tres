@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PaintType" format=3 uid="uid://dmgaab0grqd46"]
+
+[ext_resource type="Script" uid="uid://wfycul7md8p2" path="res://paint/paint_type.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dd2x6ctqafq08" path="res://assets/sprites/ui/GravityIcon.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://cnh2kyylv6gus" path="res://assets/sprites/player/arm_purple.png" id="3"]
+[ext_resource type="Material" uid="uid://detnkk1ypqb2v" path="res://effects/paint_particles_purple.tres" id="4"]
+[ext_resource type="Texture2D" uid="uid://vpapjnxtb28o" path="res://assets/sprites/obj/PurpleStand.png" id="5"]
+[ext_resource type="Texture2D" uid="uid://cc4q7euopbtqv" path="res://assets/sprites/obj/PurpleBall.png" id="6"]
+
+[resource]
+script = ExtResource("1")
+color = 3
+display_name = "Gravity"
+icon = ExtResource("2")
+pickup_message = "You picked up the purple laser. Color the platforms in purple and jump to reverse gravity!"
+beam_color = Color(1.04412, 0.709804, 1.25, 1)
+arm_texture = ExtResource("3")
+particles_material = ExtResource("4")
+stand_texture = ExtResource("5")
+ball_texture = ExtResource("6")
+stand_tint = Color(1.4, 1, 1.4, 1)
+stand_tint_taken = Color(0.8, 1, 0.8, 1)

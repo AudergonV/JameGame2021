@@ -34,7 +34,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible | fait |
 | [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible | fait |
 | [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen | fait |
-| [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |  |
+| [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen | fait |
 | [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |  |
 | [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |  |
 | [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |  |
@@ -266,7 +266,7 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 5.2 Ressource `PaintType`
 
-*F2 · M · risque moyen (visuel) · après 5.1*
+*F2 · M · risque moyen (visuel) · après 5.1 · fait*
 
 - **Quoi :** créer une ressource `PaintType` par couleur, dans `paint/types/`. Elle contient :
   - l'identifiant `PaintColor`, le nom affiché dans le HUD et l'icône ;
@@ -275,6 +275,12 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
   `Stand`, le HUD et le laser lisent ces ressources. Le laser n'a plus qu'un `Line2D` et un bras, mis à jour selon la couleur choisie, au lieu de 4 de chaque.
 - **Résultat :** l'apparence d'une couleur se règle dans un seul fichier, dans l'inspecteur.
+- **Réalisation :**
+  - `paint/paint_type.gd` décrit une couleur. `paint/types/` en contient quatre : `blue.tres`, `green.tres`, `purple.tres` et `red.tres`. `PaintPalette` les liste et retrouve celle d'une `PaintColor` (`get_type`).
+  - Le rayon a une seule couleur, le produit de l'ancienne couleur du `Line2D` et de son `modulate`. Le rendu ne change pas à l'œil : au plus 0,006 d'intensité sur les bords lissés du rayon.
+  - Le laser n'a plus qu'un nœud `Beam` et un nœud `Arm`. Les quatre scènes `*_laser.tscn` et les exports de matériaux disparaissent. Les icônes du HUD quittent `main.tscn`, et les 8 textures du socle quittent `stand.tscn`.
+  - Ajouter une couleur demande aussi une entrée dans l'énumération `PaintColor` et une ligne dans `PaintPalette`.
+  - Le test automatique vérifie que chaque couleur a son `PaintType` complet.
 
 ### 5.3 Cibles du laser par interface
 

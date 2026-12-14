@@ -4,31 +4,13 @@ extends Node2D
 ## Animations of the [AnimationPlayer].
 const _ANIM_IDLE := &"default"
 const _ANIM_PICKUP := &"Pickup"
-const _MODULATE_ON: Dictionary[PaintTiles.PaintColor, Color] = {
-	PaintTiles.PaintColor.BLUE: Color(1, 1, 1.4),
-	PaintTiles.PaintColor.GREEN: Color(1, 1.4, 1),
-	PaintTiles.PaintColor.PURPLE: Color(1.4, 1, 1.4),
-	PaintTiles.PaintColor.RED: Color(1.4, 1, 1),
-}
-const _MODULATE_OFF: Dictionary[PaintTiles.PaintColor, Color] = {
-	PaintTiles.PaintColor.BLUE: Color(1, 1, 0.8),
-	PaintTiles.PaintColor.GREEN: Color(1, 0.8, 1),
-	PaintTiles.PaintColor.PURPLE: Color(0.8, 1, 0.8),
-	PaintTiles.PaintColor.RED: Color(0.8, 1, 1),
-}
 
-## Color of the laser on the stand. [constant PaintTiles.PaintColor.NEUTRAL] is not a laser.
+## Color of the laser on the stand, whose look comes from its [PaintType].
+## [constant PaintTiles.PaintColor.NEUTRAL] is not a laser.
 @export var color := PaintTiles.PaintColor.BLUE
-@export var blue_ball: Texture2D
-@export var green_ball: Texture2D
-@export var purple_ball: Texture2D
-@export var red_ball: Texture2D
-@export var blue_stand: Texture2D
-@export var green_stand: Texture2D
-@export var purple_stand: Texture2D
-@export var red_stand: Texture2D
 
 var _took := false
+var _paint_type: PaintType
 
 @onready var _stand: Sprite2D = $Stand
 @onready var _ball: Sprite2D = $Ball
@@ -36,22 +18,11 @@ var _took := false
 
 
 func _ready() -> void:
-	var stands := {
-		PaintTiles.PaintColor.BLUE: blue_stand,
-		PaintTiles.PaintColor.GREEN: green_stand,
-		PaintTiles.PaintColor.PURPLE: purple_stand,
-		PaintTiles.PaintColor.RED: red_stand,
-	}
-	var balls := {
-		PaintTiles.PaintColor.BLUE: blue_ball,
-		PaintTiles.PaintColor.GREEN: green_ball,
-		PaintTiles.PaintColor.PURPLE: purple_ball,
-		PaintTiles.PaintColor.RED: red_ball,
-	}
-	_stand.texture = stands[color]
-	_ball.texture = balls[color]
-	_stand.modulate = _MODULATE_ON[color]
-	_ball.modulate = _MODULATE_ON[color]
+	_paint_type = PaintPalette.get_type(color)
+	_stand.texture = _paint_type.stand_texture
+	_ball.texture = _paint_type.ball_texture
+	_stand.modulate = _paint_type.stand_tint
+	_ball.modulate = _paint_type.stand_tint
 	_animation_player.play(_ANIM_IDLE)
 
 
@@ -61,6 +32,6 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 		return
 	_took = true
 	_animation_player.play(_ANIM_PICKUP)
-	_stand.modulate = _MODULATE_OFF[color]
+	_stand.modulate = _paint_type.stand_tint_taken
 	GameState.unlock_laser(color)
 	player.weapon.change_weapon(color)

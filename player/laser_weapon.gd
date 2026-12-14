@@ -6,10 +6,6 @@ extends RayCast2D
 
 @export var particles_scene: PackedScene
 @export var splat_sound_scene: PackedScene
-@export var blue_material: Material
-@export var green_material: Material
-@export var purple_material: Material
-@export var red_material: Material
 @export var laser_width := 1.5
 
 var _is_casting := false
@@ -18,24 +14,8 @@ var _vflipped := false
 var _tween: Tween
 
 @onready var _audio: AudioStreamPlayer2D = $Audio
-@onready var _lasers: Dictionary[PaintTiles.PaintColor, Line2D] = {
-	PaintTiles.PaintColor.BLUE: $BlueLaser,
-	PaintTiles.PaintColor.GREEN: $GreenLaser,
-	PaintTiles.PaintColor.PURPLE: $PurpleLaser,
-	PaintTiles.PaintColor.RED: $RedLaser,
-}
-@onready var _arms: Dictionary[PaintTiles.PaintColor, Sprite2D] = {
-	PaintTiles.PaintColor.BLUE: $BlueArm,
-	PaintTiles.PaintColor.GREEN: $GreenArm,
-	PaintTiles.PaintColor.PURPLE: $PurpleArm,
-	PaintTiles.PaintColor.RED: $RedArm,
-}
-@onready var _materials: Dictionary[PaintTiles.PaintColor, Material] = {
-	PaintTiles.PaintColor.BLUE: blue_material,
-	PaintTiles.PaintColor.GREEN: green_material,
-	PaintTiles.PaintColor.PURPLE: purple_material,
-	PaintTiles.PaintColor.RED: red_material,
-}
+@onready var _beam: Line2D = $Beam
+@onready var _arm: Sprite2D = $Arm
 @onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
@@ -59,8 +39,7 @@ func _physics_process(_delta: float) -> void:
 			_platforms, point, get_collision_normal(), GameState.selected_laser
 		):
 			_spawn_paint_effects(point, get_collision_normal())
-	for laser: Line2D in _lasers.values():
-		laser.set_point_position(1, cast_point)
+	_beam.set_point_position(1, cast_point)
 
 
 func flip(left: bool, upside_down: bool) -> void:
@@ -117,16 +96,14 @@ func flash() -> void:
 
 func _appear() -> void:
 	_restart_tween()
-	for laser: Line2D in _lasers.values():
-		_tween.tween_property(laser, "width", laser_width, 0.2).from(0.0)
+	_tween.tween_property(_beam, "width", laser_width, 0.2).from(0.0)
 	_tween.tween_property(_audio, "volume_db", 1.0, 0.2).from(-40.0)
 	_audio.play()
 
 
 func _disappear() -> void:
 	_restart_tween()
-	for laser: Line2D in _lasers.values():
-		_tween.tween_property(laser, "width", 0.0, 0.2).from(laser_width)
+	_tween.tween_property(_beam, "width", 0.0, 0.2).from(laser_width)
 	_tween.tween_property(_audio, "volume_db", -40.0, 0.2).from(1.0)
 	_tween.chain().tween_callback(_audio.stop)
 
@@ -139,7 +116,7 @@ func _restart_tween() -> void:
 
 func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
 	var particles: GPUParticles2D = particles_scene.instantiate()
-	particles.process_material = _materials[GameState.selected_laser]
+	particles.process_material = PaintPalette.get_type(GameState.selected_laser).particles_material
 	if normal.y > 0:
 		particles.rotation = PI
 	get_tree().root.add_child(particles)
@@ -149,13 +126,12 @@ func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
 	splat_sound.global_position = point
 
 
-## Shows the beam and the arm of the laser of [param color].
+## Gives the beam and the arm the look of the laser of [param color].
 func _show_laser(color: PaintTiles.PaintColor) -> void:
-	for laser_color in _lasers:
-		_lasers[laser_color].visible = laser_color == color
-		_arms[laser_color].visible = laser_color == color
+	var paint_type := PaintPalette.get_type(color)
+	_beam.default_color = paint_type.beam_color
+	_arm.texture = paint_type.arm_texture
 
 
 func _set_hit_strength(value: float) -> void:
-	for arm: Sprite2D in _arms.values():
-		(arm.material as ShaderMaterial).set_shader_parameter("hit_strength", value)
+	(_arm.material as ShaderMaterial).set_shader_parameter("hit_strength", value)
