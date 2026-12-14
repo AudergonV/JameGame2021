@@ -5,8 +5,6 @@ extends Node
 const TYPES: Array[StringName] = [
 	&"slime", &"spike", &"stand", &"floor_switch", &"wall_switch", &"laser_barrier", &"teleporter"
 ]
-## Properties of an entity that are not properties of its type.
-const TRANSFORM: Array[StringName] = [&"position", &"rotation", &"scale"]
 ## A level that uses every part of the format.
 const FIXTURE_PATH := "res://tests/fixtures/test_level.json"
 ## The entities of the fixture, in order.
@@ -30,9 +28,10 @@ func run(test: Node) -> void:
 	var catalog: EntityCatalog = load(EntityCatalog.PATH)
 	_check_catalog(catalog)
 	for entry in SceneRouter.level_sequence.levels:
-		if entry.scene.get_state().get_node_instance(0):
-			_check_level_scene(catalog, entry)
+		if not entry.data_file.is_empty():
+			_check_level_file(entry)
 	await _check_builder()
+	_check_editing_scene()
 	_check_sequence()
 
 
@@ -72,30 +71,37 @@ func _check_catalog(catalog: EntityCatalog) -> void:
 	)
 
 
-## Each object of the level scene of [param entry] has a type in [param catalog], and the scene
-## only sets the properties of its type.
-func _check_level_scene(catalog: EntityCatalog, entry: LevelEntry) -> void:
-	var state := entry.scene.get_state()
-	var unknown := []
-	for i in state.get_node_count():
-		var scene := state.get_node_instance(i)
-		if i == 0 or scene == null:
-			continue
-		var type := catalog.find_scene_type(scene.resource_path)
-		var path := state.get_node_path(i)
-		if type == null:
-			unknown.append("%s (%s)" % [path, scene.resource_path])
-			continue
-		for j in state.get_node_property_count(i):
-			var property_name := state.get_node_property_name(i, j)
-			if property_name in TRANSFORM or property_name == type.link_property:
-				continue
-			var property := type.get_property(property_name)
-			var value: Variant = state.get_node_property_value(i, j)
-			var data: Variant = property.to_data(value) if property else null
-			if data == null or not property.is_in_bounds(data):
-				unknown.append("%s.%s = %s" % [path, property_name, value])
-	_test.check(unknown.is_empty(), "%s: objects described by the catalog %s" % [entry.id, unknown])
+## The level file of [param entry] is the one the converter writes for the level built from it:
+## the builder and the converter keep everything the file holds.
+func _check_level_file(entry: LevelEntry) -> void:
+	var level := LevelBuilder.new().build_file(entry.data_file)
+	var exporter := LevelExporter.new()
+	var text := LevelFile.to_text(exporter.describe(level, entry.id, String(entry.id).capitalize()))
+	level.free()
+	_test.check(
+		exporter.problems.is_empty() and text == FileAccess.get_file_as_string(entry.data_file),
+		"%s: level file written back the same %s" % [entry.id, exporter.problems]
+	)
+
+
+## A level scene made for the Godot editor holds the same level, and plays alone: it knows its
+## identifier in the sequence.
+func _check_editing_scene() -> void:
+	var level := LevelBuilder.new().build(LevelFile.read(FIXTURE_PATH), true)
+	var scene := PackedScene.new()
+	var packed := scene.pack(level) == OK
+	level.free()
+	var copy: Level = scene.instantiate()
+	var text := LevelFile.to_text(LevelExporter.new().describe(copy, &"test_level", "Test level"))
+	_test.check(
+		(
+			packed
+			and text == FileAccess.get_file_as_string(FIXTURE_PATH)
+			and copy.get_meta(LevelSequence.LEVEL_ID_META) == &"test_level"
+		),
+		"level scene for the editor: same level, with its identifier"
+	)
+	copy.free()
 
 
 ## The builder makes the level of the fixture, which then plays.

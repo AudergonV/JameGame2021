@@ -114,7 +114,7 @@ L'écran de fin affiche « Thank you for playing my Game! », puis revient à l'
 Global (Node, global.gd) : état partagé, volumes, armes, pause, navigation
 ├── Music (AudioStreamPlayer) : theme.wav en boucle, bus Music
 ├── SceneLoader (Node2D, scene_loader.gd) : contient le niveau courant
-│   └── LevelN (Node2D ; depuis l'étape 7.1, `level.gd`, hérite de `level_base.tscn`)
+│   └── LevelN (Node2D ; depuis l'étape 7.1, `level.gd`, hérite de `level_base.tscn` ; depuis l'étape 8.4, construit à partir de `levels/data/level_N.json`)
 │       ├── WorldEnvironment : glow 2D
 │       ├── Player (CharacterBody2D, player.gd ; depuis l'étape 7.2, avec `Controls` et `Sprite` (`player_controls.gd`, `player_animator.gd`))
 │       │   ├── Camera2D : limites propres à chaque niveau
@@ -154,7 +154,7 @@ flowchart LR
 | Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`). Depuis l'étape 4.2, le HUD écoute les signaux de `GameState`. | [player.gd](../player/player.gd), [laser.gd](../player/laser_weapon.gd), [stand.gd](../level_objects/stand/stand.gd) |
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter. Depuis l'étape 6.5, les pièges et le slime passent par [contact_damage.gd](../components/contact_damage.gd). |
 | Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:53](../player/player.gd#L53), [laser.gd:25](../player/laser_weapon.gd#L25) |
-| Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau | `[connection]` dans les fichiers `Level*.tscn` |
+| Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau. Depuis l'étape 6.2, chaque bouton a la liste `targets` de ses barrières ; depuis l'étape 8.4, ce sont les liens (`links`) des fichiers de niveau. | `[connection]` dans les fichiers `Level*.tscn` ; depuis l'étape 8.4, [levels/data/](../levels/data/level_1.json) |
 | Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. | [laser.gd:39-44](../player/laser_weapon.gd#L39-L44) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
 
@@ -300,7 +300,7 @@ Les étapes 1.1 et 1.2 de la roadmap ont retiré ces fichiers ; le tag git `arch
 
 **F12. Il n'y a ni test ni outil de qualité dans le dépôt.** Le portage a été vérifié avec un test automatique qui charge chaque niveau, fait jouer le joueur et vérifie la peinture, les dégâts, la pause et les menus. Ce test n'était pas versionné ; les étapes 0.1 et 0.3 de la roadmap traitent ce point.
 
-**F13. Les niveaux n'existent que sous forme de scènes Godot.** Chaque niveau est un `.tscn` de 125 à 184 Ko, qu'on ne peut créer ou modifier que dans l'éditeur Godot. Il n'y a pas de format de niveau indépendant du moteur, donc pas d'éditeur de niveaux possible sans passer par Godot. Le lien entre un bouton et ses barrières n'existe que comme connexion de signal posée à la main dans la scène. Depuis l'étape 6.2, ce lien est une propriété du bouton, `targets`. L'étape 8.1 définit un format de niveau indépendant du moteur, décrit dans [LEVEL_FORMAT.md](LEVEL_FORMAT.md).
+**F13. Les niveaux n'existent que sous forme de scènes Godot.** Chaque niveau est un `.tscn` de 125 à 184 Ko, qu'on ne peut créer ou modifier que dans l'éditeur Godot. Il n'y a pas de format de niveau indépendant du moteur, donc pas d'éditeur de niveaux possible sans passer par Godot. Le lien entre un bouton et ses barrières n'existe que comme connexion de signal posée à la main dans la scène. Depuis l'étape 6.2, ce lien est une propriété du bouton, `targets`. L'étape 8.1 définit un format de niveau indépendant du moteur, décrit dans [LEVEL_FORMAT.md](LEVEL_FORMAT.md). Depuis l'étape 8.4, chaque niveau n'existe plus que sous la forme de son fichier de données, `levels/data/level_N.json`, que le jeu lit pour construire le niveau.
 
 ## 5. Défauts de comportement relevés
 

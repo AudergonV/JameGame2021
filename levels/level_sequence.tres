@@ -1,32 +1,28 @@
 [gd_resource type="Resource" script_class="LevelSequence" format=3 uid="uid://cikpcwjvh872t"]
 
 [ext_resource type="Script" uid="uid://css1s6d8bm02n" path="res://levels/level_entry.gd" id="1_blx60"]
-[ext_resource type="PackedScene" uid="uid://dixol4s863kte" path="res://levels/level_1.tscn" id="2_ps21j"]
-[ext_resource type="PackedScene" uid="uid://diawn27hdvktw" path="res://levels/level_2.tscn" id="3_pkf3y"]
-[ext_resource type="PackedScene" uid="uid://bwr0oe68twftc" path="res://levels/level_3.tscn" id="4_y4lye"]
-[ext_resource type="PackedScene" uid="uid://b034rdbgmon6m" path="res://levels/level_4.tscn" id="5_30tg4"]
 [ext_resource type="PackedScene" uid="uid://cre4irn6wvh72" path="res://levels/level_end.tscn" id="6_e3dk3"]
 [ext_resource type="Script" uid="uid://dauoaj2i21cqp" path="res://levels/level_sequence.gd" id="7_co0nh"]
 
 [sub_resource type="Resource" id="Resource_rke6t"]
 script = ExtResource("1_blx60")
 id = &"level_1"
-scene = ExtResource("2_ps21j")
+data_file = "res://levels/data/level_1.json"
 
 [sub_resource type="Resource" id="Resource_1b38p"]
 script = ExtResource("1_blx60")
 id = &"level_2"
-scene = ExtResource("3_pkf3y")
+data_file = "res://levels/data/level_2.json"
 
 [sub_resource type="Resource" id="Resource_t7s58"]
 script = ExtResource("1_blx60")
 id = &"level_3"
-scene = ExtResource("4_y4lye")
+data_file = "res://levels/data/level_3.json"
 
 [sub_resource type="Resource" id="Resource_lb8jc"]
 script = ExtResource("1_blx60")
 id = &"level_4"
-scene = ExtResource("5_30tg4")
+data_file = "res://levels/data/level_4.json"
 
 [sub_resource type="Resource" id="Resource_l5gmq"]
 script = ExtResource("1_blx60")

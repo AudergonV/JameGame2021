@@ -27,10 +27,16 @@ func build_file(path: String) -> Level:
 	return build(data) if not data.is_empty() else null
 
 
-## The level described by [param data], the content of a level file.
-func build(data: Dictionary) -> Level:
-	var level: Level = load(BASE_SCENE_PATH).instantiate()
+## The level described by [param data], the content of a level file. With
+## [param for_editor], the level can be saved as a scene that inherits the base scene, to be
+## changed in the Godot editor.
+func build(data: Dictionary, for_editor := false) -> Level:
+	var edit_state := PackedScene.GEN_EDIT_STATE_DISABLED
+	if for_editor:
+		edit_state = PackedScene.GEN_EDIT_STATE_MAIN_INHERITED
+	var level: Level = load(BASE_SCENE_PATH).instantiate(edit_state)
 	level.name = String(data.id).to_pascal_case()
+	level.set_meta(LevelSequence.LEVEL_ID_META, StringName(data.id))
 	_apply_settings(level, data.settings)
 	for layer in data.get("layers", []):
 		_fill_layer(level.get_node(LAYERS[layer.role]), layer)

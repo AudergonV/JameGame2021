@@ -177,9 +177,25 @@ Le jeu et ses outils écrivent les fichiers de façon stable, pour que leurs cha
 - un tableau ou un objet qui tient sur une ligne de 100 caractères est écrit sur une ligne : chaque cellule et la plupart des entités occupent une ligne ;
 - les champs dans l'ordre de cette page, les cellules triées par ligne puis par colonne.
 
+## Modifier un niveau dans l'éditeur Godot
+
+En attendant un éditeur de niveaux, deux outils font passer un niveau par une scène Godot :
+
+```sh
+godot --headless --path . --script tools/import_level.gd -- \
+    levels/data/level_1.json levels/editing/level_1.tscn
+godot --headless --path . --script tools/export_level.gd -- \
+    levels/editing/level_1.tscn levels/data/level_1.json
+```
+
+- Le premier construit le niveau et l'enregistre comme scène. On la modifie dans l'éditeur : tuiles, objets, réglages de caméra, marqueur `Spawn`. F6 la lance, avec les niveaux suivants.
+- Le second réécrit le fichier de niveau. Il s'arrête sur ce que le format ne sait pas décrire : un objet absent du catalogue, une propriété hors catalogue modifiée, un lien vers un nœud qui n'est pas une entité.
+- La scène n'est qu'une copie de travail : le jeu lit le fichier. Le dossier `levels/editing/` est ignoré par git.
+- Un nœud `Node2D` sans transformation peut regrouper des objets dans la scène. Le format n'a pas de dossiers : ses objets deviennent des entités nommées d'après leur chemin.
+
 ## Correspondance avec les anciennes scènes
 
-Les quatre niveaux de la version Godot (`level_1.tscn` à `level_4.tscn`) s'expriment entièrement dans ce format :
+Les quatre niveaux de la version Godot (`level_1.tscn` à `level_4.tscn`) ont été convertis à l'étape 8.4 de la roadmap, puis supprimés. Ils s'exprimaient entièrement dans ce format :
 
 | Dans la scène | Dans le fichier |
 | --- | --- |
@@ -192,4 +208,4 @@ Les quatre niveaux de la version Godot (`level_1.tscn` à `level_4.tscn`) s'expr
 | Exports de l'objet (`color`, `time`, `length`, `direction`, `target_level`…) | `properties`, les énumérations écrites par leur nom |
 | `targets` d'un bouton | Un lien par barrière, dans l'ordre de `targets` |
 
-Le niveau 4 range une partie de ses pics dans un nœud `Spikes`, et deux de ses pics portent le même nom qu'un pic de la racine. Le format n'a pas de dossiers : ces pics deviennent des entités de la racine, nommées d'après leur chemin (`Spikes_Spike`, `Spikes_Spike2`…), à leur place dans l'ordre des objets.
+Le niveau 4 rangeait une partie de ses pics dans un nœud `Spikes`, et sept d'entre eux portaient le même nom qu'un pic de la racine. Ces pics sont devenus des entités nommées d'après leur chemin (`Spikes_Spike`, `Spikes_Spike2`…), à leur place dans l'ordre des objets.

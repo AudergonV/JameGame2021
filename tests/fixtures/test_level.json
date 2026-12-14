@@ -4,7 +4,12 @@
   "name": "Test level",
   "settings": {
     "spawn": [32, -16],
-    "camera": {"offset": [100, -20], "limit_top": -300, "limit_bottom": 120, "drag_left_margin": 0.25},
+    "camera": {
+      "offset": [100, -20],
+      "limit_top": -300,
+      "limit_bottom": 120,
+      "drag_left_margin": 0.25
+    },
     "background": "cave",
     "environment": "cave"
   },
@@ -12,11 +17,7 @@
     {
       "role": "paint",
       "tileset": "cave",
-      "cells": [
-        [12, 0, 0, 3, 0, 0],
-        [13, 0, 0, 4, 0, 0],
-        [14, 0, 0, 5, 0, 0]
-      ]
+      "cells": [[12, 0, 0, 3, 0, 0], [13, 0, 0, 4, 0, 0], [14, 0, 0, 5, 0, 0]]
     },
     {
       "role": "terrain",
@@ -69,24 +70,38 @@
         [23, 1, 0, 1, 6, 4096]
       ]
     },
-    {
-      "role": "decor",
-      "tileset": "cave",
-      "cells": [
-        [3, -3, 0, 6, 5, 12288],
-        [4, -3, 0, 6, 5, 0]
-      ]
-    }
+    {"role": "decor", "tileset": "cave", "cells": [[3, -3, 0, 6, 5, 12288], [4, -3, 0, 6, 5, 0]]}
   ],
   "entities": [
     {"id": "Stand", "type": "stand", "position": [80, -16], "properties": {"color": "green"}},
-    {"id": "Button", "type": "floor_switch", "position": [160, 0], "scale": [-1, 1], "properties": {"time": 2.5}},
-    {"id": "Barrier", "type": "laser_barrier", "position": [200, -64], "properties": {"direction": "vertical", "length": 64}},
+    {
+      "id": "Button",
+      "type": "floor_switch",
+      "position": [160, 0],
+      "scale": [-1, 1],
+      "properties": {"time": 2.5}
+    },
+    {
+      "id": "Barrier",
+      "type": "laser_barrier",
+      "position": [200, -64],
+      "properties": {"direction": "vertical", "length": 64}
+    },
     {"id": "TiltedBarrier", "type": "laser_barrier", "position": [216, -40], "rotation": 7.5},
     {"id": "WallButton", "type": "wall_switch", "position": [240, -48]},
     {"id": "Spike", "type": "spike", "position": [256, -40], "rotation": 180},
-    {"id": "Slime", "type": "slime", "position": [320, -8], "properties": {"direction": "left", "patrol_speed": 25.5}},
-    {"id": "Teleporter", "type": "teleporter", "position": [360, -16], "properties": {"target_level": "level_3"}}
+    {
+      "id": "Slime",
+      "type": "slime",
+      "position": [320, -8],
+      "properties": {"direction": "left", "patrol_speed": 25.5}
+    },
+    {
+      "id": "Teleporter",
+      "type": "teleporter",
+      "position": [360, -16],
+      "properties": {"target_level": "level_3"}
+    }
   ],
   "links": [
     {"from": "Button", "to": "Barrier"},

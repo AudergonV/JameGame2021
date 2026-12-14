@@ -48,10 +48,10 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `level_objects/`: stands, teleporters, spikes, switches (buttons), laser barriers,
   out-of-bounds zone
 - `effects/`: particles and one-shot sounds
-- `levels/`: the levels, the base scene they inherit (`level_base.tscn`), their order
-  (`level_sequence.tres`), the catalog of what a level file can hold (`entity_catalog.tres`),
-  the builder that makes a level from its file (`level_builder.gd`), the end screen and the
-  shared background
+- `levels/`: the level files (`data/`, format in `docs/LEVEL_FORMAT.md`), the base scene that
+  the builder (`level_builder.gd`) fills with them (`level_base.tscn`), the catalog of what a
+  level file can hold (`entity_catalog.tres`), the order of the levels (`level_sequence.tres`),
+  the end screen and the shared background
 - `ui/`: HUD, menus and themes
 - `assets/`: sprites, sounds, music, fonts, tile set and shaders, sorted by type
 - `tests/`: automated tests
@@ -82,6 +82,17 @@ Regenerate the screenshots of `docs/images/`. This one needs a window, so no `--
 
 ```sh
 godot --path . --script tools/capture_docs.gd
+```
+
+The levels are JSON files in `levels/data/`. To change one in the Godot editor, make a scene
+from it, edit the scene (F6 plays it), then write the level file again. `levels/editing/` is
+ignored by git:
+
+```sh
+godot --headless --path . --script tools/import_level.gd -- \
+    levels/data/level_1.json levels/editing/level_1.tscn
+godot --headless --path . --script tools/export_level.gd -- \
+    levels/editing/level_1.tscn levels/data/level_1.json
 ```
 
 Scenes and resources refer to their dependencies by uid. The editor adds these uids itself. For

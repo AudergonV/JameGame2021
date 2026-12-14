@@ -3,7 +3,7 @@ extends Node
 ##
 ## The levels and their order come from [member level_sequence]. The main scene gives this
 ## router its level container, its menu layer and its title and pause menus with
-## [method attach]. Without them, as when a level is started alone with F6 in the editor, a
+## [method attach]. Without them, as when a scene is started alone with F6 in the editor, a
 ## level replaces the current scene and there is no pause menu.
 
 ## Emitted when the level of the container changes. [param level] is null when there is no
@@ -11,8 +11,6 @@ extends Node
 signal level_changed(level: Node)
 
 const LEVEL_SEQUENCE_PATH := "res://levels/level_sequence.tres"
-## Metadata of the levels loaded by the router: their identifier in the sequence.
-const _LEVEL_ID_META := &"level_id"
 
 var level_sequence: LevelSequence
 
@@ -59,7 +57,7 @@ func load_level(id: StringName) -> void:
 	if level == null:
 		push_error("Cannot load the level %s, see %s" % [id, LEVEL_SEQUENCE_PATH])
 		return
-	level.set_meta(_LEVEL_ID_META, id)
+	level.set_meta(LevelSequence.LEVEL_ID_META, id)
 	if _levels == null:
 		get_tree().change_scene_to_node(level)
 		return
@@ -89,14 +87,14 @@ func current_level() -> Node:
 	return _levels.get_child(0) if _levels.get_child_count() > 0 else null
 
 
-## Identifier of the current level in the sequence, or an empty one. A level that the router did
-## not load, such as a scene started alone, is found by its scene file.
+## Identifier of the current level in the sequence, or an empty one. A level has it in its
+## metadata, or else is found by its scene file, such as the end screen started alone.
 func current_level_id() -> StringName:
 	var level := current_level()
 	if level == null:
 		return &""
-	if level.has_meta(_LEVEL_ID_META):
-		return level.get_meta(_LEVEL_ID_META)
+	if level.has_meta(LevelSequence.LEVEL_ID_META):
+		return level.get_meta(LevelSequence.LEVEL_ID_META)
 	return level_sequence.find_id(level.scene_file_path)
 
 

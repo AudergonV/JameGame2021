@@ -50,7 +50,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible | fait |
 | [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible | fait |
 | [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen | fait |
-| [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |  |
+| [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen | fait |
 | [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |  |
 
 ```mermaid
@@ -500,7 +500,7 @@ Alternatives écartées :
   - Les réglages reprennent les exports de caméra de l'étape 7.1, dont la marge gauche que règle le niveau 4. Le tileset, le fond et l'environnement sont désignés par un identifiant ; la version 1 n'en a qu'un de chaque, `cave`.
   - Une entité a un identifiant, qui devient le nom de son nœud : les tests et les captures retrouvent ainsi `Button` ou `Slime2` comme aujourd'hui. Les rotations sont en degrés. Les propriétés à choix (couleur du socle, sens d'une barrière ou d'un slime) s'écrivent par leur nom.
   - Un lien relie un bouton à une barrière. Il remplace un élément du tableau `targets` du bouton.
-  - Le format n'a pas de dossiers. Les pics que le niveau 4 range dans un nœud `Spikes`, dont deux portent le même nom qu'un pic de la racine, deviendront des entités `Spikes_Spike`, `Spikes_Spike2`…
+  - Le format n'a pas de dossiers. Les pics que le niveau 4 range dans un nœud `Spikes`, dont sept portent le même nom qu'un pic de la racine, deviendront des entités `Spikes_Spike`, `Spikes_Spike2`…
   - Les nombres sont écrits avec le moins de chiffres qui redonnent la même valeur au jeu. Les niveaux convertis seront donc reconstruits à l'identique, au prix de valeurs comme `-179.99985` degrés pour les pics retournés du niveau 4.
 
 ### 8.2 Catalogue d'entités
@@ -540,7 +540,7 @@ Alternatives écartées :
 
 ### 8.4 Conversion des quatre niveaux
 
-*F13 · M · risque moyen · après 8.3*
+*F13 · M · risque moyen · après 8.3 · fait*
 
 - **Quoi :**
   - Un outil lancé en headless exporte chaque `level_N.tscn` vers `levels/data/level_N.json`.
@@ -550,6 +550,17 @@ Alternatives écartées :
     - test automatique au vert.
   - On supprime ensuite les scènes de niveau : les fichiers de données deviennent la seule source.
 - **Résultat :** chaque niveau n'existe plus qu'en un seul exemplaire, lisible et comparable dans git.
+- **Réalisation :**
+  - `LevelExporter.describe()` fait l'inverse de `LevelBuilder` : il décrit un niveau en données. `LevelFile.write()` les écrit toujours de la même façon (voir [LEVEL_FORMAT.md](LEVEL_FORMAT.md#écriture-par-le-jeu)), avec le moins de chiffres qui redonnent la même valeur au jeu.
+  - `tools/export_level.gd` a écrit `levels/data/level_1.json` à `level_4.json` (95 à 142 Ko, une ligne par cellule). L'exporteur n'a rien trouvé que le format ne sache pas décrire : il compare chaque objet à une instance neuve de sa scène, et signale toute propriété modifiée hors catalogue.
+  - Vérifications, avant de supprimer les scènes :
+    - un relevé de chaque niveau une fois dans l'arbre (chaque nœud, chaque propriété, les cellules de chaque couche, les positions globales, puis le joueur, la caméra et les slimes après 30 images) est identique, sur 30 000 lignes, entre la scène et le niveau construit depuis son fichier. Seule diffère la liste des enfants du niveau 4, où le nœud `Spikes` laisse place à ses pics ;
+    - la trace des 14 slimes sur 600 images, joueur figé près de l'un d'eux, est identique au bit près ;
+    - les captures restent dans le bruit habituel, cartes des niveaux comprises.
+  - `level_sequence.tres` pointe vers les fichiers de niveau ; seul l'écran de fin reste une scène. Les quatre scènes de niveau sont supprimées.
+  - Pour garder la possibilité de modifier un niveau dans l'éditeur Godot, `tools/import_level.gd` fait du fichier une scène de travail, que `tools/export_level.gd` reconvertit. L'aller-retour redonne des fichiers identiques. La scène contient une copie des nœuds de la base plutôt que d'en hériter, car `PackedScene.pack()` n'écrit pas de scène héritée hors de l'éditeur. Le dossier `levels/editing/` est ignoré par git.
+  - Le constructeur note l'identifiant du niveau dans une métadonnée (`LevelSequence.LEVEL_ID_META`). Une scène de travail la garde : lancée seule avec F6, elle sait quel niveau suit.
+  - Tests : chaque fichier de niveau est exactement ce que réécrit l'exporteur pour le niveau construit depuis lui, et une scène de travail redonne le niveau de la fixture. Le test du niveau joué sans scène principale charge désormais le niveau 1 par `SceneRouter`.
 
 ### 8.5 Validation, versions et aller-retour
 

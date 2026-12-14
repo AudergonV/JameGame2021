@@ -4,3 +4,6 @@ export.cfg
 export_presets.cfg
 
 exports
+
+# Level scenes made by tools/import_level.gd to edit the level files in the Godot editor
+levels/editing/

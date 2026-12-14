@@ -85,7 +85,7 @@ func _run() -> void:
 	# Each level has the stand of its laser.
 	var stand_colors := {}
 	for entry in sequence.levels:
-		var instance := entry.scene.instantiate()
+		var instance := entry.instantiate()
 		for node in instance.find_children("*", "StaticBody2D"):
 			if "target_level" in node:
 				var target: StringName = node.target_level
@@ -101,10 +101,13 @@ func _run() -> void:
 				instance.get_node("Platforms") is PaintLayer,
 				"%s: the platforms are a laser target" % entry.id
 			)
-			var base := entry.scene.get_state().get_node_instance(0)
 			check(
-				instance is Level and base and base.resource_path == LEVEL_BASE_PATH,
-				"%s: inherits level_base.tscn" % entry.id
+				(
+					instance is Level
+					and instance.scene_file_path == LEVEL_BASE_PATH
+					and entry.data_file == "res://levels/data/%s.json" % entry.id
+				),
+				"%s: built from its level file on level_base.tscn" % entry.id
 			)
 		# Each switch commands barriers.
 		for node in instance.get_children():
@@ -561,10 +564,11 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(menu().name == "TitleScreen", "credits back")
 
-	# A level started alone, as with F6 in the editor: there is no main scene.
+	# A level without the main scene, as when a level scene made by tools/import_level.gd is
+	# started alone with F6 in the editor: the level replaces the current scene.
 	main.queue_free()
 	await get_tree().process_frame
-	get_tree().change_scene_to_file("res://levels/level_1.tscn")
+	SceneRouter.load_level(&"level_1")
 	await frames(60)
 	var alone: Player = get_tree().current_scene.get_node("Player")
 	check(alone.is_on_floor(), "level 1 alone: player on the ground")
