@@ -1,6 +1,10 @@
 extends Node2D
 ## Horizontal laser barrier that kills the player. Connect a button to [method toggle_laser].
 
+## Laser width and sound volume (dB), off and on.
+const _WIDTH := {false: 0.0, true: 2.0}
+const _VOLUME := {false: -40.0, true: -15.0}
+
 @export var length := 0.0
 
 var _status := true
@@ -34,8 +38,8 @@ func toggle_laser(button_on: bool) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel()
-	_tween.tween_property(_laser, "width", 2.0 if on else 0.0, 0.2).from(0.0 if on else 2.0)
-	_tween.tween_property(_audio, "volume_db", -15.0 if on else -40.0, 0.2).from(-40.0 if on else -15.0)
+	_tween.tween_property(_laser, "width", _WIDTH[on], 0.2).from(_WIDTH[not on])
+	_tween.tween_property(_audio, "volume_db", _VOLUME[on], 0.2).from(_VOLUME[not on])
 
 
 func _on_area_2d_body_entered(body: Node2D) -> void:

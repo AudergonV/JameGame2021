@@ -23,7 +23,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | --- | --- | --- | --- | --- | --- |
 | [0.1](#01-versionner-le-test-automatique-et-loutil-de-captures) | Versionner le test automatique et l'outil de captures | F12 | S | faible | fait |
 | [0.2](#02-ajouter-des-uid-à-toutes-les-références) | Ajouter des `uid://` à toutes les références | F10 | S | faible | fait |
-| [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible |  |
+| [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible | fait |
 | [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible |  |
 | [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible |  |
 | [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |  |
@@ -88,11 +88,12 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 0.3 Lint et intégration continue GitHub Actions
 
-*F12 · S · risque faible*
+*F12 · S · risque faible · fait*
 
 - **Quoi :**
-  - Configurer gdtoolkit (`gdformat`, `gdlint`).
-  - Ajouter un workflow GitHub Actions qui, à chaque push et pull request, installe Godot 4.8, fait l'import headless, lance le test automatique et le lint.
+  - Formater tout le GDScript avec gdtoolkit 4.5 (`gdformat`) et corriger ce que `gdlint` signale. La configuration par défaut suffit : pas de fichier `gdlintrc`.
+  - Ajouter `.github/workflows/ci.yml`. À chaque push et pull request, un job lance `gdlint` et `gdformat --check`. Un autre télécharge Godot 4.8, vérifie son empreinte SHA-512, fait l'import headless et lance le test automatique. Ce job échoue si le test sort avec un code non nul ou si la sortie contient `SCRIPT ERROR`.
+  - Le test automatique vérifie aussi les barrières laser, dont le code a été retouché pour respecter la longueur de ligne.
 - **Résultat :** les régressions sont détectées sur GitHub, sans lancer le jeu.
 
 ## Phase 1 : ménage

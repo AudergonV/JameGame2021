@@ -6,11 +6,11 @@ class_name PaintTiles
 
 ## Paint colors, in the order of their blocks in the atlas.
 enum PaintColor {
-	NEUTRAL, ## No effect.
-	BLUE, ## Speed: run faster.
-	GREEN, ## Jump: bounce higher.
-	PURPLE, ## Gravity: jumping reverses the gravity.
-	RED, ## Sticky: sticks the player to the ceiling.
+	NEUTRAL,  ## No effect.
+	BLUE,  ## Speed: run faster.
+	GREEN,  ## Jump: bounce higher.
+	PURPLE,  ## Gravity: jumping reverses the gravity.
+	RED,  ## Sticky: sticks the player to the ceiling.
 }
 
 ## Returned by [method get_color] for cells without a paint tile.

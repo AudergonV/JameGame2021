@@ -14,7 +14,7 @@ extends SceneTree
 
 var _header := RegEx.create_from_string("^\\[(gd_scene|gd_resource)( [^\\]]*)?\\]")
 var _reference := RegEx.create_from_string(
-	"^\\[ext_resource type=\"[^\"]+\" (path=\"([^\"]+)\"[^\\]]*)\\]$"
+	'^\\[ext_resource type="[^"]+" (path="([^"]+)"[^\\]]*)\\]$'
 )
 ## Uids given by this run, by path: Godot does not read them back from the files until the next
 ## run.
@@ -41,14 +41,14 @@ func _add_header_uid(path: String) -> bool:
 	if _header.search(lines[0]) == null:
 		push_error("%s: unexpected first line %s" % [path, lines[0]])
 		return false
-	if lines[0].contains(" uid=\""):
+	if lines[0].contains(' uid="'):
 		return false
 	# Keep the uid the editor may already know for this path.
 	var id := ResourceLoader.get_resource_uid(path)
 	if id == ResourceUID.INVALID_ID:
 		id = ResourceUID.create_id()
 	_new_uids[path] = id
-	lines[0] = lines[0].trim_suffix("]") + " uid=\"%s\"]" % ResourceUID.id_to_text(id)
+	lines[0] = lines[0].trim_suffix("]") + ' uid="%s"]' % ResourceUID.id_to_text(id)
 	_write(path, lines)
 	return true
 
@@ -67,7 +67,7 @@ func _add_reference_uids(path: String) -> int:
 			push_warning("%s: no uid for %s" % [path, target])
 			continue
 		var attributes := reference.get_string(1)
-		var uid := "uid=\"%s\" " % ResourceUID.id_to_text(id)
+		var uid := 'uid="%s" ' % ResourceUID.id_to_text(id)
 		lines[i] = lines[i].replace(attributes, uid + attributes)
 		added += 1
 	if added > 0:

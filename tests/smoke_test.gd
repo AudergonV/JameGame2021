@@ -70,7 +70,9 @@ func _run() -> void:
 	Input.action_press("right")
 	await frames(90)
 	Input.action_release("right")
-	check(player.position.x > x0 + 100, "player walked right (%.1f -> %.1f)" % [x0, player.position.x])
+	check(
+		player.position.x > x0 + 100, "player walked right (%.1f -> %.1f)" % [x0, player.position.x]
+	)
 	check(global.is_weapon_unlocked() and global.is_weapon_enabled(1), "blue laser picked up")
 	check(global.ui.get_node("Control/Label").text == "Speed", "HUD shows the speed laser")
 	check(global.ui.get_node("Control/TextBox").visible, "tutorial text shown")
@@ -119,9 +121,11 @@ func _run() -> void:
 	check(not player.is_physics_processing(), "player killed by the spike")
 	await frames(60)
 	check(
-		player.is_physics_processing()
-		and player.position.distance_to(player.respawn_point) < 4
-		and player._life == 100,
+		(
+			player.is_physics_processing()
+			and player.position.distance_to(player.respawn_point) < 4
+			and player._life == 100
+		),
 		"player respawned (%s)" % player.position
 	)
 
@@ -141,6 +145,15 @@ func _run() -> void:
 	player.velocity = Vector2.ZERO
 	await frames(90)
 	check(level() != null and level().has_node("HorizontalLaser"), "teleported to level 2")
+
+	# A laser barrier is off while its button is on.
+	var vertical: Node2D = load("res://scenes/VerticalLaser.tscn").instantiate()
+	vertical.length = 40.0
+	vertical.position = Vector2(-1000, -1000)
+	level().add_child(vertical)
+	for barrier: Node2D in [level().get_node("HorizontalLaser"), vertical]:
+		await _check_barrier(barrier)
+	vertical.queue_free()
 
 	# Every other level runs for a while.
 	for id in ["3", "4", "5", "6"]:
@@ -180,6 +193,18 @@ func _run() -> void:
 
 	print("DONE failures=%d" % failures)
 	quit(1 if failures > 0 else 0)
+
+
+## Turns [param barrier] off then on again, as its button would.
+func _check_barrier(barrier: Node2D) -> void:
+	var laser: Line2D = barrier.get_node("Laser")
+	var shape: CollisionShape2D = barrier.get_node("Area2D/CollisionShape2D")
+	barrier.toggle_laser(true)
+	await frames(30)
+	check(laser.width == 0.0 and shape.disabled, "%s off while its button is on" % barrier.name)
+	barrier.toggle_laser(false)
+	await frames(30)
+	check(laser.width == 2.0 and not shape.disabled, "%s on again" % barrier.name)
 
 
 ## Returns every scene file under [param dir], subfolders included.

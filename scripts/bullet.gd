@@ -33,7 +33,9 @@ func _physics_process(_delta: float) -> void:
 		var layer := collision.get_collider() as TileMapLayer
 		if layer == null or not layer.is_in_group("paint_platforms"):
 			continue
-		if PaintTiles.paint_hit(layer, collision.get_position(), collision.get_normal(), bullet_type):
+		if PaintTiles.paint_hit(
+			layer, collision.get_position(), collision.get_normal(), bullet_type
+		):
 			var particles: GPUParticles2D = particles_scene.instantiate()
 			particles.process_material = paint_material
 			if _direction.y < 0:

@@ -23,7 +23,12 @@ var _tween: Tween
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _lasers: Array[Line2D] = [$BlueLaser, $GreenLaser, $PurpleLaser, $RedLaser]
 @onready var _arms: Array[Sprite2D] = [$BlueArm, $GreenArm, $PurpleArm, $RedArm]
-@onready var _materials: Array[Material] = [blue_material, green_material, purple_material, red_material]
+@onready var _materials: Array[Material] = [
+	blue_material,
+	green_material,
+	purple_material,
+	red_material,
+]
 @onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group("paint_platforms")
 
 

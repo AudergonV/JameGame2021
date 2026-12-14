@@ -10,10 +10,16 @@ const _MESSAGES: Array[String] = [
 	"You picked up the red laser. Color the ceiling in red and get sticked to it!",
 ]
 const _MODULATE_ON: Array[Color] = [
-	Color(1, 1, 1.4), Color(1, 1.4, 1), Color(1.4, 1, 1.4), Color(1.4, 1, 1),
+	Color(1, 1, 1.4),
+	Color(1, 1.4, 1),
+	Color(1.4, 1, 1.4),
+	Color(1.4, 1, 1),
 ]
 const _MODULATE_OFF: Array[Color] = [
-	Color(1, 1, 0.8), Color(1, 0.8, 1), Color(0.8, 1, 0.8), Color(0.8, 1, 1),
+	Color(1, 1, 0.8),
+	Color(1, 0.8, 1),
+	Color(0.8, 1, 0.8),
+	Color(0.8, 1, 1),
 ]
 
 @export var color: StandColor

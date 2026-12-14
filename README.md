@@ -50,6 +50,17 @@ with code 1 if a check fails:
 godot --headless --path . --script tests/smoke_test.gd
 ```
 
+Check the GDScript style with [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) 4.x
+(`pip install "gdtoolkit==4.*"`). Run `gdformat` without `--check` to fix the formatting:
+
+```sh
+gdlint scripts tests tools
+gdformat --check scripts tests tools
+```
+
+GitHub Actions runs these two commands and the smoke test on every push and pull request (see
+`.github/workflows/ci.yml`).
+
 Regenerate the screenshots of `docs/images/`. This one needs a window, so no `--headless`:
 
 ```sh

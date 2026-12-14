@@ -1,5 +1,10 @@
 extends Control
 
+const _FULLSCREEN_MODES := [
+	DisplayServer.WINDOW_MODE_FULLSCREEN,
+	DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN,
+]
+
 @onready var _global: Global = get_node("/root/Global")
 @onready var _music_slider: Slider = $GridContainer/PanelContainer/MusicSlider
 @onready var _sfx_slider: Slider = $GridContainer/PanelContainer2/SFXSlider
@@ -11,10 +16,7 @@ func _ready() -> void:
 	_music_slider.value = _global.music_volume
 	_sfx_slider.value = _global.sfx_volume
 	_global_slider.value = _global.global_volume
-	var mode := DisplayServer.window_get_mode()
-	_fullscreen.set_pressed_no_signal(
-		mode in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
-	)
+	_fullscreen.set_pressed_no_signal(DisplayServer.window_get_mode() in _FULLSCREEN_MODES)
 
 
 func _on_back_button_pressed() -> void:

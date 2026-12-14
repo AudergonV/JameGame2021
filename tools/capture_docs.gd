@@ -316,9 +316,16 @@ func _add_marker(
 	var text_size := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, settings.font_size)
 	var box := Rect2()
 	for offset: float in [-34.0, 14.0, -54.0, 34.0]:
-		box = Rect2(where.x - text_size.x / 2 - 3 / scale, where.y + offset / scale,
-				text_size.x + 6 / scale, 20 / scale)
-		if area.encloses(box) and placed.all(func(other: Rect2) -> bool: return not other.intersects(box)):
+		box = Rect2(
+			where.x - text_size.x / 2 - 3 / scale,
+			where.y + offset / scale,
+			text_size.x + 6 / scale,
+			20 / scale
+		)
+		if (
+			area.encloses(box)
+			and placed.all(func(other: Rect2) -> bool: return not other.intersects(box))
+		):
 			break
 	placed.append(box)
 	var label := Label.new()
