@@ -227,7 +227,7 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
 - **Réalisation :**
   - `GameState` garde le laser sélectionné (`select_laser`, signal `selected_laser_changed`) et relaie la vie du joueur (`set_player_life`, signal `player_life_changed`). Le composant de l'étape 6.4 pourra prendre ce relais.
   - Le HUD (`ui/hud/ui.gd`) écoute ces deux signaux et `laser_unlocked`, qui affiche le message de ramassage. Ces messages passent du stand au HUD. Le groupe du HUD disparaît.
-  - `LaserWeapon` garde une copie locale du laser courant, qui repart du bleu à chaque niveau : c'est le défaut D1, corrigé dans un commit séparé.
+  - `LaserWeapon` garde d'abord une copie locale du laser courant, qui repart du bleu à chaque niveau. La correction de D1, dans le commit suivant, la supprime : le laser lit `GameState.selected_laser`.
 
 ### 4.3 Ordre des niveaux centralisé
 
@@ -469,7 +469,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 
 | # | Défaut | Corrigé après l'étape |
 | --- | --- | --- |
-| D1 | Le HUD et le laser sont désynchronisés après un changement de niveau | 4.2 |
+| D1 | Le HUD et le laser sont désynchronisés après un changement de niveau | 4.2 · corrigé |
 | D2 | Un deuxième message de tutoriel est masqué trop tôt | 4.2 (`Timer` dédié dans `TextBox`) · corrigé |
 | D3 | Le HUD est visible sur l'écran de fin | 4.1 · corrigé |
 | D4 | La vitesse exportée du slime est ignorée | 7.4 |

@@ -43,7 +43,8 @@ func set_player_life(life: int) -> void:
 	player_life_changed.emit(life)
 
 
+## Starts a new game. The HUD follows the laser and the life set back.
 func reset() -> void:
 	_unlocked = [false, false, false, false]
-	selected_laser = 1
-	player_life = 100
+	select_laser(1)
+	set_player_life(100)

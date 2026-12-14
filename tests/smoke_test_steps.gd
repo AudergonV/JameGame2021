@@ -71,6 +71,7 @@ func _run() -> void:
 	await frames(5)
 	check(level() != null and level().has_node("Platforms"), "level 1 loaded")
 	check(main.get_node("UI").visible, "HUD shown in the level")
+	check(main.get_node("UI/Control/%WeaponLabel").text == "", "no laser in the HUD at first")
 	var player: Player = level().get_node("Player")
 	var platforms: TileMapLayer = level().get_node("Platforms")
 	await frames(60)
@@ -171,12 +172,26 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(not get_tree().paused and menu() == null, "resumed")
 
-	# Teleporter to level 2.
+	# Teleporter to level 2, with the green laser selected and 90 of life.
+	GameState.unlock_laser(2)
+	player.weapon.change_weapon(2)
 	var teleporter: Node2D = level().get_node("Teleporter")
 	player.global_position = teleporter.global_position + Vector2(0, -10)
 	player.velocity = Vector2.ZERO
 	await frames(90)
 	check(level() != null and level().has_node("HorizontalLaser"), "teleported to level 2")
+	# A new player: it keeps the laser selected and starts with its whole life.
+	var weapon: LaserWeapon = level().get_node("Player").weapon
+	check(
+		(
+			GameState.selected_laser == 2
+			and weapon.get_node("GreenArm").visible
+			and not weapon.get_node("BlueArm").visible
+			and main.get_node("UI/Control/%WeaponLabel").text == "Jump"
+		),
+		"level 2: green laser kept, HUD in step"
+	)
+	check(life_bar.value == 100, "level 2: HUD shows the life of the new player")
 
 	# A laser barrier is off while its button is on.
 	var vertical: Node2D = (
@@ -233,6 +248,10 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(not get_tree().paused and menu().name == "TitleScreen", "main menu from pause, unpaused")
 	check(not main.get_node("UI").visible, "no HUD back on the title screen")
+	check(
+		GameState.selected_laser == 1 and main.get_node("UI/Control/%WeaponLabel").text == "",
+		"no laser in the HUD for a new game"
+	)
 	SceneRouter.clear_menu()
 	SceneRouter.load_level("End")
 	await get_tree().process_frame

@@ -13,8 +13,6 @@ extends RayCast2D
 @export var laser_width := 1.5
 
 var _is_casting := false
-## Current laser, from 1 to 4 (same order as [enum PaintTiles.PaintColor]).
-var _bullet_type := 1
 var _hflipped := false
 var _vflipped := false
 var _tween: Tween
@@ -33,6 +31,7 @@ var _tween: Tween
 
 func _ready() -> void:
 	set_physics_process(false)
+	_show_laser(GameState.selected_laser)
 
 
 func _physics_process(_delta: float) -> void:
@@ -46,7 +45,9 @@ func _physics_process(_delta: float) -> void:
 			(collider as WallButton).activate()
 		elif collider is Slime:
 			(collider as Slime).lose_life(10)
-		elif PaintTiles.paint_hit(_platforms, point, get_collision_normal(), _bullet_type):
+		elif PaintTiles.paint_hit(
+			_platforms, point, get_collision_normal(), GameState.selected_laser
+		):
 			_spawn_paint_effects(point, get_collision_normal())
 	for laser in _lasers:
 		laser.set_point_position(1, cast_point)
@@ -74,20 +75,21 @@ func toggle_casting(casting: bool) -> void:
 
 
 ## Switches to the laser [param id] (1 to 4), or to the next unlocked one if [param id] < 1.
+##
+## The laser selected is kept in [GameState], so it stays the same in the next level.
 func change_weapon(id := -1) -> void:
 	if not GameState.has_any_laser():
 		return
+	var laser := GameState.selected_laser
 	if id < 1:
 		while true:
-			_bullet_type = _bullet_type % 4 + 1
-			if GameState.is_laser_unlocked(_bullet_type):
+			laser = laser % 4 + 1
+			if GameState.is_laser_unlocked(laser):
 				break
 	elif GameState.is_laser_unlocked(id):
-		_bullet_type = id
-	GameState.select_laser(_bullet_type)
-	for i in _lasers.size():
-		_lasers[i].visible = i == _bullet_type - 1
-		_arms[i].visible = i == _bullet_type - 1
+		laser = id
+	GameState.select_laser(laser)
+	_show_laser(laser)
 
 
 func flash() -> void:
@@ -124,7 +126,7 @@ func _restart_tween() -> void:
 
 func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
 	var particles: GPUParticles2D = particles_scene.instantiate()
-	particles.process_material = _materials[_bullet_type - 1]
+	particles.process_material = _materials[GameState.selected_laser - 1]
 	if normal.y > 0:
 		particles.rotation = PI
 	get_tree().root.add_child(particles)
@@ -132,6 +134,13 @@ func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
 	var splat_sound: Node2D = splat_sound_scene.instantiate()
 	get_tree().root.add_child(splat_sound)
 	splat_sound.global_position = point
+
+
+## Shows the beam and the arm of the laser [param laser], from 1 to 4.
+func _show_laser(laser: int) -> void:
+	for i in _lasers.size():
+		_lasers[i].visible = i == laser - 1
+		_arms[i].visible = i == laser - 1
 
 
 func _set_hit_strength(value: float) -> void:

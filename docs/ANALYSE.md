@@ -304,7 +304,7 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 
 | # | Défaut | Origine |
 | --- | --- | --- |
-| D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. | [laser.gd:17](../player/laser_weapon.gd#L17) : le HUD n'est mis à jour que dans `change_weapon` |
+| D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. **Corrigé après l'étape 4.2 :** le laser choisi est gardé dans `GameState`, et le joueur du niveau suivant le reprend. La barre de vie suit aussi le nouveau joueur, et le HUD n'affiche plus de laser après un retour au titre. | [laser.gd](../player/laser_weapon.gd) : le HUD n'est mis à jour que dans `change_weapon` |
 | D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. **Corrigé après l'étape 4.2 :** un nouveau message relance le minuteur de la boîte et se tape depuis le début. | [text_box.gd](../ui/hud/text_box.gd) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
 | D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:42-44](../enemies/slime/slime.gd#L42-L44) |

@@ -22,13 +22,20 @@ const _PICKUP_MESSAGES: Array[String] = [
 
 
 func _ready() -> void:
+	_show_laser(GameState.selected_laser)
+	_life_bar.value = GameState.player_life
 	GameState.laser_unlocked.connect(_on_laser_unlocked)
 	GameState.selected_laser_changed.connect(_show_laser)
 	GameState.player_life_changed.connect(_on_player_life_changed)
 
 
-## Shows the icon and the name of the laser [param laser], from 1 to 4.
+## Shows the icon and the name of the laser [param laser], from 1 to 4, or nothing while the
+## player has no laser.
 func _show_laser(laser: int) -> void:
+	if not GameState.has_any_laser():
+		_weapon_icon.texture = null
+		_weapon_label.text = ""
+		return
 	match laser:
 		2:
 			_weapon_icon.texture = jump_icon

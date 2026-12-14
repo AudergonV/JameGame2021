@@ -54,6 +54,7 @@ var _floor_direction := Vector2.UP
 func _ready() -> void:
 	floor_stop_on_slope = false
 	Input.set_custom_mouse_cursor(pointer, Input.CURSOR_ARROW, Vector2(16, 16))
+	_update_life()
 
 
 func _physics_process(delta: float) -> void:
