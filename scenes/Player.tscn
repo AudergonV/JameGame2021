@@ -1,124 +1,224 @@
-[gd_scene load_steps=43 format=2]
+[gd_scene format=3]
 
-[ext_resource path="res://sprites/player/idle/idle3.png" type="Texture" id=1]
-[ext_resource path="res://scenes/LaserWeapon.tscn" type="PackedScene" id=2]
-[ext_resource path="res://scripts/Player.cs" type="Script" id=3]
-[ext_resource path="res://sprites/player/idle/idle2.png" type="Texture" id=4]
-[ext_resource path="res://sprites/player/idle/idle1.png" type="Texture" id=5]
-[ext_resource path="res://sprites/player/running/running2.png" type="Texture" id=6]
-[ext_resource path="res://sprites/player/running/running5.png" type="Texture" id=7]
-[ext_resource path="res://sprites/player/running/running4.png" type="Texture" id=8]
-[ext_resource path="res://sprites/player/running/running8.png" type="Texture" id=9]
-[ext_resource path="res://sprites/player/running/running1.png" type="Texture" id=10]
-[ext_resource path="res://sprites/player/running/running3.png" type="Texture" id=11]
-[ext_resource path="res://sprites/player/running/running6.png" type="Texture" id=12]
-[ext_resource path="res://sprites/player/running/running7.png" type="Texture" id=13]
-[ext_resource path="res://sprites/player/running/running_left8.png" type="Texture" id=14]
-[ext_resource path="res://sprites/player/running/running_left7.png" type="Texture" id=15]
-[ext_resource path="res://sprites/player/running/running_left1.png" type="Texture" id=16]
-[ext_resource path="res://sprites/player/running/running_left2.png" type="Texture" id=17]
-[ext_resource path="res://sprites/player/running/running_left5.png" type="Texture" id=18]
-[ext_resource path="res://sprites/player/running/running_left3.png" type="Texture" id=19]
-[ext_resource path="res://sprites/player/running/running_left4.png" type="Texture" id=20]
-[ext_resource path="res://sprites/player/running/running_left6.png" type="Texture" id=21]
-[ext_resource path="res://sprites/player/falling/falling3.png" type="Texture" id=22]
-[ext_resource path="res://sprites/player/falling/falling1.png" type="Texture" id=23]
-[ext_resource path="res://sprites/player/falling/falling2.png" type="Texture" id=24]
-[ext_resource path="res://sprites/player/jumping/jumping2.png" type="Texture" id=25]
-[ext_resource path="res://sprites/player/jumping/jumping1.png" type="Texture" id=26]
-[ext_resource path="res://sprites/player/jumping/jumping3.png" type="Texture" id=27]
-[ext_resource path="res://sprites/player/jumping/jumping_left2.png" type="Texture" id=28]
-[ext_resource path="res://sprites/player/falling/falling_left2.png" type="Texture" id=29]
-[ext_resource path="res://sprites/player/falling/falling_left1.png" type="Texture" id=30]
-[ext_resource path="res://sprites/player/falling/falling_left3.png" type="Texture" id=31]
-[ext_resource path="res://sprites/player/jumping/jumping_left3.png" type="Texture" id=32]
-[ext_resource path="res://sprites/player/jumping/jumping_left1.png" type="Texture" id=33]
-[ext_resource path="res://sprites/player/idle/idle_left1.png" type="Texture" id=34]
-[ext_resource path="res://sprites/player/idle/idle_left2.png" type="Texture" id=35]
-[ext_resource path="res://sprites/player/idle/idle_left3.png" type="Texture" id=36]
-[ext_resource path="res://sounds/death.wav" type="AudioStream" id=37]
-[ext_resource path="res://shaders/Flash.tres" type="Material" id=38]
-[ext_resource path="res://sprites/UI/Crossair.png" type="Texture" id=39]
-[ext_resource path="res://sounds/gravity.wav" type="AudioStream" id=40]
+[ext_resource type="Texture2D" path="res://sprites/player/idle/idle3.png" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/LaserWeapon.tscn" id="2"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="3"]
+[ext_resource type="Texture2D" path="res://sprites/player/idle/idle2.png" id="4"]
+[ext_resource type="Texture2D" path="res://sprites/player/idle/idle1.png" id="5"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running2.png" id="6"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running5.png" id="7"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running4.png" id="8"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running8.png" id="9"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running1.png" id="10"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running3.png" id="11"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running6.png" id="12"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running7.png" id="13"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left8.png" id="14"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left7.png" id="15"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left1.png" id="16"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left2.png" id="17"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left5.png" id="18"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left3.png" id="19"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left4.png" id="20"]
+[ext_resource type="Texture2D" path="res://sprites/player/running/running_left6.png" id="21"]
+[ext_resource type="Texture2D" path="res://sprites/player/falling/falling3.png" id="22"]
+[ext_resource type="Texture2D" path="res://sprites/player/falling/falling1.png" id="23"]
+[ext_resource type="Texture2D" path="res://sprites/player/falling/falling2.png" id="24"]
+[ext_resource type="Texture2D" path="res://sprites/player/jumping/jumping2.png" id="25"]
+[ext_resource type="Texture2D" path="res://sprites/player/jumping/jumping1.png" id="26"]
+[ext_resource type="Texture2D" path="res://sprites/player/jumping/jumping3.png" id="27"]
+[ext_resource type="Texture2D" path="res://sprites/player/jumping/jumping_left2.png" id="28"]
+[ext_resource type="Texture2D" path="res://sprites/player/falling/falling_left2.png" id="29"]
+[ext_resource type="Texture2D" path="res://sprites/player/falling/falling_left1.png" id="30"]
+[ext_resource type="Texture2D" path="res://sprites/player/falling/falling_left3.png" id="31"]
+[ext_resource type="Texture2D" path="res://sprites/player/jumping/jumping_left3.png" id="32"]
+[ext_resource type="Texture2D" path="res://sprites/player/jumping/jumping_left1.png" id="33"]
+[ext_resource type="Texture2D" path="res://sprites/player/idle/idle_left1.png" id="34"]
+[ext_resource type="Texture2D" path="res://sprites/player/idle/idle_left2.png" id="35"]
+[ext_resource type="Texture2D" path="res://sprites/player/idle/idle_left3.png" id="36"]
+[ext_resource type="AudioStream" path="res://sounds/death.wav" id="37"]
+[ext_resource type="Material" path="res://shaders/Flash.tres" id="38"]
+[ext_resource type="Texture2D" path="res://sprites/UI/Crossair.png" id="39"]
+[ext_resource type="AudioStream" path="res://sounds/gravity.wav" id="40"]
 
-[sub_resource type="SpriteFrames" id=1]
-animations = [ {
-"frames": [ ExtResource( 5 ), ExtResource( 4 ), ExtResource( 1 ) ],
+[sub_resource type="SpriteFrames" id="SpriteFrames_1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("1")
+}],
 "loop": true,
-"name": "Idle",
+"name": &"Idle",
 "speed": 3.0
 }, {
-"frames": [ ExtResource( 26 ), ExtResource( 25 ), ExtResource( 27 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("26")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25")
+}, {
+"duration": 1.0,
+"texture": ExtResource("27")
+}],
 "loop": true,
-"name": "Jumping",
+"name": &"Jumping",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 30 ), ExtResource( 29 ), ExtResource( 31 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("30")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31")
+}],
 "loop": true,
-"name": "FallingLeft",
+"name": &"FallingLeft",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 16 ), ExtResource( 17 ), ExtResource( 19 ), ExtResource( 20 ), ExtResource( 18 ), ExtResource( 21 ), ExtResource( 15 ), ExtResource( 14 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18")
+}, {
+"duration": 1.0,
+"texture": ExtResource("21")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14")
+}],
 "loop": true,
-"name": "RunningLeft",
+"name": &"RunningLeft",
 "speed": 10.0
 }, {
-"frames": [ ExtResource( 23 ), ExtResource( 24 ), ExtResource( 22 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22")
+}],
 "loop": true,
-"name": "Falling",
+"name": &"Falling",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 34 ), ExtResource( 35 ), ExtResource( 36 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("34")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36")
+}],
 "loop": true,
-"name": "IdleLeft",
+"name": &"IdleLeft",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 10 ), ExtResource( 6 ), ExtResource( 11 ), ExtResource( 8 ), ExtResource( 7 ), ExtResource( 12 ), ExtResource( 13 ), ExtResource( 9 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9")
+}],
 "loop": true,
-"name": "Running",
+"name": &"Running",
 "speed": 10.0
 }, {
-"frames": [ ExtResource( 33 ), ExtResource( 28 ), ExtResource( 32 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("33")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32")
+}],
 "loop": true,
-"name": "JumpingLeft",
+"name": &"JumpingLeft",
 "speed": 5.0
-} ]
+}]
 
-[sub_resource type="RectangleShape2D" id=2]
-extents = Vector2( 5.46912, 15.062 )
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
+size = Vector2(10.9382, 30.124)
 
-[node name="Player" type="KinematicBody2D" groups=[
-"player",
-]]
-position = Vector2( 334.976, -761.121 )
-script = ExtResource( 3 )
+[node name="Player" type="CharacterBody2D" groups=["player"]]
+position = Vector2(334.976, -761.121)
+script = ExtResource("3")
 speed = 2.0
-pointer = ExtResource( 39 )
+pointer = ExtResource("39")
 
-[node name="Sprite" type="AnimatedSprite" parent="."]
-material = ExtResource( 38 )
-position = Vector2( -0.530945, -0.969666 )
-frames = SubResource( 1 )
-animation = "IdleLeft"
-playing = true
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = ExtResource("38")
+position = Vector2(-0.530945, -0.969666)
+sprite_frames = SubResource("SpriteFrames_1")
+animation = &"IdleLeft"
+autoplay = "IdleLeft"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource( 2 )
+shape = SubResource("RectangleShape2D_2")
 
-[node name="Weapon" parent="." instance=ExtResource( 2 )]
-position = Vector2( -3.7081, -5.36359 )
+[node name="Weapon" parent="." instance=ExtResource("2")]
+position = Vector2(-3.7081, -5.36359)
 z_index = 5
 collision_mask = 7
 
 [node name="Audio" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource( 37 )
+stream = ExtResource("37")
 volume_db = -5.379
 bus = "SFX"
 
 [node name="Gravity" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource( 40 )
+stream = ExtResource("40")
 bus = "SFX"
 
 [node name="InvincibilityTimer" type="Timer" parent="."]
 
-[connection signal="timeout" from="InvincibilityTimer" to="." method="OnInvincibilityTimerTimeout"]
+[connection signal="timeout" from="InvincibilityTimer" to="." method="_on_invincibility_timer_timeout"]

@@ -1,116 +1,177 @@
-[gd_scene load_steps=37 format=2]
+[gd_scene format=3]
 
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime1.png" type="Texture" id=1]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime2.png" type="Texture" id=2]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime3.png" type="Texture" id=3]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime4.png" type="Texture" id=4]
-[ext_resource path="res://scripts/Slime.cs" type="Script" id=5]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime8.png" type="Texture" id=6]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime9.png" type="Texture" id=7]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeWalking2.png" type="Texture" id=8]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime6.png" type="Texture" id=9]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime7.png" type="Texture" id=10]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlime5.png" type="Texture" id=11]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeWalking1.png" type="Texture" id=12]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeWalking3.png" type="Texture" id=13]
-[ext_resource path="res://sprites/UI/LifeBarProgress.png" type="Texture" id=14]
-[ext_resource path="res://sprites/UI/LifeBarUnder.png" type="Texture" id=15]
-[ext_resource path="res://sounds/splat.wav" type="AudioStream" id=17]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes3.png" type="Texture" id=18]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes2.png" type="Texture" id=19]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes7.png" type="Texture" id=20]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes6.png" type="Texture" id=21]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes8.png" type="Texture" id=22]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes4.png" type="Texture" id=23]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes3.png" type="Texture" id=24]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes9.png" type="Texture" id=25]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes2.png" type="Texture" id=26]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes1.png" type="Texture" id=27]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes5.png" type="Texture" id=28]
-[ext_resource path="res://sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes1.png" type="Texture" id=29]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime1.png" id="1"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime2.png" id="2"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime3.png" id="3"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime4.png" id="4"]
+[ext_resource type="Script" path="res://scripts/slime.gd" id="5"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime8.png" id="6"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime9.png" id="7"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeWalking2.png" id="8"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime6.png" id="9"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime7.png" id="10"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlime5.png" id="11"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeWalking1.png" id="12"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeWalking3.png" id="13"]
+[ext_resource type="Texture2D" path="res://sprites/UI/LifeBarProgress.png" id="14"]
+[ext_resource type="Texture2D" path="res://sprites/UI/LifeBarUnder.png" id="15"]
+[ext_resource type="AudioStream" path="res://sounds/splat.wav" id="17"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes3.png" id="18"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes2.png" id="19"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes7.png" id="20"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes6.png" id="21"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes8.png" id="22"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes4.png" id="23"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes3.png" id="24"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes9.png" id="25"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes2.png" id="26"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes1.png" id="27"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeRedEyes5.png" id="28"]
+[ext_resource type="Texture2D" path="res://sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes1.png" id="29"]
+[ext_resource type="Shader" path="res://shaders/flash.gdshader" id="1_flash"]
 
-[sub_resource type="CircleShape2D" id=1]
+[sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 4.0
 
-[sub_resource type="Shader" id=7]
-code = "shader_type canvas_item;
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8"]
+resource_local_to_scene = true
+shader = ExtResource("1_flash")
+shader_parameter/hit_color = Color(1, 1, 1, 1)
+shader_parameter/hit_strength = 0.0
 
-uniform vec4 hit_color : hint_color = vec4(1.0, 1.0, 1.0, 1.0);
-uniform float hit_strength : hint_range(0.0,1.0) = 0.0;
-
-void fragment() {
-	vec4 custom_color = texture(TEXTURE, UV);
-	custom_color.rgb = mix(custom_color.rgb, hit_color.rgb, hit_strength);
-	COLOR = custom_color;
-}"
-
-[sub_resource type="ShaderMaterial" id=8]
-shader = SubResource( 7 )
-shader_param/hit_color = Color( 1, 1, 1, 1 )
-shader_param/hit_strength = 0.0
-
-[sub_resource type="SpriteFrames" id=2]
-animations = [ {
-"frames": [ ExtResource( 9 ), ExtResource( 10 ), ExtResource( 6 ), ExtResource( 7 ) ],
+[sub_resource type="SpriteFrames" id="SpriteFrames_2"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7")
+}],
 "loop": true,
-"name": "falling",
+"name": &"falling",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 12 ), ExtResource( 8 ), ExtResource( 13 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13")
+}],
 "loop": true,
-"name": "moving",
+"name": &"moving",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 4 ), ExtResource( 11 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11")
+}],
 "loop": true,
-"name": "jumping",
+"name": &"jumping",
 "speed": 10.0
 }, {
-"frames": [ ExtResource( 23 ), ExtResource( 28 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23")
+}, {
+"duration": 1.0,
+"texture": ExtResource("28")
+}],
 "loop": true,
-"name": "jumping_triggered",
+"name": &"jumping_triggered",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 21 ), ExtResource( 20 ), ExtResource( 22 ), ExtResource( 25 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25")
+}],
 "loop": true,
-"name": "falling_triggered",
+"name": &"falling_triggered",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 29 ), ExtResource( 26 ), ExtResource( 24 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("29")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24")
+}],
 "loop": true,
-"name": "moving_triggered",
+"name": &"moving_triggered",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 27 ), ExtResource( 19 ), ExtResource( 18 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("27")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18")
+}],
 "loop": true,
-"name": "prejump_triggered",
+"name": &"prejump_triggered",
 "speed": 5.0
 }, {
-"frames": [ ExtResource( 1 ), ExtResource( 2 ), ExtResource( 3 ) ],
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3")
+}],
 "loop": false,
-"name": "prejump",
+"name": &"prejump",
 "speed": 5.0
-} ]
+}]
 
-[sub_resource type="CircleShape2D" id=3]
+[sub_resource type="CircleShape2D" id="CircleShape2D_3"]
 radius = 4.875
 
-[sub_resource type="ParticlesMaterial" id=4]
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_4"]
 emission_shape = 1
 emission_sphere_radius = 4.57
-flag_disable_z = true
-direction = Vector3( 1, -10, 0 )
-gravity = Vector3( 0, 98, 0 )
-initial_velocity = 40.0
-orbit_velocity = 0.0
-orbit_velocity_random = 0.0
-scale = 2.0
-scale_random = 1.0
-color = Color( 0.0666667, 1, 0.682353, 0.470588 )
-hue_variation = 0.09
-hue_variation_random = 1.0
+particle_flag_disable_z = true
+direction = Vector3(1, -10, 0)
+gravity = Vector3(0, 98, 0)
+color = Color(0.0666667, 1, 0.682353, 0.470588)
+initial_velocity_min = 40.0
+initial_velocity_max = 40.0
+scale_min = 1.0
+scale_max = 2.0
+hue_variation_min = -0.09
+hue_variation_max = 0.09
 
-[sub_resource type="Animation" id=9]
+[sub_resource type="Animation" id="Animation_9"]
 resource_name = "death"
 tracks/0/type = "value"
 tracks/0/path = NodePath("SlimeDeathParticles:emitting")
@@ -119,10 +180,10 @@ tracks/0/loop_wrap = true
 tracks/0/imported = false
 tracks/0/enabled = true
 tracks/0/keys = {
-"times": PoolRealArray( 0 ),
-"transitions": PoolRealArray( 1 ),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ true ]
+"values": [true]
 }
 tracks/1/type = "method"
 tracks/1/path = NodePath(".")
@@ -131,12 +192,12 @@ tracks/1/loop_wrap = true
 tracks/1/imported = false
 tracks/1/enabled = true
 tracks/1/keys = {
-"times": PoolRealArray( 1 ),
-"transitions": PoolRealArray( 1 ),
-"values": [ {
-"args": [  ],
-"method": "queue_free"
-} ]
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
 }
 tracks/2/type = "value"
 tracks/2/path = NodePath("Sprite:visible")
@@ -145,10 +206,10 @@ tracks/2/loop_wrap = true
 tracks/2/imported = false
 tracks/2/enabled = true
 tracks/2/keys = {
-"times": PoolRealArray( 0 ),
-"transitions": PoolRealArray( 1 ),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ false ]
+"values": [false]
 }
 tracks/3/type = "value"
 tracks/3/path = NodePath("LifeBar:visible")
@@ -157,10 +218,10 @@ tracks/3/loop_wrap = true
 tracks/3/imported = false
 tracks/3/enabled = true
 tracks/3/keys = {
-"times": PoolRealArray( 0 ),
-"transitions": PoolRealArray( 1 ),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ false ]
+"values": [false]
 }
 tracks/4/type = "value"
 tracks/4/path = NodePath("CollisionShape2D:disabled")
@@ -169,10 +230,10 @@ tracks/4/loop_wrap = true
 tracks/4/imported = false
 tracks/4/enabled = true
 tracks/4/keys = {
-"times": PoolRealArray( 0 ),
-"transitions": PoolRealArray( 1 ),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ true ]
+"values": [true]
 }
 tracks/5/type = "value"
 tracks/5/path = NodePath("DeathArea/CollisionShape2D:disabled")
@@ -181,85 +242,91 @@ tracks/5/loop_wrap = true
 tracks/5/imported = false
 tracks/5/enabled = true
 tracks/5/keys = {
-"times": PoolRealArray( 0 ),
-"transitions": PoolRealArray( 1 ),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ true ]
+"values": [true]
 }
 
-[sub_resource type="CircleShape2D" id=6]
+[sub_resource type="CircleShape2D" id="CircleShape2D_6"]
 radius = 70.6193
 
-[node name="Slime" type="KinematicBody2D"]
-position = Vector2( 264, -48 )
-script = ExtResource( 5 )
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_1"]
+_data = {
+&"death": SubResource("Animation_9")
+}
+
+[node name="Slime" type="CharacterBody2D"]
+position = Vector2(264, -48)
+script = ExtResource("5")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2( 0, 4 )
-shape = SubResource( 1 )
+position = Vector2(0, 4)
+shape = SubResource("CircleShape2D_1")
 
-[node name="Sprite" type="AnimatedSprite" parent="."]
-modulate = Color( 1.4, 1, 1, 1 )
-material = SubResource( 8 )
-position = Vector2( 0, -8 )
-frames = SubResource( 2 )
-animation = "moving_triggered"
-playing = true
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+modulate = Color(1.4, 1, 1, 1)
+material = SubResource("ShaderMaterial_8")
+position = Vector2(0, -8)
+sprite_frames = SubResource("SpriteFrames_2")
+animation = &"moving_triggered"
+autoplay = "moving_triggered"
 
 [node name="WallCast" type="RayCast2D" parent="."]
-cast_to = Vector2( -40, 0 )
+target_position = Vector2(-40, 0)
 
 [node name="JumpCast" type="RayCast2D" parent="."]
-cast_to = Vector2( -50, -30 )
+target_position = Vector2(-50, -30)
 
 [node name="FloorCast" type="RayCast2D" parent="."]
-position = Vector2( -8, 0 )
-cast_to = Vector2( -32, 32 )
+position = Vector2(-8, 0)
+target_position = Vector2(-32, 32)
 
 [node name="DeathArea" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeathArea"]
-position = Vector2( 0, 3.875 )
-shape = SubResource( 3 )
+position = Vector2(0, 3.875)
+shape = SubResource("CircleShape2D_3")
 
-[node name="LifeBar" type="TextureProgress" parent="."]
+[node name="LifeBar" type="TextureProgressBar" parent="."]
 anchor_right = 1.0
 anchor_bottom = 1.0
-margin_left = -8.33774
-margin_top = -4.85353
-margin_right = 7.66226
-margin_bottom = -2.85353
+offset_left = -8.33774
+offset_top = -4.85353
+offset_right = 7.66226
+offset_bottom = -2.85353
 max_value = 400.0
 value = 400.0
-texture_under = ExtResource( 15 )
-texture_progress = ExtResource( 14 )
-tint_progress = Color( 0, 1, 0.623529, 1 )
-__meta__ = {
-"_edit_use_anchors_": false
-}
+texture_under = ExtResource("15")
+texture_progress = ExtResource("14")
+tint_progress = Color(0, 1, 0.623529, 1)
 
-[node name="SlimeDeathParticles" type="Particles2D" parent="."]
+[node name="SlimeDeathParticles" type="GPUParticles2D" parent="."]
 emitting = false
 amount = 25
 one_shot = true
 speed_scale = 2.15
 explosiveness = 1.0
-process_material = SubResource( 4 )
+process_material = SubResource("ParticleProcessMaterial_4")
+local_coords = true
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-anims/death = SubResource( 9 )
+libraries = {
+&"": SubResource("AnimationLibrary_1")
+}
 
 [node name="Audio" type="AudioStreamPlayer2D" parent="."]
-stream = ExtResource( 17 )
+stream = ExtResource("17")
 
 [node name="TriggerArea" type="Area2D" parent="."]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="TriggerArea"]
-position = Vector2( -9.79974, 4.57851 )
-shape = SubResource( 6 )
+position = Vector2(-9.79974, 4.57851)
+shape = SubResource("CircleShape2D_6")
 
-[connection signal="animation_finished" from="Sprite" to="." method="OnAnimationFinished"]
-[connection signal="body_entered" from="DeathArea" to="." method="OnBodyEntered"]
-[connection signal="body_exited" from="DeathArea" to="." method="OnDeathAreaBodyExited"]
-[connection signal="body_entered" from="TriggerArea" to="." method="OnTriggerBodyEntered"]
-[connection signal="body_exited" from="TriggerArea" to="." method="OnTriggerBodyExited"]
+[connection signal="animation_finished" from="Sprite" to="." method="_on_sprite_animation_finished"]
+[connection signal="animation_looped" from="Sprite" to="." method="_on_sprite_animation_finished"]
+[connection signal="body_entered" from="DeathArea" to="." method="_on_death_area_body_entered"]
+[connection signal="body_exited" from="DeathArea" to="." method="_on_death_area_body_exited"]
+[connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
+[connection signal="body_exited" from="TriggerArea" to="." method="_on_trigger_area_body_exited"]

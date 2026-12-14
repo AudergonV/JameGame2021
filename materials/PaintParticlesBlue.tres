@@ -1,29 +1,29 @@
-[gd_resource type="ParticlesMaterial" load_steps=5 format=2]
+[gd_resource type="ParticleProcessMaterial" format=3]
 
-[ext_resource path="res://gradients/BlueRamp.tres" type="Gradient" id=1]
+[ext_resource type="Gradient" path="res://gradients/BlueRamp.tres" id="1"]
 
-[sub_resource type="GradientTexture" id=1]
-gradient = ExtResource( 1 )
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_1"]
+gradient = ExtResource("1")
 
-[sub_resource type="Curve" id=2]
+[sub_resource type="Curve" id="Curve_2"]
 min_value = -1.0
-_data = [ Vector2( 0, 1 ), 0.0, 0.0, 0, 0, Vector2( 1, 1 ), 0.0, 0.0, 0, 0 ]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[sub_resource type="CurveTexture" id=3]
-curve = SubResource( 2 )
+[sub_resource type="CurveTexture" id="CurveTexture_3"]
+curve = SubResource("Curve_2")
 
 [resource]
-emission_shape = 2
-emission_box_extents = Vector3( 10, 0, 1 )
-flag_disable_z = true
-direction = Vector3( 1, -10, 0 )
-gravity = Vector3( 0, 100, 0 )
-initial_velocity = 34.88
-orbit_velocity = 0.0
-orbit_velocity_random = 0.0
-scale = 0.2
-scale_random = 1.0
-color_ramp = SubResource( 1 )
-hue_variation = -0.02
-hue_variation_random = 0.01
-hue_variation_curve = SubResource( 3 )
+emission_shape = 3
+emission_box_extents = Vector3(10, 0, 1)
+particle_flag_disable_z = true
+direction = Vector3(1, -10, 0)
+gravity = Vector3(0, 100, 0)
+color_ramp = SubResource("GradientTexture1D_1")
+hue_variation_curve = SubResource("CurveTexture_3")
+initial_velocity_min = 34.88
+initial_velocity_max = 34.88
+scale_min = 0.2
+scale_max = 1.0
+hue_variation_min = -0.02
+hue_variation_max = -0.0196

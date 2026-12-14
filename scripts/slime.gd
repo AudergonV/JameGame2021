@@ -1,0 +1,137 @@
+class_name Slime
+extends CharacterBody2D
+## Slime: patrols, jumps over the walls and chases the player when it comes close.
+
+@export var speed := 40.0
+@export var damage := 20
+@export var direction := Vector2.RIGHT
+
+var life := 300
+var _prejump := false
+var _hflipped := false
+var _triggered := false
+var _dead := false
+var _target: Node2D
+## Player touching the slime: hurt every frame.
+var _player: Player
+
+@onready var _global: Global = get_node("/root/Global")
+@onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _wall_cast: RayCast2D = $WallCast
+@onready var _floor_cast: RayCast2D = $FloorCast
+@onready var _jump_cast: RayCast2D = $JumpCast
+@onready var _life_bar: TextureProgressBar = $LifeBar
+@onready var _animation_player: AnimationPlayer = $AnimationPlayer
+@onready var _audio: AudioStreamPlayer2D = $Audio
+
+
+func _ready() -> void:
+	floor_stop_on_slope = false
+	_life_bar.max_value = life
+
+
+func _process(_delta: float) -> void:
+	if _player:
+		_player.take_damage(damage)
+
+
+func _physics_process(_delta: float) -> void:
+	if _triggered:
+		var to_target := global_position.direction_to(_target.global_position)
+		direction = Vector2.RIGHT if to_target.x > 0 else Vector2.LEFT
+		speed = 60.0
+	else:
+		speed = 40.0
+	for ray: RayCast2D in [_wall_cast, _floor_cast, _jump_cast]:
+		ray.force_raycast_update()
+	if _wall_cast.is_colliding() and _wall_cast.get_collider() is TileMapLayer:
+		if _jump_cast.is_colliding():
+			direction = -direction
+		else:
+			_prejump = true
+	if is_on_floor() and not _floor_cast.is_colliding():
+		direction = -direction
+	velocity.y += _global.gravity_scale
+	velocity.x = direction.x * speed
+	_animate()
+	move_and_slide()
+
+
+func lose_life(amount: int) -> void:
+	if _dead:
+		return
+	life -= amount
+	if life % (amount * 10) == 0:
+		_flash()
+	_life_bar.value = life
+	if life <= 0:
+		_dead = true
+		set_physics_process(false)
+		_animation_player.play("death")
+
+
+func _jump() -> void:
+	if is_on_floor():
+		velocity.y = -200.0
+
+
+func _animate() -> void:
+	_flip(velocity.x > 0)
+	var suffix := "_triggered" if _triggered else ""
+	if is_on_floor():
+		_sprite.play(("prejump" if _prejump else "moving") + suffix)
+	elif velocity.y > 0:
+		_sprite.play("falling" + suffix)
+	else:
+		_sprite.play("jumping" + suffix)
+
+
+func _flip(hflip: bool) -> void:
+	if _hflipped == hflip:
+		return
+	_hflipped = hflip
+	_sprite.flip_h = hflip
+	for ray: RayCast2D in [_wall_cast, _floor_cast, _jump_cast]:
+		ray.position.x = -ray.position.x
+		ray.target_position.x = -ray.target_position.x
+
+
+func _flash() -> void:
+	_audio.pitch_scale = randf_range(0.7, 1.7)
+	_audio.play()
+	var flash_material := _sprite.material as ShaderMaterial
+	flash_material.set_shader_parameter("hit_strength", 1.0)
+	await get_tree().create_timer(0.1).timeout
+	flash_material.set_shader_parameter("hit_strength", 0.0)
+
+
+## Connected to animation_finished and animation_looped: the slime jumps at the end of
+## its "prejump" animation.
+func _on_sprite_animation_finished() -> void:
+	if _prejump:
+		_jump()
+		_prejump = false
+
+
+func _on_death_area_body_entered(body: Node2D) -> void:
+	if body is Player:
+		_player = body
+		_player.take_damage(damage)
+	elif body is Slime:
+		direction = -direction
+
+
+func _on_death_area_body_exited(body: Node2D) -> void:
+	if body is Player:
+		_player = null
+
+
+func _on_trigger_area_body_entered(body: Node2D) -> void:
+	if body is Player:
+		_target = body
+		_triggered = true
+
+
+func _on_trigger_area_body_exited(body: Node2D) -> void:
+	if body is Player:
+		_triggered = false

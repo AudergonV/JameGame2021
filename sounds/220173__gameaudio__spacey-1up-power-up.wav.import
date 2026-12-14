@@ -1,13 +1,14 @@
 [remap]
 
 importer="wav"
-type="AudioStreamSample"
-path="res://.import/220173__gameaudio__spacey-1up-power-up.wav-2bd99c171791562f47ded887d54966bf.sample"
+type="AudioStreamWAV"
+uid="uid://b1h4whil8bbvt"
+path="res://.godot/imported/220173__gameaudio__spacey-1up-power-up.wav-2bd99c171791562f47ded887d54966bf.sample"
 
 [deps]
 
 source_file="res://sounds/220173__gameaudio__spacey-1up-power-up.wav"
-dest_files=[ "res://.import/220173__gameaudio__spacey-1up-power-up.wav-2bd99c171791562f47ded887d54966bf.sample" ]
+dest_files=["res://.godot/imported/220173__gameaudio__spacey-1up-power-up.wav-2bd99c171791562f47ded887d54966bf.sample"]
 
 [params]
 
@@ -17,5 +18,7 @@ force/max_rate=false
 force/max_rate_hz=44100
 edit/trim=false
 edit/normalize=false
-edit/loop=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
 compress/mode=0
