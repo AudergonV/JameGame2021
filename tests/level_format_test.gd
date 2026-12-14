@@ -90,11 +90,12 @@ func _check_level_file(path: String, id: StringName) -> void:
 	)
 	var level := LevelBuilder.new().build(data)
 	var exporter := LevelExporter.new()
-	var exported := LevelFile.to_text(exporter.describe(level, id, data.name))
+	var described := exporter.describe(level, id, data.name)
 	level.free()
+	var exported_problems := exporter.problems + LevelValidator.new().validate(described)
 	_test.check(
-		exporter.problems.is_empty() and exported == text,
-		"%s: level built then converted back to the same file %s" % [id, exporter.problems]
+		exported_problems.is_empty() and LevelFile.to_text(described) == text,
+		"%s: level built then converted back to the same file %s" % [id, exported_problems]
 	)
 
 

@@ -38,6 +38,8 @@ func _initialize() -> void:
 		var error := scene.pack(level)
 		level.free()
 		if error == OK:
+			error = DirAccess.make_dir_recursive_absolute(scene_path.get_base_dir())
+		if error == OK:
 			error = ResourceSaver.save(scene, scene_path)
 		if error != OK:
 			printerr("Cannot write %s: %s" % [scene_path, error_string(error)])

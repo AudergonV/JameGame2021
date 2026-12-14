@@ -38,7 +38,7 @@ func describe(level: Level, id: StringName, level_name: String) -> Dictionary:
 		var layer: TileMapLayer = level.get_node(LevelBuilder.LAYERS[role])
 		var cells := _get_cells(layer)
 		if not cells.is_empty():
-			var tileset: Variant = catalog.tilesets.find_key(layer.tile_set)
+			var tileset: Variant = _text(catalog.tilesets.find_key(layer.tile_set))
 			if tileset == null:
 				problems.append("%s: its tile set is not in the catalog" % layer.name)
 			layers.append({"role": role, "tileset": tileset, "cells": cells})
@@ -67,9 +67,9 @@ func _get_settings(level: Level) -> Dictionary:
 	var background: Variant = null
 	for key in catalog.backgrounds:
 		if catalog.backgrounds[key].resource_path == background_path:
-			background = key
-	var environment: Variant = catalog.environments.find_key(
-		level.get_node(^"WorldEnvironment").environment
+			background = String(key)
+	var environment: Variant = _text(
+		catalog.environments.find_key(level.get_node(^"WorldEnvironment").environment)
 	)
 	if background == null or environment == null:
 		problems.append("the background or the environment is not in the catalog")
@@ -183,6 +183,11 @@ func _get_links(nodes: Array[Node2D], ids: Dictionary) -> Array:
 			else:
 				problems.append("%s: links to %s, which is not an entity" % [ids[node], target])
 	return links
+
+
+## [param key], an identifier of the catalog, as a text of the level file. Null stays null.
+static func _text(key: Variant) -> Variant:
+	return String(key) if key != null else null
 
 
 ## [param value] as the coordinates of the level file, see [method _short].
