@@ -237,7 +237,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 **F5. Du code est dupliqué.**
 - `horizontal_laser.gd` et `vertical_laser.gd` ne diffèrent que par l'axe. L'étape 6.1 les a remplacés par [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd).
 - `floor_button.gd` et `wall_button.gd` partagent la même logique d'état, de minuteur et de couleur. L'étape 6.2 l'a regroupée dans [switch.gd](../level_objects/switches/switch.gd).
-- Le clignotement (`hit_strength`) est recodé dans `player.gd`, `laser.gd` et `slime.gd`.
+- Le clignotement (`hit_strength`) est recodé dans `player.gd`, `laser.gd` et `slime.gd`. L'étape 6.3 l'a remplacé par un composant [HitFlash](../components/hit_flash.gd).
 - Les dégâts infligés au contact du joueur sont recodés dans 5 scripts.
 - La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`.
 

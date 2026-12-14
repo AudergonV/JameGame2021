@@ -252,6 +252,22 @@ func _run() -> void:
 	check(life_bar.value == 100, "HUD shows the life back to 100")
 	player.take_damage(10)
 	check(GameState.player_life == 90 and life_bar.value == 90, "HUD follows the player's life")
+	# The player and its arm flash together, each with its own material.
+	var body_material: ShaderMaterial = player.get_node("Sprite").material
+	var arm_material: ShaderMaterial = player.weapon.get_node("Arm").material
+	var white := [
+		body_material.get_shader_parameter("hit_strength"),
+		arm_material.get_shader_parameter("hit_strength"),
+	]
+	await get_tree().create_timer(0.5).timeout
+	var normal := [
+		body_material.get_shader_parameter("hit_strength"),
+		arm_material.get_shader_parameter("hit_strength"),
+	]
+	check(
+		body_material != arm_material and white == [1.0, 1.0] and normal == [0.0, 0.0],
+		"player and arm flash when hit (%s, then %s)" % [white, normal]
+	)
 
 	# Two messages in a row: the second one stays for its whole duration.
 	var label: Label = text_box.get_node("Label")

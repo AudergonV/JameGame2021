@@ -54,6 +54,7 @@ var _floor_paint: PaintType
 
 @onready var weapon: LaserWeapon = $Weapon
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _hit_flash: HitFlash = $Sprite/HitFlash
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _gravity_audio: AudioStreamPlayer2D = $Gravity
 @onready var _invincibility_timer: Timer = $InvincibilityTimer
@@ -109,7 +110,7 @@ func take_damage(damage: int) -> void:
 	if _life <= 0:
 		die()
 	else:
-		_flash(0.1)
+		_hit_flash.flash()
 		weapon.flash()
 
 
@@ -118,13 +119,7 @@ func die() -> void:
 	_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
 	set_physics_process(false)
 	weapon.flash()
-	_set_hit_strength(1.0)
-	await get_tree().create_timer(0.1).timeout
-	_set_hit_strength(0.0)
-	await get_tree().create_timer(0.1).timeout
-	_set_hit_strength(1.0)
-	await get_tree().create_timer(0.2).timeout
-	_set_hit_strength(0.0)
+	await _hit_flash.flash()
 	await get_tree().create_timer(0.3).timeout
 	position = respawn_point
 	gravity = 1.0
@@ -218,16 +213,6 @@ func _animate() -> void:
 		_sprite.play(_ANIM_FALLING if velocity.x > 0 else _ANIM_FALLING_LEFT)
 	else:
 		_sprite.play(_ANIM_JUMPING if velocity.x > 0 else _ANIM_JUMPING_LEFT)
-
-
-func _flash(duration: float) -> void:
-	_set_hit_strength(1.0)
-	await get_tree().create_timer(duration).timeout
-	_set_hit_strength(0.0)
-
-
-func _set_hit_strength(value: float) -> void:
-	(_sprite.material as ShaderMaterial).set_shader_parameter("hit_strength", value)
 
 
 func _update_life(offset := 0) -> void:

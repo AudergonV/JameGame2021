@@ -40,6 +40,7 @@
 [ext_resource type="Material" uid="uid://slqv8b8yix47" path="res://assets/shaders/flash.tres" id="38"]
 [ext_resource type="Texture2D" uid="uid://df46mexdjc7vu" path="res://assets/sprites/ui/Crossair.png" id="39"]
 [ext_resource type="AudioStream" uid="uid://dl17yr6h1g3kl" path="res://assets/sounds/gravity.wav" id="40"]
+[ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="41"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1"]
 animations = [{
@@ -201,6 +202,10 @@ position = Vector2(-0.530945, -0.969666)
 sprite_frames = SubResource("SpriteFrames_1")
 animation = &"IdleLeft"
 autoplay = "IdleLeft"
+
+[node name="HitFlash" type="Node" parent="Sprite"]
+script = ExtResource("41")
+pattern = PackedFloat32Array(0.1, 0.1, 0.2)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_2")

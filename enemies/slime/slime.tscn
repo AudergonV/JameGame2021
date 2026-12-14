@@ -29,6 +29,7 @@
 [ext_resource type="Texture2D" uid="uid://d2stgbnqa3bxn" path="res://assets/sprites/mobs/slimes/green/GreenSlimeRedEyes5.png" id="28"]
 [ext_resource type="Texture2D" uid="uid://c0r0k6ug87thc" path="res://assets/sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes1.png" id="29"]
 [ext_resource type="Shader" uid="uid://bn6rw28yjwah8" path="res://assets/shaders/flash.gdshader" id="1_flash"]
+[ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="30"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 4.0
@@ -271,6 +272,9 @@ position = Vector2(0, -8)
 sprite_frames = SubResource("SpriteFrames_2")
 animation = &"moving_triggered"
 autoplay = "moving_triggered"
+
+[node name="HitFlash" type="Node" parent="Sprite"]
+script = ExtResource("30")
 
 [node name="WallCast" type="RayCast2D" parent="."]
 target_position = Vector2(-40, 0)

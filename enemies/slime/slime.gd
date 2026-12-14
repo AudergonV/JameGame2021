@@ -26,6 +26,7 @@ var _target: Node2D
 var _player: Player
 
 @onready var _sprite: AnimatedSprite2D = $Sprite
+@onready var _hit_flash: HitFlash = $Sprite/HitFlash
 @onready var _wall_cast: RayCast2D = $WallCast
 @onready var _floor_cast: RayCast2D = $FloorCast
 @onready var _jump_cast: RayCast2D = $JumpCast
@@ -113,10 +114,7 @@ func _flip(hflip: bool) -> void:
 func _flash() -> void:
 	_audio.pitch_scale = randf_range(0.7, 1.7)
 	_audio.play()
-	var flash_material := _sprite.material as ShaderMaterial
-	flash_material.set_shader_parameter("hit_strength", 1.0)
-	await get_tree().create_timer(0.1).timeout
-	flash_material.set_shader_parameter("hit_strength", 0.0)
+	_hit_flash.flash()
 
 
 ## Connected to animation_finished and animation_looped: the slime jumps at the end of

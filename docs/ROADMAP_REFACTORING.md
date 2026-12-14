@@ -39,7 +39,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé | fait |
 | [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible | fait |
 | [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible | fait |
-| [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |  |
+| [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible | fait |
 | [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |  |
 | [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |  |
 | [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |  |
@@ -346,10 +346,15 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 6.3 Composant de clignotement
 
-*F5 · S · risque faible*
+*F5 · S · risque faible · fait*
 
 - **Quoi :** un nœud `HitFlash` possède son `ShaderMaterial` local et sait jouer une séquence de clignotement. Le joueur, le bras du laser et le slime l'utilisent.
 - **Résultat :** le code de clignotement, aujourd'hui en trois copies, n'existe plus qu'une fois.
+- **Réalisation :**
+  - `components/hit_flash.gd` est un nœud placé sous le sprite qui clignote. Il donne à son parent une copie du matériau de clignotement. Son export `pattern` liste les durées, en secondes : blanc, normal, blanc…
+  - Le corps du joueur et son bras partageaient `flash.tres`. Quand le joueur était touché, les deux suivaient donc la séquence du bras : 0,1 s blanc, 0,1 s normal, 0,2 s blanc. Chacun a maintenant son matériau, avec cette séquence. Le slime garde 0,1 s.
+  - Les minuteurs restent ceux de `SceneTree`, qui continuent pendant la pause. `die()` attend la fin du clignotement avant les 0,3 s de la réapparition. Un nouveau clignotement remplace celui en cours, qui dure quand même toute sa séquence.
+  - Le test automatique vérifie que le joueur et son bras clignotent ensemble, chacun avec son matériau.
 
 ### 6.4 Composant de vie
 

@@ -21,6 +21,7 @@ var _tween: Tween
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _beam: Line2D = $Beam
 @onready var _arm: Sprite2D = $Arm
+@onready var _arm_flash: HitFlash = $Arm/HitFlash
 @onready var _paint_layer: Node = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
@@ -86,14 +87,9 @@ func next_weapon() -> void:
 			return
 
 
+## Makes the arm flash, with the player.
 func flash() -> void:
-	_set_hit_strength(1.0)
-	await get_tree().create_timer(0.1).timeout
-	_set_hit_strength(0.0)
-	await get_tree().create_timer(0.1).timeout
-	_set_hit_strength(1.0)
-	await get_tree().create_timer(0.2).timeout
-	_set_hit_strength(0.0)
+	_arm_flash.flash()
 
 
 func _appear() -> void:
@@ -121,7 +117,3 @@ func _show_laser(color: PaintTiles.PaintColor) -> void:
 	var paint_type := PaintPalette.get_type(color)
 	_beam.default_color = paint_type.beam_color
 	_arm.texture = paint_type.arm_texture
-
-
-func _set_hit_strength(value: float) -> void:
-	(_arm.material as ShaderMaterial).set_shader_parameter("hit_strength", value)
