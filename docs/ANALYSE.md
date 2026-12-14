@@ -242,6 +242,8 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 - Le groupe `traps` n'est utilisé par aucun script.
 - `time = 0` signifie en fait « 1 seconde ».
 
+La phase 2 de la roadmap traite ce point.
+
 **F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../scripts/player.gd#L75-L102) et [slime.gd:54](../scripts/slime.gd#L54). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
 
 **F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`). L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`). Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).

@@ -192,6 +192,11 @@ func _run() -> void:
 	player.set_physics_process(true)
 	var barrier_area: Area2D = level().get_node("HorizontalLaser/Area2D")
 	check(barrier_area.get_child(0).disabled, "laser activated the wall button: barrier off")
+	# This button keeps the default duration, 1 s.
+	await frames(30)
+	var still_off: bool = barrier_area.get_child(0).disabled
+	await frames(60)
+	check(still_off and not barrier_area.get_child(0).disabled, "barrier on again after 1 s")
 
 	# Every other level runs for a while.
 	for id in ["3", "4"]:

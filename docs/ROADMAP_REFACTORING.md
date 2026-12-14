@@ -28,7 +28,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible | fait |
 | [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible | fait |
 | [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible | fait |
-| [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |  |
+| [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible | fait |
 | [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |  |
 | [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |  |
 | [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |  |
@@ -152,9 +152,11 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 2.3 Rendre explicite la durée des boutons
 
-*F6 · S · risque faible*
+*F6 · S · risque faible · fait*
 
 - **Quoi :** donner à `time` une valeur par défaut de 1 s, ce que donne déjà le `Timer` quand `time` vaut 0. Les valeurs posées dans les niveaux (0,25 s, 2,5 s et 5 s) restent telles quelles.
+  - L'inspecteur affiche la durée en secondes et n'accepte plus 0.
+  - Le test automatique vérifie que la barrière du niveau 2 revient après 1 s.
 - **Résultat :** l'inspecteur affiche la vraie durée. Le comportement ne change pas.
 
 ## Phase 3 : arborescence

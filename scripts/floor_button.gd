@@ -7,7 +7,7 @@ const _COLOR_OFF := Color(0.7, 1, 1)
 const _COLOR_ON := Color(1.4, 1, 1)
 
 ## Seconds the button stays on after the player left it.
-@export var time := 0.0
+@export_range(0.05, 10.0, 0.05, "or_greater", "suffix:s") var time := 1.0
 
 var _status := false
 
