@@ -86,7 +86,7 @@ func _run() -> void:
 	)
 	check(GameState.has_any_laser() and GameState.is_laser_unlocked(1), "blue laser picked up")
 	check(main.get_node("UI/Control/%WeaponLabel").text == "Speed", "HUD shows the speed laser")
-	var text_box: Control = main.get_node("UI/Control/%TextBox")
+	var text_box: TextBox = main.get_node("UI/Control/%TextBox")
 	check(
 		text_box.visible and "blue laser" in text_box.get_node("Label").text,
 		"tutorial text of the blue laser shown"
@@ -148,7 +148,20 @@ func _run() -> void:
 	player.take_damage(10)
 	check(GameState.player_life == 90 and life_bar.value == 90, "HUD follows the player's life")
 
-	# Pause, then resume.
+	# Two messages in a row: the second one stays for its whole duration.
+	var label: Label = text_box.get_node("Label")
+	text_box.show_text("first", 1.0)
+	await get_tree().create_timer(0.5).timeout
+	text_box.show_text("second", 1.0)
+	await get_tree().process_frame
+	check(label.visible_ratio < 0.2, "second message typed from the start")
+	await get_tree().create_timer(0.75).timeout
+	check(text_box.visible and label.text == "second", "second message kept for its duration")
+	await get_tree().create_timer(0.5).timeout
+	check(not text_box.visible, "second message hidden after its duration")
+
+	# Pause, then resume. The key is pressed at the start of a frame, before SceneRouter reads it.
+	await get_tree().process_frame
 	Input.action_press(InputActions.PAUSE)
 	await get_tree().process_frame
 	await get_tree().process_frame
