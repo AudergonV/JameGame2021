@@ -21,7 +21,9 @@ var _menus: CanvasLayer
 
 
 func _process(_delta: float) -> void:
-	if Input.is_action_just_pressed(InputActions.PAUSE) and _menus and current_menu() == null:
+	if not Input.is_action_just_pressed(InputActions.PAUSE):
+		return
+	if _menus and current_menu() == null and is_playing():
 		set_paused(true)
 
 

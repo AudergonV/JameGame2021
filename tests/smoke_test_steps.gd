@@ -216,6 +216,11 @@ func _run() -> void:
 	SceneRouter.load_level("End")
 	await get_tree().process_frame
 	check(not main.get_node("UI").visible, "no HUD on the end screen")
+	Input.action_press(InputActions.PAUSE)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release(InputActions.PAUSE)
+	check(not get_tree().paused and menu() == null, "no pause on the end screen")
 	await frames(200)
 	check(
 		main.get_node("Menus").get_child_count() == 1 and menu().name == "TitleScreen",

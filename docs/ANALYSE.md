@@ -308,7 +308,7 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. | [text_box.gd:13](../ui/hud/text_box.gd#L13) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
 | D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:42-44](../enemies/slime/slime.gd#L42-L44) |
-| D5 | On peut mettre le jeu en pause sur l'écran de fin. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
+| D5 | On peut mettre le jeu en pause sur l'écran de fin. **Corrigé après l'étape 4.1 :** la pause n'est possible que pendant un niveau joué. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
 | D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [player.gd:167](../player/player.gd#L167), [player.gd:186](../player/player.gd#L186), [laser.gd:126-129](../player/laser_weapon.gd#L126-L129) |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. | `Player.tscn` |
 | D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. | `Global._ready` ; depuis l'étape 4.1, [settings.gd](../autoload/settings.gd) |

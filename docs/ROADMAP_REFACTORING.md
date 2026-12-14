@@ -469,7 +469,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 | D2 | Un deuxième message de tutoriel est masqué trop tôt | 4.2 (`Timer` dédié dans `TextBox`) |
 | D3 | Le HUD est visible sur l'écran de fin | 4.1 · corrigé |
 | D4 | La vitesse exportée du slime est ignorée | 7.4 |
-| D5 | La pause est possible sur l'écran de fin | 4.1 |
+| D5 | La pause est possible sur l'écran de fin | 4.1 · corrigé |
 | D6 | Les effets ponctuels ne sont jamais libérés | 6.6 |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 |
 | D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) |
