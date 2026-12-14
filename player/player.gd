@@ -236,7 +236,7 @@ func _set_hit_strength(value: float) -> void:
 
 func _update_life(offset := 0) -> void:
 	_life += offset
-	get_tree().call_group(UI.GROUP, "set_life", _life)
+	GameState.set_player_life(_life)
 
 
 ## Adds an effect (particles, sound) at the player's position.

@@ -31,7 +31,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible | fait |
 | [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen | fait |
 | [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen | fait |
-| [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |  |
+| [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible | fait |
 | [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |  |
 | [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |  |
 | [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |  |
@@ -202,7 +202,7 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
 
 ### 4.1 Remplacer `Global` par trois autoloads
 
-*F1, F9 · M · risque moyen*
+*F1, F9 · M · risque moyen · fait*
 
 - **Quoi :** créer trois autoloads, chacun avec une seule responsabilité :
   - `GameState` : lasers ramassés et laser sélectionné, avec les signaux `laser_unlocked` et `selected_laser_changed`.
@@ -215,15 +215,19 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
   - `SceneRouter` reprend le code de `SceneLoader` et de `Menu`. Dans `main.tscn`, `Level` et `Menus` sont de simples conteneurs que `main.gd` lui confie.
   - Sans scène principale (F6), un niveau remplace la scène courante, la touche pause est ignorée et le retour au titre charge `main.tscn`. Le test automatique lance ainsi le niveau 1 seul et le suit jusqu'au niveau 2.
   - La gravité (`gravity_scale`) devient la constante `GamePhysics.GRAVITY`, dans `common/`.
-  - Le laser sélectionné reste dans `LaserWeapon` : il passe dans `GameState` à l'étape 4.2, avec le HUD. D'ici là, le joueur, le laser et le stand joignent le HUD par son groupe (`UI.GROUP`), sans erreur s'il n'y en a pas.
+  - Le laser sélectionné reste dans `LaserWeapon` jusqu'à l'étape 4.2. Entre les deux étapes, le joueur, le laser et le stand joignent le HUD par un groupe, sans erreur s'il n'y en a pas.
   - Godot compile un script lancé par `--script` avant que les noms des autoloads existent. Le test automatique et l'outil de captures sont donc découpés en un script de lancement (`smoke_test.gd`, `capture_docs.gd`) et un script d'étapes chargé ensuite. Les commandes ne changent pas.
 
 ### 4.2 HUD piloté par signaux
 
-*F1, F9 · S · risque faible · après 4.1*
+*F1, F9 · S · risque faible · après 4.1 · fait*
 
 - **Quoi :** le HUD écoute `GameState` (laser sélectionné) et la vie du joueur (relayée par `GameState` ou par le composant de l'étape 6.4). `Player`, `LaserWeapon` et `Stand` n'appellent plus le HUD.
 - **Résultat :** le HUD peut changer, ou disparaître, sans toucher au gameplay.
+- **Réalisation :**
+  - `GameState` garde le laser sélectionné (`select_laser`, signal `selected_laser_changed`) et relaie la vie du joueur (`set_player_life`, signal `player_life_changed`). Le composant de l'étape 6.4 pourra prendre ce relais.
+  - Le HUD (`ui/hud/ui.gd`) écoute ces deux signaux et `laser_unlocked`, qui affiche le message de ramassage. Ces messages passent du stand au HUD. Le groupe du HUD disparaît.
+  - `LaserWeapon` garde une copie locale du laser courant, qui repart du bleu à chaque niveau : c'est le défaut D1, corrigé dans un commit séparé.
 
 ### 4.3 Ordre des niveaux centralisé
 

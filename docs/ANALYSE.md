@@ -151,7 +151,7 @@ flowchart LR
 | Mécanisme | Où |
 | --- | --- |
 | Chemin absolu `get_node("/root/Global")` | 10 scripts : player, laser, slime, stand, teleporter, title_screen, pause, settings, credits, level_end |
-| Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`) | [player.gd:230](../player/player.gd#L230), [laser.gd:83](../player/laser_weapon.gd#L83), [stand.gd:55](../level_objects/stand/stand.gd#L55) |
+| Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`). Depuis l'étape 4.2, le HUD écoute les signaux de `GameState`. | [player.gd](../player/player.gd), [laser.gd](../player/laser_weapon.gd), [stand.gd](../level_objects/stand/stand.gd) |
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter |
 | Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:42](../player/player.gd#L42), [laser.gd:27](../player/laser_weapon.gd#L27) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau | `[connection]` dans les fichiers `Level*.tscn` |
@@ -256,7 +256,7 @@ La phase 2 de la roadmap traite ce point.
 - La vie est dans `Player`.
 - Le HUD est mis à jour par appels directs.
 
-Cette dispersion crée des désynchronisations (voir D1).
+Cette dispersion crée des désynchronisations (voir D1). L'étape 4.2 a regroupé le laser sélectionné et la vie dans `GameState`, que le HUD écoute.
 
 **F10. L'organisation des fichiers n'aide pas.**
 - Les scripts sont loin de leurs scènes.

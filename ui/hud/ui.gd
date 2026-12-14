@@ -1,9 +1,14 @@
 class_name UI
 extends CanvasLayer
-## In-game HUD: life bar, current laser and tutorial text box.
+## In-game HUD: life bar, current laser and tutorial text box. It follows [GameState].
 
-## Group of the HUD, which the gameplay nodes call.
-const GROUP := &"hud"
+## Shown when the player picks up each laser, from the first to the fourth.
+const _PICKUP_MESSAGES: Array[String] = [
+	"You picked up the blue laser. Color the platforms in blue to run faster!",
+	"You picked up the green laser. Color the platforms in green to jump higher!",
+	"You picked up the purple laser. Color the platforms in purple and jump to reverse gravity!",
+	"You picked up the red laser. Color the ceiling in red and get sticked to it!",
+]
 
 @export var speed_icon: Texture2D
 @export var jump_icon: Texture2D
@@ -16,13 +21,15 @@ const GROUP := &"hud"
 @onready var _life_bar: TextureProgressBar = $Control/%LifeBar
 
 
-func _enter_tree() -> void:
-	add_to_group(GROUP)
+func _ready() -> void:
+	GameState.laser_unlocked.connect(_on_laser_unlocked)
+	GameState.selected_laser_changed.connect(_show_laser)
+	GameState.player_life_changed.connect(_on_player_life_changed)
 
 
-## Shows the icon and the name of the laser [param weapon], from 1 to 4.
-func set_weapon(weapon: int) -> void:
-	match weapon:
+## Shows the icon and the name of the laser [param laser], from 1 to 4.
+func _show_laser(laser: int) -> void:
+	match laser:
 		2:
 			_weapon_icon.texture = jump_icon
 			_weapon_label.text = "Jump"
@@ -37,9 +44,9 @@ func set_weapon(weapon: int) -> void:
 			_weapon_label.text = "Speed"
 
 
-func show_text(text: String) -> void:
-	_text_box.show_text(text)
+func _on_laser_unlocked(laser: int) -> void:
+	_text_box.show_text(_PICKUP_MESSAGES[laser - 1])
 
 
-func set_life(amount: int) -> void:
-	_life_bar.value = amount
+func _on_player_life_changed(life: int) -> void:
+	_life_bar.value = life

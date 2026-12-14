@@ -84,7 +84,7 @@ func change_weapon(id := -1) -> void:
 				break
 	elif GameState.is_laser_unlocked(id):
 		_bullet_type = id
-	get_tree().call_group(UI.GROUP, "set_weapon", _bullet_type)
+	GameState.select_laser(_bullet_type)
 	for i in _lasers.size():
 		_lasers[i].visible = i == _bullet_type - 1
 		_arms[i].visible = i == _bullet_type - 1

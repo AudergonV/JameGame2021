@@ -6,12 +6,6 @@ enum StandColor { BLUE, GREEN, PURPLE, RED }
 ## Animations of the [AnimationPlayer].
 const _ANIM_IDLE := &"default"
 const _ANIM_PICKUP := &"Pickup"
-const _MESSAGES: Array[String] = [
-	"You picked up the blue laser. Color the platforms in blue to run faster!",
-	"You picked up the green laser. Color the platforms in green to jump higher!",
-	"You picked up the purple laser. Color the platforms in purple and jump to reverse gravity!",
-	"You picked up the red laser. Color the ceiling in red and get sticked to it!",
-]
 const _MODULATE_ON: Array[Color] = [
 	Color(1, 1, 1.4),
 	Color(1, 1.4, 1),
@@ -60,4 +54,3 @@ func _on_area_2d_body_entered(body: Node2D) -> void:
 	var weapon := color + 1
 	GameState.unlock_laser(weapon)
 	player.weapon.change_weapon(weapon)
-	get_tree().call_group(UI.GROUP, "show_text", _MESSAGES[color])

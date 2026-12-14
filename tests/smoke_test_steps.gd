@@ -86,7 +86,11 @@ func _run() -> void:
 	)
 	check(GameState.has_any_laser() and GameState.is_laser_unlocked(1), "blue laser picked up")
 	check(main.get_node("UI/Control/%WeaponLabel").text == "Speed", "HUD shows the speed laser")
-	check(main.get_node("UI/Control/%TextBox").visible, "tutorial text shown")
+	var text_box: Control = main.get_node("UI/Control/%TextBox")
+	check(
+		text_box.visible and "blue laser" in text_box.get_node("Label").text,
+		"tutorial text of the blue laser shown"
+	)
 
 	# Jump.
 	await frames(20)
@@ -139,6 +143,10 @@ func _run() -> void:
 		),
 		"player respawned (%s)" % player.position
 	)
+	var life_bar: Range = main.get_node("UI/Control/%LifeBar")
+	check(life_bar.value == 100, "HUD shows the life back to 100")
+	player.take_damage(10)
+	check(GameState.player_life == 90 and life_bar.value == 90, "HUD follows the player's life")
 
 	# Pause, then resume.
 	Input.action_press(InputActions.PAUSE)
