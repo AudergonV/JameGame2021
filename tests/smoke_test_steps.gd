@@ -138,10 +138,11 @@ func _run() -> void:
 	await paint_effects.run(self)
 	paint_effects.queue_free()
 
-	# The level format: its catalog describes the objects of the levels.
+	# The level format: its catalog describes the objects of the levels, which can be built from
+	# level files.
 	var level_format: Node = load("res://tests/level_format_test.gd").new()
 	add_child(level_format)
-	level_format.run(self)
+	await level_format.run(self)
 	level_format.queue_free()
 
 	main = load("res://main/main.tscn").instantiate()

@@ -49,7 +49,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible | fait |
 | [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible | fait |
 | [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible | fait |
-| [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |  |
+| [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen | fait |
 | [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |  |
 | [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |  |
 
@@ -523,12 +523,20 @@ Alternatives écartées :
 
 ### 8.3 Constructeur de niveau
 
-*F13, F8 · M · risque moyen · après 7.1 et 8.2*
+*F13, F8 · M · risque moyen · après 7.1 et 8.2 · fait*
 
 - **Quoi :**
   - `LevelBuilder` construit un niveau à partir d'un fichier. Il part de `level_base.tscn` (étape 7.1), remplit les couches de tuiles, instancie les entités, applique leurs propriétés, branche les liens et règle la caméra et le point de départ.
   - Dans `LevelSequence` (étape 4.3), les identifiants de niveau pointent désormais vers des fichiers de données.
 - **Résultat :** le jeu charge ses niveaux depuis des données.
+- **Réalisation :**
+  - `LevelFile.read()` lit un fichier de niveau. `LevelBuilder.build()` en fait un niveau, qui n'est pas encore dans l'arbre : les objets se préparent (`_ready`) quand le niveau y entre, une fois tout branché.
+  - Le constructeur instancie `level_base.tscn` et lui donne le nom tiré de l'identifiant (`level_1` donne `Level1`, comme la scène). Il règle `Spawn` et les exports de caméra de `Level`, qui font le reste comme à l'étape 7.1, puis l'environnement. Il ne remplace le fond que s'il diffère de celui de la base.
+  - Les entités sont ajoutées après les nœuds de la base, dans l'ordre du fichier : c'est l'ordre des scènes héritées, donc le même ordre de dessin. Chacune porte le nom de son identifiant et a le niveau pour propriétaire. Les liens remplissent la propriété déclarée par le catalogue (`targets`).
+  - Une entrée de `LevelSequence` a soit un fichier de niveau (`data_file`), soit une scène, gardée pour l'écran de fin. `LevelEntry.instantiate()` construit l'un ou instancie l'autre, et `get_problems()` signale une entrée sans l'un ni l'autre, avec les deux, ou dont le fichier manque.
+  - `SceneRouter.load_level()` passe par la séquence. Un niveau construit n'a pas de fichier de scène qui permette de retrouver son identifiant : le routeur le note donc dans une métadonnée du niveau qu'il charge (`level_id`). Sans conteneur de niveaux, il remplace la scène courante par ce nœud (`change_scene_to_node`).
+  - Godot reconnaît les fichiers `.json` comme des ressources (`JSON`) : un export du jeu les embarque avec les autres ressources.
+  - Les quatre niveaux restent des scènes jusqu'à l'étape 8.4. `tests/fixtures/test_level.json` utilise tout le format : les trois couches, une cellule retournée, les sept types, une valeur de chaque sorte, une rotation, une échelle et trois liens. Le test vérifie le niveau construit, puis le fait jouer : le joueur est au sol à son point de départ, la caméra est réglée et les boutons commandent leurs barrières.
 
 ### 8.4 Conversion des quatre niveaux
 

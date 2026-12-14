@@ -16,10 +16,10 @@ func has_level(id: StringName) -> bool:
 	return _index_of(id) >= 0
 
 
-## The scene of the level [param id], or null if the sequence has no such level.
-func get_scene(id: StringName) -> PackedScene:
+## A new instance of the level [param id], or null if the sequence has no such level.
+func instantiate(id: StringName) -> Node:
 	var index := _index_of(id)
-	return levels[index].scene if index >= 0 else null
+	return levels[index].instantiate() if index >= 0 else null
 
 
 ## The identifier of the level after [param id], or an empty one after the last level.
@@ -39,7 +39,7 @@ func find_id(path: String) -> StringName:
 
 
 ## Describes what is wrong in the sequence: empty entries, missing or repeated identifiers,
-## missing scenes.
+## entries without a level file or a scene, or with both, missing level files.
 func get_problems() -> PackedStringArray:
 	var problems := PackedStringArray()
 	var seen: Dictionary[StringName, bool] = {}
@@ -53,8 +53,10 @@ func get_problems() -> PackedStringArray:
 		elif seen.has(entry.id):
 			problems.append("identifier %s is repeated" % entry.id)
 		seen[entry.id] = true
-		if entry.scene == null:
-			problems.append("entry %d has no scene" % i)
+		if entry.data_file.is_empty() == (entry.scene == null):
+			problems.append("entry %d needs a level file or a scene" % i)
+		elif not entry.data_file.is_empty() and not FileAccess.file_exists(entry.data_file):
+			problems.append("entry %d: no level file %s" % [i, entry.data_file])
 	return problems
 
 

@@ -7,6 +7,19 @@ const TYPES: Array[StringName] = [
 ]
 ## Properties of an entity that are not properties of its type.
 const TRANSFORM: Array[StringName] = [&"position", &"rotation", &"scale"]
+## A level that uses every part of the format.
+const FIXTURE_PATH := "res://tests/fixtures/test_level.json"
+## The entities of the fixture, in order.
+const FIXTURE_ENTITIES: Array[StringName] = [
+	&"Stand",
+	&"Button",
+	&"Barrier",
+	&"TiltedBarrier",
+	&"WallButton",
+	&"Spike",
+	&"Slime",
+	&"Teleporter"
+]
 
 var _test: Node
 
@@ -19,6 +32,8 @@ func run(test: Node) -> void:
 	for entry in SceneRouter.level_sequence.levels:
 		if entry.scene.get_state().get_node_instance(0):
 			_check_level_scene(catalog, entry)
+	await _check_builder()
+	_check_sequence()
 
 
 ## The catalog is valid, has the types of the format, and converts their values both ways.
@@ -81,3 +96,128 @@ func _check_level_scene(catalog: EntityCatalog, entry: LevelEntry) -> void:
 			if data == null or not property.is_in_bounds(data):
 				unknown.append("%s.%s = %s" % [path, property_name, value])
 	_test.check(unknown.is_empty(), "%s: objects described by the catalog %s" % [entry.id, unknown])
+
+
+## The builder makes the level of the fixture, which then plays.
+func _check_builder() -> void:
+	var level := LevelBuilder.new().build_file(FIXTURE_PATH)
+	_test.check(level is Level and level.name == &"TestLevel", "level built from a file")
+	_test.check(
+		(
+			level.get_node("Spawn").position == Vector2(32, -16)
+			and level.camera_offset == Vector2(100, -20)
+			and level.camera_limit_top == -300
+			and level.camera_limit_bottom == 120
+			and is_equal_approx(level.camera_drag_left_margin, 0.25)
+		),
+		"built level: spawn and camera settings"
+	)
+	var platforms: TileMapLayer = level.get_node("Platforms")
+	var landscape: TileMapLayer = level.get_node("Landscape")
+	var back: TileMapLayer = level.get_node("BackLandscape")
+	_test.check(
+		(
+			platforms.get_used_cells().size() == 3
+			and landscape.get_used_cells().size() == 45
+			and back.get_used_cells().size() == 2
+			and PaintTiles.get_color(platforms, Vector2i(12, 0)) == PaintTiles.PaintColor.BLUE
+			and landscape.get_cell_atlas_coords(Vector2i(23, 1)) == Vector2i(1, 6)
+			and (
+				landscape.get_cell_alternative_tile(Vector2i(23, 1))
+				== TileSetAtlasSource.TRANSFORM_FLIP_H
+			)
+			and back.get_cell_alternative_tile(Vector2i(3, -3)) == 12288
+		),
+		"built level: tile layers"
+	)
+
+	var entities := level.get_children().slice(-FIXTURE_ENTITIES.size())
+	var names := entities.map(func(node: Node) -> StringName: return node.name)
+	_test.check(names == FIXTURE_ENTITIES, "built level: entities in order %s" % [names])
+	var button: FloorSwitch = level.get_node("Button")
+	var wall_button: WallSwitch = level.get_node("WallButton")
+	var barrier: LaserBarrier = level.get_node("Barrier")
+	var tilted: LaserBarrier = level.get_node("TiltedBarrier")
+	var slime: Slime = level.get_node("Slime")
+	_test.check(
+		(
+			level.get_node("Stand").color == PaintTiles.PaintColor.GREEN
+			and button.time == 2.5
+			and button.scale == Vector2(-1, 1)
+			and wall_button.time == 1.0
+			and barrier.direction == LaserBarrier.Direction.VERTICAL
+			and barrier.length == 64.0
+			and tilted.direction == LaserBarrier.Direction.HORIZONTAL
+			and tilted.length == 48.0
+			and is_equal_approx(tilted.rotation_degrees, 7.5)
+			and is_equal_approx(level.get_node("Spike").rotation, PI)
+			and slime.direction == Vector2.LEFT
+			and slime.patrol_speed == 25.5
+			and slime.chase_speed == 60.0
+			and level.get_node("Teleporter").target_level == &"level_3"
+			and entities.all(func(node: Node) -> bool: return node.owner == level)
+		),
+		"built level: entity properties, others left at their default"
+	)
+	_test.check(
+		button.targets == [barrier, tilted] and wall_button.targets == [barrier],
+		"built level: switches linked to their barriers"
+	)
+
+	add_child(level)
+	await _test.frames(30)
+	var player: Player = level.get_node("Player")
+	var camera: Camera2D = level.get_node("Player/Camera2D")
+	_test.check(
+		(
+			player.respawn_point == Vector2(32, -16)
+			and player.is_on_floor()
+			and camera.position == Vector2(100, -20)
+			and camera.limit_top == -300
+			and camera.drag_left_margin == level.camera_drag_left_margin
+		),
+		"built level plays: player on the ground at the spawn point, camera set"
+	)
+	_test.check(
+		(
+			button.status_changed.is_connected(barrier.on_switch_changed)
+			and button.status_changed.is_connected(tilted.on_switch_changed)
+			and barrier.get_node("Laser").points[1] == Vector2(0, 64)
+		),
+		"built level plays: barriers commanded by their switch"
+	)
+	level.queue_free()
+	await get_tree().process_frame
+
+
+## A sequence entry can name a level file, and the sequence finds what is wrong in its entries.
+func _check_sequence() -> void:
+	var entry := LevelEntry.new()
+	entry.id = &"test_level"
+	entry.data_file = FIXTURE_PATH
+	var empty := LevelEntry.new()
+	empty.id = &"empty"
+	var missing := LevelEntry.new()
+	missing.id = &"missing"
+	missing.data_file = "res://tests/fixtures/missing.json"
+	var sequence := LevelSequence.new()
+	sequence.levels.assign([entry, empty, missing])
+	var problems := sequence.get_problems()
+	(
+		_test
+		. check(
+			(
+				problems
+				== PackedStringArray(
+					[
+						"entry 1 needs a level file or a scene",
+						"entry 2: no level file res://tests/fixtures/missing.json",
+					]
+				)
+			),
+			"sequence problems %s" % [problems]
+		)
+	)
+	var level := sequence.instantiate(&"test_level")
+	_test.check(level is Level and level.name == &"TestLevel", "sequence entry built from its file")
+	level.free()

@@ -11,6 +11,8 @@ extends Node
 signal level_changed(level: Node)
 
 const LEVEL_SEQUENCE_PATH := "res://levels/level_sequence.tres"
+## Metadata of the levels loaded by the router: their identifier in the sequence.
+const _LEVEL_ID_META := &"level_id"
 
 var level_sequence: LevelSequence
 
@@ -53,15 +55,15 @@ func attach(
 
 ## Replaces the current level with the level [param id] of the sequence.
 func load_level(id: StringName) -> void:
-	var scene := level_sequence.get_scene(id)
-	if scene == null:
-		push_error("Unknown level %s, see %s" % [id, LEVEL_SEQUENCE_PATH])
+	var level := level_sequence.instantiate(id)
+	if level == null:
+		push_error("Cannot load the level %s, see %s" % [id, LEVEL_SEQUENCE_PATH])
 		return
+	level.set_meta(_LEVEL_ID_META, id)
 	if _levels == null:
-		get_tree().change_scene_to_packed(scene)
+		get_tree().change_scene_to_node(level)
 		return
 	_clear(_levels)
-	var level := scene.instantiate()
 	_levels.add_child(level)
 	level_changed.emit(level)
 
@@ -87,10 +89,15 @@ func current_level() -> Node:
 	return _levels.get_child(0) if _levels.get_child_count() > 0 else null
 
 
-## Identifier of the current level in the sequence, or an empty one.
+## Identifier of the current level in the sequence, or an empty one. A level that the router did
+## not load, such as a scene started alone, is found by its scene file.
 func current_level_id() -> StringName:
 	var level := current_level()
-	return level_sequence.find_id(level.scene_file_path) if level else &""
+	if level == null:
+		return &""
+	if level.has_meta(_LEVEL_ID_META):
+		return level.get_meta(_LEVEL_ID_META)
+	return level_sequence.find_id(level.scene_file_path)
 
 
 ## Whether a level is being played: the current level has a player, unlike the end screen.
