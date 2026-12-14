@@ -70,7 +70,7 @@ func _physics_process(delta: float) -> void:
 		_running = true
 	weapon.toggle_casting(Input.is_action_pressed(InputActions.FIRE))
 	if Input.is_action_just_pressed(InputActions.SECONDARY):
-		weapon.change_weapon()
+		weapon.next_weapon()
 	if Input.is_action_just_pressed(InputActions.DOWN):
 		if gravity > 0:
 			_sticky = false

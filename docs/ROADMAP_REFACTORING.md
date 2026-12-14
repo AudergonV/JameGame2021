@@ -33,7 +33,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen | fait |
 | [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible | fait |
 | [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible | fait |
-| [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |  |
+| [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen | fait |
 | [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |  |
 | [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |  |
 | [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |  |
@@ -252,13 +252,17 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 5.1 Une seule numérotation des couleurs
 
-*F2 · S · risque moyen*
+*F2 · S · risque moyen · fait*
 
 - **Quoi :**
   - Utiliser `PaintColor` partout.
   - Supprimer `StandColor` et les index d'arme de 1 à 4.
   - Convertir les valeurs `color` déjà posées dans les niveaux (l'ancien 0 devient `BLUE`).
 - **Résultat :** plus de `color + 1` ni de décalage d'index possible.
+- **Réalisation :**
+  - `GameState`, le laser, le HUD et le socle désignent un laser par la `PaintTiles.PaintColor` qu'il peint. Les tableaux par laser deviennent des dictionnaires indexés par couleur.
+  - `LaserWeapon.change_weapon(color)` prend un laser déjà ramassé. Le clic droit appelle `next_weapon()`, qui passe au laser ramassé suivant dans l'ordre de l'énumération.
+  - Le socle vaut `BLUE` par défaut, comme ses sprites dans `stand.tscn`. Avant, `stand.tscn` valait 1, soit le vert. Les niveaux 2, 3 et 4 donnent leur couleur : vert, rouge et violet. Le test automatique vérifie la couleur du socle de chaque niveau.
 
 ### 5.2 Ressource `PaintType`
 

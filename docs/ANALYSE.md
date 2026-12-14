@@ -210,7 +210,7 @@ Chaque point a un identifiant, repris dans la roadmap.
 **F2. La notion de couleur est éclatée et numérotée de trois façons.**
 - `PaintTiles.PaintColor` : 0 = neutre, 1 à 4 = couleurs.
 - Les index d'arme de `Laser`, `Global` et `UI` vont de 1 à 4.
-- `Stand.StandColor` va de 0 à 3, d'où le `color + 1` de [stand.gd:52](../level_objects/stand/stand.gd#L52).
+- `Stand.StandColor` va de 0 à 3, d'où un `color + 1` dans [stand.gd](../level_objects/stand/stand.gd).
 
 Ajouter une couleur demande de modifier une dizaine d'endroits :
 - `paint_tiles.gd` et l'atlas ;
@@ -219,6 +219,8 @@ Ajouter une couleur demande de modifier une dizaine d'endroits :
 - les 4 scènes `*Laser.tscn` et les 4 matériaux de particules ;
 - le `match` de [ui.gd](../ui/hud/ui.gd#L17-L30) et les 4 icônes exportées dans `Global.tscn` ;
 - les messages, teintes et 8 textures de `stand.gd`.
+
+L'étape 5.1 a gardé une seule numérotation : les lasers et les socles utilisent aussi `PaintTiles.PaintColor`.
 
 **F3. `player.gd` fait tout.** En 240 lignes, il gère :
 - les entrées clavier et souris ;

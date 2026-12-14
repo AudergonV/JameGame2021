@@ -77,7 +77,6 @@ _data = {
 
 [node name="Stand" type="Node2D"]
 script = ExtResource("9")
-color = 1
 blue_ball = ExtResource("4")
 green_ball = ExtResource("8")
 purple_ball = ExtResource("2")

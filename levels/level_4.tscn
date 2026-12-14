@@ -200,7 +200,7 @@ position = Vector2(416, -40)
 
 [node name="Stand" parent="." instance=ExtResource("9")]
 position = Vector2(48, 48)
-color = 2
+color = 3
 
 [node name="Teleporter" parent="." instance=ExtResource("10")]
 position = Vector2(816, -144)

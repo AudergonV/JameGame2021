@@ -18,14 +18,24 @@ var _vflipped := false
 var _tween: Tween
 
 @onready var _audio: AudioStreamPlayer2D = $Audio
-@onready var _lasers: Array[Line2D] = [$BlueLaser, $GreenLaser, $PurpleLaser, $RedLaser]
-@onready var _arms: Array[Sprite2D] = [$BlueArm, $GreenArm, $PurpleArm, $RedArm]
-@onready var _materials: Array[Material] = [
-	blue_material,
-	green_material,
-	purple_material,
-	red_material,
-]
+@onready var _lasers: Dictionary[PaintTiles.PaintColor, Line2D] = {
+	PaintTiles.PaintColor.BLUE: $BlueLaser,
+	PaintTiles.PaintColor.GREEN: $GreenLaser,
+	PaintTiles.PaintColor.PURPLE: $PurpleLaser,
+	PaintTiles.PaintColor.RED: $RedLaser,
+}
+@onready var _arms: Dictionary[PaintTiles.PaintColor, Sprite2D] = {
+	PaintTiles.PaintColor.BLUE: $BlueArm,
+	PaintTiles.PaintColor.GREEN: $GreenArm,
+	PaintTiles.PaintColor.PURPLE: $PurpleArm,
+	PaintTiles.PaintColor.RED: $RedArm,
+}
+@onready var _materials: Dictionary[PaintTiles.PaintColor, Material] = {
+	PaintTiles.PaintColor.BLUE: blue_material,
+	PaintTiles.PaintColor.GREEN: green_material,
+	PaintTiles.PaintColor.PURPLE: purple_material,
+	PaintTiles.PaintColor.RED: red_material,
+}
 @onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
@@ -49,7 +59,7 @@ func _physics_process(_delta: float) -> void:
 			_platforms, point, get_collision_normal(), GameState.selected_laser
 		):
 			_spawn_paint_effects(point, get_collision_normal())
-	for laser in _lasers:
+	for laser: Line2D in _lasers.values():
 		laser.set_point_position(1, cast_point)
 
 
@@ -74,22 +84,25 @@ func toggle_casting(casting: bool) -> void:
 	set_physics_process(_is_casting)
 
 
-## Switches to the laser [param id] (1 to 4), or to the next unlocked one if [param id] < 1.
+## Switches to the laser of [param color], if the player picked it up.
 ##
 ## The laser selected is kept in [GameState], so it stays the same in the next level.
-func change_weapon(id := -1) -> void:
-	if not GameState.has_any_laser():
-		return
-	var laser := GameState.selected_laser
-	if id < 1:
-		while true:
-			laser = laser % 4 + 1
-			if GameState.is_laser_unlocked(laser):
-				break
-	elif GameState.is_laser_unlocked(id):
-		laser = id
-	GameState.select_laser(laser)
-	_show_laser(laser)
+func change_weapon(color: PaintTiles.PaintColor) -> void:
+	if GameState.is_laser_unlocked(color):
+		GameState.select_laser(color)
+		_show_laser(color)
+
+
+## Switches to the next laser the player picked up, in the order of
+## [enum PaintTiles.PaintColor].
+func next_weapon() -> void:
+	var colors := PaintTiles.PaintColor.values()
+	var current := colors.find(GameState.selected_laser)
+	for step in range(1, colors.size() + 1):
+		var color: PaintTiles.PaintColor = colors[(current + step) % colors.size()]
+		if GameState.is_laser_unlocked(color):
+			change_weapon(color)
+			return
 
 
 func flash() -> void:
@@ -104,7 +117,7 @@ func flash() -> void:
 
 func _appear() -> void:
 	_restart_tween()
-	for laser in _lasers:
+	for laser: Line2D in _lasers.values():
 		_tween.tween_property(laser, "width", laser_width, 0.2).from(0.0)
 	_tween.tween_property(_audio, "volume_db", 1.0, 0.2).from(-40.0)
 	_audio.play()
@@ -112,7 +125,7 @@ func _appear() -> void:
 
 func _disappear() -> void:
 	_restart_tween()
-	for laser in _lasers:
+	for laser: Line2D in _lasers.values():
 		_tween.tween_property(laser, "width", 0.0, 0.2).from(laser_width)
 	_tween.tween_property(_audio, "volume_db", -40.0, 0.2).from(1.0)
 	_tween.chain().tween_callback(_audio.stop)
@@ -126,7 +139,7 @@ func _restart_tween() -> void:
 
 func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
 	var particles: GPUParticles2D = particles_scene.instantiate()
-	particles.process_material = _materials[GameState.selected_laser - 1]
+	particles.process_material = _materials[GameState.selected_laser]
 	if normal.y > 0:
 		particles.rotation = PI
 	get_tree().root.add_child(particles)
@@ -136,13 +149,13 @@ func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
 	splat_sound.global_position = point
 
 
-## Shows the beam and the arm of the laser [param laser], from 1 to 4.
-func _show_laser(laser: int) -> void:
-	for i in _lasers.size():
-		_lasers[i].visible = i == laser - 1
-		_arms[i].visible = i == laser - 1
+## Shows the beam and the arm of the laser of [param color].
+func _show_laser(color: PaintTiles.PaintColor) -> void:
+	for laser_color in _lasers:
+		_lasers[laser_color].visible = laser_color == color
+		_arms[laser_color].visible = laser_color == color
 
 
 func _set_hit_strength(value: float) -> void:
-	for arm in _arms:
+	for arm: Sprite2D in _arms.values():
 		(arm.material as ShaderMaterial).set_shader_parameter("hit_strength", value)

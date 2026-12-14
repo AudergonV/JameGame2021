@@ -1,41 +1,42 @@
 extends Node
 ## State of the current game: the lasers picked up, the laser selected and the player's life.
 ##
-## The HUD follows it through its signals. [method reset] clears it when the player goes back
-## to the title screen.
+## A laser is named by the [enum PaintTiles.PaintColor] it paints. The HUD follows this state
+## through its signals. [method reset] clears it when the player goes back to the title screen.
 
-## Emitted when the player picks up the laser [param laser], from 1 to 4.
-signal laser_unlocked(laser: int)
-## Emitted when the player switches to the laser [param laser], from 1 to 4.
-signal selected_laser_changed(laser: int)
+## Emitted when the player picks up the laser of [param color].
+signal laser_unlocked(color: PaintTiles.PaintColor)
+## Emitted when the player switches to the laser of [param color].
+signal selected_laser_changed(color: PaintTiles.PaintColor)
 ## Emitted when the player's life changes.
 signal player_life_changed(life: int)
 
-## Laser the player switched to last, from 1 to 4.
-var selected_laser := 1
+## Color of the laser the player switched to last.
+var selected_laser := PaintTiles.PaintColor.BLUE
 var player_life := 100
 
-var _unlocked: Array[bool] = [false, false, false, false]
+var _unlocked: Array[PaintTiles.PaintColor] = []
 
 
-## Gives the player the laser [param laser], from 1 to 4.
-func unlock_laser(laser: int) -> void:
-	_unlocked[laser - 1] = true
-	laser_unlocked.emit(laser)
+## Gives the player the laser of [param color].
+func unlock_laser(color: PaintTiles.PaintColor) -> void:
+	if color not in _unlocked:
+		_unlocked.append(color)
+	laser_unlocked.emit(color)
 
 
-func is_laser_unlocked(laser: int) -> bool:
-	return _unlocked[laser - 1]
+func is_laser_unlocked(color: PaintTiles.PaintColor) -> bool:
+	return color in _unlocked
 
 
 ## Whether the player picked up at least one laser.
 func has_any_laser() -> bool:
-	return true in _unlocked
+	return not _unlocked.is_empty()
 
 
-func select_laser(laser: int) -> void:
-	selected_laser = laser
-	selected_laser_changed.emit(laser)
+func select_laser(color: PaintTiles.PaintColor) -> void:
+	selected_laser = color
+	selected_laser_changed.emit(color)
 
 
 func set_player_life(life: int) -> void:
@@ -45,6 +46,6 @@ func set_player_life(life: int) -> void:
 
 ## Starts a new game. The HUD follows the laser and the life set back.
 func reset() -> void:
-	_unlocked = [false, false, false, false]
-	select_laser(1)
+	_unlocked.clear()
+	select_laser(PaintTiles.PaintColor.BLUE)
 	set_player_life(100)

@@ -2,13 +2,17 @@ class_name UI
 extends CanvasLayer
 ## In-game HUD: life bar, current laser and tutorial text box. It follows [GameState].
 
-## Shown when the player picks up each laser, from the first to the fourth.
-const _PICKUP_MESSAGES: Array[String] = [
+## Shown when the player picks up the laser of each color.
+const _PICKUP_MESSAGES: Dictionary[PaintTiles.PaintColor, String] = {
+	PaintTiles.PaintColor.BLUE:
 	"You picked up the blue laser. Color the platforms in blue to run faster!",
+	PaintTiles.PaintColor.GREEN:
 	"You picked up the green laser. Color the platforms in green to jump higher!",
+	PaintTiles.PaintColor.PURPLE:
 	"You picked up the purple laser. Color the platforms in purple and jump to reverse gravity!",
+	PaintTiles.PaintColor.RED:
 	"You picked up the red laser. Color the ceiling in red and get sticked to it!",
-]
+}
 
 @export var speed_icon: Texture2D
 @export var jump_icon: Texture2D
@@ -29,21 +33,21 @@ func _ready() -> void:
 	GameState.player_life_changed.connect(_on_player_life_changed)
 
 
-## Shows the icon and the name of the laser [param laser], from 1 to 4, or nothing while the
-## player has no laser.
-func _show_laser(laser: int) -> void:
+## Shows the icon and the name of the laser of [param color], or nothing while the player has
+## no laser.
+func _show_laser(color: PaintTiles.PaintColor) -> void:
 	if not GameState.has_any_laser():
 		_weapon_icon.texture = null
 		_weapon_label.text = ""
 		return
-	match laser:
-		2:
+	match color:
+		PaintTiles.PaintColor.GREEN:
 			_weapon_icon.texture = jump_icon
 			_weapon_label.text = "Jump"
-		3:
+		PaintTiles.PaintColor.PURPLE:
 			_weapon_icon.texture = gravity_icon
 			_weapon_label.text = "Gravity"
-		4:
+		PaintTiles.PaintColor.RED:
 			_weapon_icon.texture = sticky_icon
 			_weapon_label.text = "Sticky"
 		_:
@@ -51,8 +55,8 @@ func _show_laser(laser: int) -> void:
 			_weapon_label.text = "Speed"
 
 
-func _on_laser_unlocked(laser: int) -> void:
-	_text_box.show_text(_PICKUP_MESSAGES[laser - 1])
+func _on_laser_unlocked(color: PaintTiles.PaintColor) -> void:
+	_text_box.show_text(_PICKUP_MESSAGES[color])
 
 
 func _on_player_life_changed(life: int) -> void:

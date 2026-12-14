@@ -67,6 +67,8 @@ func _run() -> void:
 		ids == [&"level_1", &"level_2", &"level_3", &"level_4", &"level_end"],
 		"level order %s" % [ids]
 	)
+	# Each level has the stand of its laser.
+	var stand_colors := {}
 	for entry in sequence.levels:
 		var instance := entry.scene.instantiate()
 		for node in instance.find_children("*", "StaticBody2D"):
@@ -77,7 +79,21 @@ func _run() -> void:
 					target.is_empty() or sequence.has_level(target),
 					"%s: %s goes to %s" % [entry.id, node.name, where]
 				)
+		for node in instance.find_children("Stand*", "Node2D", false):
+			stand_colors[entry.id] = PaintTiles.PaintColor.find_key(node.color)
 		instance.free()
+	check(
+		(
+			stand_colors
+			== {
+				&"level_1": "BLUE",
+				&"level_2": "GREEN",
+				&"level_3": "RED",
+				&"level_4": "PURPLE",
+			}
+		),
+		"laser stands %s" % [stand_colors]
+	)
 
 	main = load("res://main/main.tscn").instantiate()
 	get_tree().root.add_child(main)
@@ -105,7 +121,10 @@ func _run() -> void:
 	check(
 		player.position.x > x0 + 100, "player walked right (%.1f -> %.1f)" % [x0, player.position.x]
 	)
-	check(GameState.has_any_laser() and GameState.is_laser_unlocked(1), "blue laser picked up")
+	check(
+		GameState.has_any_laser() and GameState.is_laser_unlocked(PaintTiles.PaintColor.BLUE),
+		"blue laser picked up"
+	)
 	check(main.get_node("UI/Control/%WeaponLabel").text == "Speed", "HUD shows the speed laser")
 	var text_box: TextBox = main.get_node("UI/Control/%TextBox")
 	check(
@@ -199,8 +218,18 @@ func _run() -> void:
 	check(not get_tree().paused and menu() == null, "resumed")
 
 	# Teleporter to level 2, with the green laser selected and 90 of life.
-	GameState.unlock_laser(2)
-	player.weapon.change_weapon(2)
+	GameState.unlock_laser(PaintTiles.PaintColor.GREEN)
+	player.weapon.change_weapon(PaintTiles.PaintColor.RED)
+	var lasers: Array[PaintTiles.PaintColor] = [GameState.selected_laser]
+	for i in 2:
+		player.weapon.next_weapon()
+		lasers.append(GameState.selected_laser)
+	var names := lasers.map(
+		func(color: int) -> String: return PaintTiles.PaintColor.find_key(color)
+	)
+	# The red laser is refused: it was not picked up.
+	check(names == ["BLUE", "GREEN", "BLUE"], "lasers picked up, in turn %s" % [names])
+	player.weapon.change_weapon(PaintTiles.PaintColor.GREEN)
 	var teleporter: Node2D = level().get_node("Teleporter")
 	player.global_position = teleporter.global_position + Vector2(0, -10)
 	player.velocity = Vector2.ZERO
@@ -210,7 +239,7 @@ func _run() -> void:
 	var weapon: LaserWeapon = level().get_node("Player").weapon
 	check(
 		(
-			GameState.selected_laser == 2
+			GameState.selected_laser == PaintTiles.PaintColor.GREEN
 			and weapon.get_node("GreenArm").visible
 			and not weapon.get_node("BlueArm").visible
 			and main.get_node("UI/Control/%WeaponLabel").text == "Jump"
@@ -275,7 +304,10 @@ func _run() -> void:
 	check(not get_tree().paused and menu().name == "TitleScreen", "main menu from pause, unpaused")
 	check(not main.get_node("UI").visible, "no HUD back on the title screen")
 	check(
-		GameState.selected_laser == 1 and main.get_node("UI/Control/%WeaponLabel").text == "",
+		(
+			GameState.selected_laser == PaintTiles.PaintColor.BLUE
+			and main.get_node("UI/Control/%WeaponLabel").text == ""
+		),
 		"no laser in the HUD for a new game"
 	)
 	SceneRouter.clear_menu()
@@ -338,7 +370,10 @@ func _run() -> void:
 	Input.action_press(InputActions.RIGHT)
 	await frames(90)
 	Input.action_release(InputActions.RIGHT)
-	check(GameState.is_laser_unlocked(1), "level 1 alone: blue laser picked up, without HUD")
+	check(
+		GameState.is_laser_unlocked(PaintTiles.PaintColor.BLUE),
+		"level 1 alone: blue laser picked up, without HUD"
+	)
 	Input.action_press(InputActions.PAUSE)
 	await get_tree().process_frame
 	await get_tree().process_frame

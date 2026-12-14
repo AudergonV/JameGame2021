@@ -14,7 +14,12 @@ const MAP_BACKGROUND := Color8(19, 0, 36)
 const MARKER_COLOR := Color8(255, 214, 0)
 const MARKER_TEXT_COLOR := Color8(255, 235, 120)
 const FONT := preload("res://assets/fonts/FFFFORWA.TTF")
-const LASER_NAMES: Array[String] = ["bleu", "vert", "violet", "rouge"]
+const LASER_NAMES: Dictionary[PaintTiles.PaintColor, String] = {
+	PaintTiles.PaintColor.BLUE: "bleu",
+	PaintTiles.PaintColor.GREEN: "vert",
+	PaintTiles.PaintColor.PURPLE: "violet",
+	PaintTiles.PaintColor.RED: "rouge",
+}
 ## Labels of the map markers, by scene file name.
 const MARKER_NAMES := {
 	"player": "Départ",
@@ -185,7 +190,7 @@ func _load_level(id: StringName) -> void:
 
 
 func _unlock_all_lasers() -> void:
-	for color in range(PaintTiles.PaintColor.BLUE, PaintTiles.PaintColor.RED + 1):
+	for color: PaintTiles.PaintColor in LASER_NAMES:
 		GameState.unlock_laser(color)
 
 
