@@ -1,11 +1,16 @@
 class_name LaserWeapon
 extends RayCast2D
-## The player's paint gun: a ray that paints the platform it hits.
+## The player's paint gun: a ray that hits laser targets, such as the paintable platforms.
 ##
-## It also activates the wall buttons and hurts the slimes.
+## A laser target has a method [code]on_laser_hit(paint_type: PaintType, point: Vector2,
+## normal: Vector2)[/code], named by [constant HIT_METHOD]. The laser calls it every physics
+## frame on what its ray hits, with the [PaintType] of the laser selected and the point and
+## normal of the hit. Hits on anything else go to the level's [PaintLayer], found by its group
+## [constant PaintTiles.GROUP]: the paint tiles lie over terrain tiles that collide too.
 
-@export var particles_scene: PackedScene
-@export var splat_sound_scene: PackedScene
+## Method of the laser targets.
+const HIT_METHOD := &"on_laser_hit"
+
 @export var laser_width := 1.5
 
 var _is_casting := false
@@ -16,7 +21,7 @@ var _tween: Tween
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _beam: Line2D = $Beam
 @onready var _arm: Sprite2D = $Arm
-@onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
+@onready var _paint_layer: Node = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
 func _ready() -> void:
@@ -30,15 +35,12 @@ func _physics_process(_delta: float) -> void:
 	if is_colliding():
 		var point := get_collision_point()
 		cast_point = to_local(point)
-		var collider := get_collider()
-		if collider is WallButton:
-			(collider as WallButton).activate()
-		elif collider is Slime:
-			(collider as Slime).lose_life(10)
-		elif PaintTiles.paint_hit(
-			_platforms, point, get_collision_normal(), GameState.selected_laser
-		):
-			_spawn_paint_effects(point, get_collision_normal())
+		var target := get_collider()
+		if not target.has_method(HIT_METHOD):
+			target = _paint_layer
+		if target:
+			var paint_type := PaintPalette.get_type(GameState.selected_laser)
+			target.call(HIT_METHOD, paint_type, point, get_collision_normal())
 	_beam.set_point_position(1, cast_point)
 
 
@@ -112,18 +114,6 @@ func _restart_tween() -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel()
-
-
-func _spawn_paint_effects(point: Vector2, normal: Vector2) -> void:
-	var particles: GPUParticles2D = particles_scene.instantiate()
-	particles.process_material = PaintPalette.get_type(GameState.selected_laser).particles_material
-	if normal.y > 0:
-		particles.rotation = PI
-	get_tree().root.add_child(particles)
-	particles.global_position = point
-	var splat_sound: Node2D = splat_sound_scene.instantiate()
-	get_tree().root.add_child(splat_sound)
-	splat_sound.global_position = point
 
 
 ## Gives the beam and the arm the look of the laser of [param color].

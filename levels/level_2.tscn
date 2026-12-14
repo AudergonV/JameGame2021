@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://cwv533o6mpqdi" path="res://level_objects/teleporter/teleporter.tscn" id="7"]
 [ext_resource type="PackedScene" uid="uid://b3d8tb0nc8dxb" path="res://level_objects/stand/stand.tscn" id="8"]
 [ext_resource type="PackedScene" uid="uid://bypy3k1tew3gd" path="res://enemies/slime/slime.tscn" id="9"]
+[ext_resource type="Script" uid="uid://bi6afkja8edlb" path="res://paint/paint_layer.gd" id="10"]
 
 [sub_resource type="Environment" id="Environment_1"]
 background_mode = 3
@@ -53,6 +54,7 @@ editor_draw_limits = true
 z_index = 2
 tile_set = ExtResource("1")
 tile_map_data = PackedByteArray(0, 0, 30, 0, 254, 255, 0, 0, 3, 0, 1, 0, 0, 0, 31, 0, 254, 255, 0, 0, 4, 0, 1, 0, 0, 0, 32, 0, 254, 255, 0, 0, 4, 0, 1, 0, 0, 0, 33, 0, 254, 255, 0, 0, 4, 0, 1, 0, 0, 0, 34, 0, 254, 255, 0, 0, 4, 0, 1, 0, 0, 0, 35, 0, 254, 255, 0, 0, 7, 0, 1, 0, 0, 0, 36, 0, 254, 255, 0, 0, 7, 0, 1, 0, 0, 0, 37, 0, 254, 255, 0, 0, 8, 0, 1, 0, 0, 0, 19, 0, 0, 0, 0, 0, 6, 0, 1, 0, 0, 0, 20, 0, 0, 0, 0, 0, 7, 0, 1, 0, 0, 0, 21, 0, 0, 0, 0, 0, 8, 0, 1, 0, 0, 0, 79, 0, 0, 0, 0, 0, 6, 0, 1, 0, 0, 0, 80, 0, 0, 0, 0, 0, 7, 0, 1, 0, 0, 0, 81, 0, 0, 0, 0, 0, 7, 0, 1, 0, 0, 0, 82, 0, 0, 0, 0, 0, 7, 0, 1, 0, 0, 0, 83, 0, 0, 0, 0, 0, 7, 0, 1, 0, 0, 0, 84, 0, 0, 0, 0, 0, 7, 0, 1, 0, 0, 0, 85, 0, 0, 0, 0, 0, 8, 0, 1, 0, 0, 0, 50, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 51, 0, 2, 0, 0, 0, 1, 0, 1, 0, 0, 0, 52, 0, 2, 0, 0, 0, 1, 0, 1, 0, 0, 0, 53, 0, 2, 0, 0, 0, 1, 0, 1, 0, 0, 0, 54, 0, 2, 0, 0, 0, 1, 0, 1, 0, 0, 0, 55, 0, 2, 0, 0, 0, 2, 0, 1, 0, 0, 0)
+script = ExtResource("10")
 
 [node name="BackLandscape" type="TileMapLayer" parent="."]
 tile_set = ExtResource("1")

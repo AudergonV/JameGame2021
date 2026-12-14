@@ -119,7 +119,7 @@ Global (Node, global.gd) : état partagé, volumes, armes, pause, navigation
 │       ├── Player (CharacterBody2D, player.gd)
 │       │   ├── Camera2D : limites propres à chaque niveau
 │       │   └── Weapon (RayCast2D, laser.gd) : 4 Line2D et 4 bras, un par couleur (un seul de chaque depuis l'étape 5.2)
-│       ├── Platforms (TileMapLayer, groupe "paint_platforms") : tuiles peignables
+│       ├── Platforms (TileMapLayer, groupe "paint_platforms") : tuiles peignables (`paint_layer.gd` depuis l'étape 5.3)
 │       ├── Landscape, BackLandscape (TileMapLayer) : décor et collisions
 │       ├── ParallaxBackground
 │       └── Slime, Spike, Stand, Teleporter, OutOfZone, boutons, barrières
@@ -230,7 +230,7 @@ L'étape 5.1 a gardé une seule numérotation : les lasers et les socles utilise
 
 Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_cell`, `_energy`, `_actual_speed`, `_actual_jump_force`), ce qui rend leurs interactions difficiles à suivre.
 
-**F4. Le laser connaît chaque type de cible.** Pour qu'un nouvel objet réagisse au laser, il faut modifier [laser.gd:41-46](../player/laser_weapon.gd#L41-L46).
+**F4. Le laser connaît chaque type de cible.** Pour qu'un nouvel objet réagisse au laser, il faut modifier `_physics_process` dans [laser.gd](../player/laser_weapon.gd). L'étape 5.3 a remplacé ces tests de type par une méthode `on_laser_hit` que chaque cible implémente.
 
 **F5. Du code est dupliqué.**
 - [horizontal_laser.gd](../level_objects/laser_barrier/horizontal_laser.gd) et [vertical_laser.gd](../level_objects/laser_barrier/vertical_laser.gd) ne diffèrent que par l'axe.

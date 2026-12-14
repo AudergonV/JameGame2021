@@ -95,6 +95,11 @@ func _run() -> void:
 				)
 		for node in instance.find_children("Stand*", "Node2D", false):
 			stand_colors[entry.id] = PaintTiles.PaintColor.find_key(node.color)
+		if instance.has_node("Player"):
+			check(
+				instance.get_node("Platforms") is PaintLayer,
+				"%s: the platforms are a laser target" % entry.id
+			)
 		instance.free()
 	check(
 		(
@@ -155,31 +160,43 @@ func _run() -> void:
 	check(player.position.y < y0 - 10, "player jumped (%.1f -> %.1f)" % [y0, player.position.y])
 	await frames(60)
 
-	# A slime hit by the laser dies.
+	# A slime hit by the laser dies. There is no mouse in headless mode: aim by setting the
+	# rotation of the laser while the player and the slime are frozen.
 	var slime: Slime = level().get_node("Slime")
-	for i in 30:
-		slime.lose_life(10)
+	slime.set_physics_process(false)
+	player.set_physics_process(false)
+	player.global_position = slime.global_position + Vector2(-40, -10)
+	await get_tree().physics_frame
+	player.weapon.rotation = player.weapon.global_position.angle_to_point(slime.global_position)
+	player.weapon.toggle_casting(true)
+	await frames(35)
+	player.weapon.toggle_casting(false)
+	player.set_physics_process(true)
+	check(slime.life <= 0, "slime killed by the laser (life %d)" % slime.life)
 	await frames(70)
-	check(not is_instance_valid(slime), "slime killed and freed")
+	check(not is_instance_valid(slime), "dead slime freed")
 	for node in level().get_children():
 		if node is Slime:
 			node.queue_free()
 	await frames(70)  # End of the invincibility if a slime hit the player.
 
-	# Paint a neutral platform tile from above. There is no mouse in headless mode: aim by
-	# setting the rotation of the laser while the player is frozen.
+	# Paint a neutral platform tile from above.
 	var target := _free_neutral_cell(platforms)
-	var tile_top := platforms.to_global(platforms.map_to_local(target)) - Vector2(0, 8)
-	player.set_physics_process(false)
-	player.global_position = tile_top + Vector2(-40, -60)
-	player.weapon.rotation = player.weapon.global_position.angle_to_point(tile_top + Vector2(0, 4))
-	player.weapon.toggle_casting(true)
-	await frames(10)
-	player.weapon.toggle_casting(false)
-	player.set_physics_process(true)
+	await _paint_from_above(player, platforms, target)
 	check(
 		PaintTiles.get_color(platforms, target) == PaintTiles.PaintColor.BLUE,
 		"laser painted %s in blue" % target
+	)
+	# The paint tiles lie over terrain tiles that collide too, and the ray often reports the
+	# terrain: such a hit paints as well. Without the collisions of the platforms, the ray only
+	# reports the terrain.
+	platforms.collision_enabled = false
+	target = _free_neutral_cell(platforms)
+	await _paint_from_above(player, platforms, target)
+	platforms.collision_enabled = true
+	check(
+		PaintTiles.get_color(platforms, target) == PaintTiles.PaintColor.BLUE,
+		"laser hitting the terrain painted %s in blue" % target
 	)
 
 	# Spikes kill the player, who respawns.
@@ -454,6 +471,19 @@ func _scenes(dir: String) -> Array[String]:
 		if not subdir.begins_with(".") and not FileAccess.file_exists(path.path_join(".gdignore")):
 			found.append_array(_scenes(path))
 	return found
+
+
+## Casts the laser of [param player] for a while at the top of [param cell]. There is no mouse
+## in headless mode: aims by setting the rotation of the laser while the player is frozen.
+func _paint_from_above(player: Player, platforms: TileMapLayer, cell: Vector2i) -> void:
+	var tile_top := platforms.to_global(platforms.map_to_local(cell)) - Vector2(0, 8)
+	player.set_physics_process(false)
+	player.global_position = tile_top + Vector2(-40, -60)
+	player.weapon.rotation = player.weapon.global_position.angle_to_point(tile_top + Vector2(0, 4))
+	player.weapon.toggle_casting(true)
+	await frames(10)
+	player.weapon.toggle_casting(false)
+	player.set_physics_process(true)
 
 
 ## Returns a neutral paint cell with nothing above it, so the laser can reach it from above.

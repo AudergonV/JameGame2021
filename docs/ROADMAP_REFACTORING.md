@@ -35,7 +35,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible | fait |
 | [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen | fait |
 | [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen | fait |
-| [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |  |
+| [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible | fait |
 | [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |  |
 | [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |  |
 | [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |  |
@@ -284,10 +284,15 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 5.3 Cibles du laser par interface
 
-*F4 · S · risque faible*
+*F4 · S · risque faible · fait*
 
 - **Quoi :** tout objet qui réagit au laser implémente `on_laser_hit(paint_type, point, normal)`. Le bouton mural, le slime et la couche peignable deviennent des cibles comme les autres, et `laser_weapon.gd` ne connaît plus leurs types.
 - **Résultat :** une nouvelle cible s'ajoute sans modifier le laser.
+- **Réalisation :**
+  - Le nœud `Platforms` de chaque niveau porte le script `paint/paint_layer.gd` (`PaintLayer`). Il repeint la tuile touchée et crée les particules et le son, qui quittent le laser.
+  - Le slime perd `laser_damage` (10) par image touchée. Le bouton mural s'allume.
+  - Le laser appelle `on_laser_hit` sur ce que touche son rayon. Les autres coups vont à la `PaintLayer` du niveau. Les tuiles peignables recouvrent en effet des tuiles de décor (`Landscape`) qui ont leur propre collision, et le rayon signale l'une ou l'autre : environ la moitié des tirs sur une case peignable touchent le décor. Avant, le laser peignait quel que soit l'objet touché.
+  - Le test automatique tue un slime au laser, et peint une case avec les collisions de `Platforms` coupées, donc en touchant le décor.
 
 ### 5.4 Effets de couleur hors du joueur
 

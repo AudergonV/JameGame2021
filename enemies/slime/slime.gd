@@ -12,6 +12,8 @@ const _ANIM_DEATH := &"death"
 
 @export var speed := 40.0
 @export var damage := 20
+## Life lost each physics frame the player's laser hits the slime.
+@export var laser_damage := 10
 @export var direction := Vector2.RIGHT
 
 var life := 300
@@ -62,6 +64,11 @@ func _physics_process(_delta: float) -> void:
 	velocity.x = direction.x * speed
 	_animate()
 	move_and_slide()
+
+
+## Laser target: the slime loses [member laser_damage].
+func on_laser_hit(_paint_type: PaintType, _point: Vector2, _normal: Vector2) -> void:
+	lose_life(laser_damage)
 
 
 func lose_life(amount: int) -> void:

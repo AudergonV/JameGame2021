@@ -21,7 +21,12 @@ func _ready() -> void:
 	_sprite.modulate = _COLOR_OFF
 
 
-## Called every physics frame while the laser touches the button.
+## Laser target: the button turns on.
+func on_laser_hit(_paint_type: PaintType, _point: Vector2, _normal: Vector2) -> void:
+	activate()
+
+
+## Turns the button on, or keeps it on, for [member time] seconds.
 func activate() -> void:
 	if not _status:
 		_audio.play()
