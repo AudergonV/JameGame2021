@@ -459,6 +459,20 @@ func _run() -> void:
 		"player respawned after the barrier"
 	)
 
+	# SceneRouter takes the old level out of the tree at once, and frees it at the end of the
+	# frame. A level taken out during the death animation: the death of its player stops, rather
+	# than resuming out of the tree, where get_tree() is null (a SCRIPT ERROR).
+	var dying_level := level()
+	var dying: Player = dying_level.get_node("Player")
+	dying.take_damage(100)
+	dying_level.get_parent().remove_child(dying_level)
+	await get_tree().create_timer(1.0).timeout
+	check(
+		not dying.is_physics_processing() and dying.health.is_dead(),
+		"death stopped out of the tree"
+	)
+	dying_level.free()
+
 	# Every other level runs for a while.
 	for id: StringName in [&"level_3", &"level_4"]:
 		SceneRouter.load_level(id)

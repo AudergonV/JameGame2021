@@ -553,7 +553,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 | D6 | Les effets ponctuels ne sont jamais libérés | 6.6 · sans objet, erreur d'analyse |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 · corrigé |
 | D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) · corrigé |
-| D9 | Le code de `Player.die()` peut reprendre sur un nœud libéré | 7.2 |
+| D9 | Le code de `Player.die()` peut reprendre sur un nœud libéré | 7.2 · corrigé |
 
 ## Décisions
 

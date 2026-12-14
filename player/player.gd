@@ -106,12 +106,17 @@ func take_damage(damage: int) -> void:
 
 
 ## Connected to [signal Health.died]: the player flashes, then comes back at its respawn point.
+## The death stops if the player leaves the tree, with its level.
 func die() -> void:
 	OneShotEffect.spawn(DEATH_PARTICLES, global_position)
 	_animator.stand(velocity)
 	set_physics_process(false)
 	await _animator.flash()
+	if not is_inside_tree():
+		return
 	await get_tree().create_timer(0.3).timeout
+	if not is_inside_tree():
+		return
 	position = respawn_point
 	gravity = 1.0
 	velocity = Vector2.ZERO

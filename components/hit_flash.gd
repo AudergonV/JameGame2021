@@ -29,12 +29,15 @@ func _ready() -> void:
 
 ## Plays [member pattern], and returns once it is over. A new flash takes over from the one
 ## playing, which still lasts its whole pattern. The timers keep running while the game is
-## paused.
+## paused. The flash stops if the node leaves the tree.
 func flash() -> void:
 	_flash_count += 1
 	var count := _flash_count
 	var white := true
 	for duration in pattern:
+		# Its level was taken out of the tree, and is freed at the end of the frame.
+		if not is_inside_tree():
+			return
 		if count == _flash_count:
 			_material.set_shader_parameter(_STRENGTH, 1.0 if white else 0.0)
 		await get_tree().create_timer(duration).timeout
