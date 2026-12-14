@@ -23,9 +23,9 @@ jobs:
       - name: Install gdtoolkit
         run: pip install "gdtoolkit==4.5.0"
       - name: gdlint
-        run: gdlint scripts tests tools
+        run: git ls-files -z '*.gd' | xargs -0 gdlint
       - name: gdformat
-        run: gdformat --check --diff scripts tests tools
+        run: git ls-files -z '*.gd' | xargs -0 gdformat --check --diff
 
   smoke-test:
     name: Smoke test

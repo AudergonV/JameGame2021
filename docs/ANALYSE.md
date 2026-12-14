@@ -50,14 +50,14 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 
 | Élément | Comportement | Script |
 | --- | --- | --- |
-| Socle (*Stand*) | Donne un laser et affiche un message de tutoriel | [stand.gd](../scripts/stand.gd) |
-| Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../scripts/slime.gd) |
-| Pics (*Spike*) | Mort immédiate (100 dégâts) | [death_object.gd](../scripts/death_object.gd) |
-| Barrière laser | Mort immédiate. Elle est coupée tant que le bouton qui lui est relié est actif. | [horizontal_laser.gd](../scripts/horizontal_laser.gd), [vertical_laser.gd](../scripts/vertical_laser.gd) |
-| Bouton au sol | Actif tant que le joueur est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_button.gd](../scripts/floor_button.gd) |
-| Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_button.gd](../scripts/wall_button.gd) |
-| Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.gd](../scripts/out_of_zone.gd) |
-| Téléporteur | Joue une animation, puis charge le niveau suivant | [teleporter.gd](../scripts/teleporter.gd) |
+| Socle (*Stand*) | Donne un laser et affiche un message de tutoriel | [stand.gd](../level_objects/stand/stand.gd) |
+| Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../enemies/slime/slime.gd) |
+| Pics (*Spike*) | Mort immédiate (100 dégâts) | [death_object.gd](../level_objects/spike/death_object.gd) |
+| Barrière laser | Mort immédiate. Elle est coupée tant que le bouton qui lui est relié est actif. | [horizontal_laser.gd](../level_objects/laser_barrier/horizontal_laser.gd), [vertical_laser.gd](../level_objects/laser_barrier/vertical_laser.gd) |
+| Bouton au sol | Actif tant que le joueur est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_button.gd](../level_objects/buttons/floor_button.gd) |
+| Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_button.gd](../level_objects/buttons/wall_button.gd) |
+| Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.gd](../level_objects/out_of_zone/out_of_zone.gd) |
+| Téléporteur | Joue une animation, puis charge le niveau suivant | [teleporter.gd](../level_objects/teleporter/teleporter.gd) |
 
 Le joueur a 100 PV, affichés en haut à gauche. À 0, il clignote puis réapparaît au point de départ du niveau avec 100 PV. Il n'y a pas de *game over*, et la peinture posée reste en place.
 
@@ -151,11 +151,11 @@ flowchart LR
 | Mécanisme | Où |
 | --- | --- |
 | Chemin absolu `get_node("/root/Global")` | 10 scripts : player, laser, slime, stand, teleporter, title_screen, pause, settings, credits, level_end |
-| Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`) | [player.gd:230](../scripts/player.gd#L230), [laser.gd:83](../scripts/laser.gd#L83), [stand.gd:55](../scripts/stand.gd#L55) |
+| Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`) | [player.gd:230](../player/player.gd#L230), [laser.gd:83](../player/laser_weapon.gd#L83), [stand.gd:55](../level_objects/stand/stand.gd#L55) |
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter |
-| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:42](../scripts/player.gd#L42), [laser.gd:27](../scripts/laser.gd#L27) |
+| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:42](../player/player.gd#L42), [laser.gd:27](../player/laser_weapon.gd#L27) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau | `[connection]` dans les fichiers `Level*.tscn` |
-| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint | [laser.gd:41-46](../scripts/laser.gd#L41-L46) |
+| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint | [laser.gd:41-46](../player/laser_weapon.gd#L41-L46) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
 
 ### 3.4 La peinture
@@ -164,14 +164,14 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 
 ![Atlas des tuiles peignables : neutre, bleu, vert, violet, rouge](images/paint_atlas.png)
 
-- **Lire une couleur :** [`PaintTiles.get_color`](../scripts/paint_tiles.gd#L24) divise la coordonnée x de la tuile dans l'atlas par 3.
-- **Peindre :** [`PaintTiles.paint_hit`](../scripts/paint_tiles.gd#L37) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
-- **Effets sur le joueur :** à chaque image de physique, [`Player._get_surface`](../scripts/player.gd#L145) lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur.
+- **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L24) divise la coordonnée x de la tuile dans l'atlas par 3.
+- **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L37) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
+- **Effets sur le joueur :** à chaque image de physique, [`Player._get_surface`](../player/player.gd#L145) lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur.
 - **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
 
 ### 3.5 Physique du joueur
 
-- **Gravité :** elle est ajoutée à chaque image de physique, sans facteur `delta` : `velocity.y += gravity * 10` ([player.gd:75](../scripts/player.gd#L75)). À 60 images par seconde, cela fait 600 px/s².
+- **Gravité :** elle est ajoutée à chaque image de physique, sans facteur `delta` : `velocity.y += gravity * 10` ([player.gd:75](../player/player.gd#L75)). À 60 images par seconde, cela fait 600 px/s².
 - **Freinage :** des `lerp` à facteur fixe (0,1, 0,3, 0,05) sont appliqués à chaque image.
 - **Vitesse et saut :** ils varient entre des bornes en constantes (`MIN_SPEED`/`MAX_SPEED`, `MIN_JUMP_FORCE`/`MAX_JUMP_FORCE`).
 - **Rebond vert :** `_energy` s'accumule pendant la chute, et la force du rebond vaut `170 + énergie × 5`, plafonnée à 500.
@@ -190,6 +190,8 @@ scripts/         les 25 scripts, séparés de leurs scènes
 paintrunner.exe  build Windows de 2021 (Godot 3.3), 42 Mo
 ```
 
+L'étape 3.1 de la roadmap a réorganisé ces fichiers par fonctionnalité (voir le [README](../README.md#project-layout)). Les liens de ce document pointent vers les nouveaux emplacements.
+
 ## 4. Diagnostic du code
 
 ### 4.1 Points forts
@@ -197,7 +199,7 @@ paintrunner.exe  build Windows de 2021 (Godot 3.3), 42 Mo
 - La base de code est petite et lisible. Chaque script a un rôle clair, et le code est typé depuis le portage.
 - Les objets de niveau sont des scènes instanciables qu'on peut placer et régler dans l'éditeur (`length`, `time`, `color`, `teleport_to`).
 - Les boutons pilotent les barrières par signal : un niveau peut relier n'importe quel bouton à n'importe quelle barrière sans code.
-- La logique de l'atlas de peinture est isolée dans [paint_tiles.gd](../scripts/paint_tiles.gd).
+- La logique de l'atlas de peinture est isolée dans [paint_tiles.gd](../paint/paint_tiles.gd).
 
 ### 4.2 Points faibles
 
@@ -208,14 +210,14 @@ Chaque point a un identifiant, repris dans la roadmap.
 **F2. La notion de couleur est éclatée et numérotée de trois façons.**
 - `PaintTiles.PaintColor` : 0 = neutre, 1 à 4 = couleurs.
 - Les index d'arme de `Laser`, `Global` et `UI` vont de 1 à 4.
-- `Stand.StandColor` va de 0 à 3, d'où le `color + 1` de [stand.gd:52](../scripts/stand.gd#L52).
+- `Stand.StandColor` va de 0 à 3, d'où le `color + 1` de [stand.gd:52](../level_objects/stand/stand.gd#L52).
 
 Ajouter une couleur demande de modifier une dizaine d'endroits :
 - `paint_tiles.gd` et l'atlas ;
 - les effets dans `player.gd` ;
 - `laser.gd` (4 exports de matériau, 4 `Line2D`, 4 bras) et `LaserWeapon.tscn` ;
 - les 4 scènes `*Laser.tscn` et les 4 matériaux de particules ;
-- le `match` de [ui.gd](../scripts/ui.gd#L17-L30) et les 4 icônes exportées dans `Global.tscn` ;
+- le `match` de [ui.gd](../ui/hud/ui.gd#L17-L30) et les 4 icônes exportées dans `Global.tscn` ;
 - les messages, teintes et 8 textures de `stand.gd`.
 
 **F3. `player.gd` fait tout.** En 240 lignes, il gère :
@@ -226,11 +228,11 @@ Ajouter une couleur demande de modifier une dizaine d'endroits :
 
 Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_cell`, `_energy`, `_actual_speed`, `_actual_jump_force`), ce qui rend leurs interactions difficiles à suivre.
 
-**F4. Le laser connaît chaque type de cible.** Pour qu'un nouvel objet réagisse au laser, il faut modifier [laser.gd:41-46](../scripts/laser.gd#L41-L46).
+**F4. Le laser connaît chaque type de cible.** Pour qu'un nouvel objet réagisse au laser, il faut modifier [laser.gd:41-46](../player/laser_weapon.gd#L41-L46).
 
 **F5. Du code est dupliqué.**
-- [horizontal_laser.gd](../scripts/horizontal_laser.gd) et [vertical_laser.gd](../scripts/vertical_laser.gd) ne diffèrent que par l'axe.
-- [floor_button.gd](../scripts/floor_button.gd) et [wall_button.gd](../scripts/wall_button.gd) partagent la même logique d'état, de minuteur et de couleur.
+- [horizontal_laser.gd](../level_objects/laser_barrier/horizontal_laser.gd) et [vertical_laser.gd](../level_objects/laser_barrier/vertical_laser.gd) ne diffèrent que par l'axe.
+- [floor_button.gd](../level_objects/buttons/floor_button.gd) et [wall_button.gd](../level_objects/buttons/wall_button.gd) partagent la même logique d'état, de minuteur et de couleur.
 - Le clignotement (`hit_strength`) est recodé dans `player.gd`, `laser.gd` et `slime.gd`.
 - Les dégâts infligés au contact du joueur sont recodés dans 5 scripts.
 - La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`.
@@ -244,7 +246,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 
 La phase 2 de la roadmap traite ce point.
 
-**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../scripts/player.gd#L75-L102) et [slime.gd:54](../scripts/slime.gd#L54). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
+**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L75-L102) et [slime.gd:54](../enemies/slime/slime.gd#L54). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
 
 **F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`). L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`). Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).
 
@@ -302,12 +304,12 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 
 | # | Défaut | Origine |
 | --- | --- | --- |
-| D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. | [laser.gd:17](../scripts/laser.gd#L17) : le HUD n'est mis à jour que dans `change_weapon` |
-| D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. | [text_box.gd:13](../scripts/text_box.gd#L13) |
+| D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. | [laser.gd:17](../player/laser_weapon.gd#L17) : le HUD n'est mis à jour que dans `change_weapon` |
+| D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. | [text_box.gd:13](../ui/hud/text_box.gd#L13) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
-| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:42-44](../scripts/slime.gd#L42-L44) |
-| D5 | On peut mettre le jeu en pause sur l'écran de fin. | [global.gd:30](../scripts/global.gd#L30) |
-| D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [player.gd:167](../scripts/player.gd#L167), [player.gd:186](../scripts/player.gd#L186), [laser.gd:126-129](../scripts/laser.gd#L126-L129) |
+| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:42-44](../enemies/slime/slime.gd#L42-L44) |
+| D5 | On peut mettre le jeu en pause sur l'écran de fin. | [global.gd:30](../main/global.gd#L30) |
+| D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [player.gd:167](../player/player.gd#L167), [player.gd:186](../player/player.gd#L186), [laser.gd:126-129](../player/laser_weapon.gd#L126-L129) |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. | `Player.tscn` |
-| D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. | [global.gd:23](../scripts/global.gd#L23) |
-| D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. | [player.gd:119-141](../scripts/player.gd#L119-L141) |
+| D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. | [global.gd:23](../main/global.gd#L23) |
+| D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. | [player.gd:119-141](../player/player.gd#L119-L141) |

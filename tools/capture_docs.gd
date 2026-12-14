@@ -20,13 +20,14 @@ const MAP_CAPTURE_ZOOM := 2.0
 const MAP_BACKGROUND := Color8(19, 0, 36)
 const MARKER_COLOR := Color8(255, 214, 0)
 const MARKER_TEXT_COLOR := Color8(255, 235, 120)
-const FONT := preload("res://fonts/FFFFORWA.TTF")
+const FONT := preload("res://assets/fonts/FFFFORWA.TTF")
 const LASER_NAMES: Array[String] = ["bleu", "vert", "violet", "rouge"]
+## Labels of the map markers, by scene file name.
 const MARKER_NAMES := {
-	"Player": "Départ",
-	"Teleporter": "Téléporteur",
-	"Button": "Bouton",
-	"WallButton": "Bouton mural",
+	"player": "Départ",
+	"teleporter": "Téléporteur",
+	"floor_button": "Bouton",
+	"wall_button": "Bouton mural",
 }
 
 var _global: Global
@@ -38,7 +39,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	DisplayServer.window_set_size(SCREEN)
-	_global = load("res://scenes/Global.tscn").instantiate()
+	_global = load("res://main/main.tscn").instantiate()
 	_global.set_script(load("res://tools/windowed_global.gd"))
 	root.add_child(_global)
 	await _frames(10)
@@ -238,10 +239,10 @@ func _map(id: String) -> void:
 		if node is not Node2D or node.scene_file_path.is_empty():
 			continue
 		var kind: String = node.scene_file_path.get_file().get_basename()
-		if kind != "OutOfZone":
+		if kind != "out_of_zone":
 			area = area.expand(node.global_position)
 		var text: String = MARKER_NAMES.get(kind, "")
-		if kind == "Stand":
+		if kind == "stand":
 			text = "Laser " + LASER_NAMES[node.color]
 		if not text.is_empty():
 			markers.append([node.global_position, text])
@@ -352,7 +353,7 @@ func _paint_atlas() -> void:
 	background.size = size
 	overlay.add_child(background)
 	var atlas := AtlasTexture.new()
-	atlas.atlas = load("res://sprites/env/Tilesetv3.png")
+	atlas.atlas = load("res://assets/sprites/env/Tilesetv3.png")
 	atlas.region = Rect2(Vector2.ZERO, block_size * Vector2(colors, 1) / ZOOM)
 	var tiles := TextureRect.new()
 	tiles.texture = atlas

@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://ckirsu5k6ywkv"]
+
+[ext_resource type="Script" uid="uid://f26fn34wg6i0" path="res://player/laser_weapon.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://coli0a47sw05v" path="res://player/blue_laser.tscn" id="2"]
+[ext_resource type="Texture2D" uid="uid://cnh2kyylv6gus" path="res://assets/sprites/player/arm_purple.png" id="3"]
+[ext_resource type="PackedScene" uid="uid://bj6jhssedixrv" path="res://player/green_laser.tscn" id="4"]
+[ext_resource type="PackedScene" uid="uid://bp7wcfqxnvth4" path="res://player/purple_laser.tscn" id="5"]
+[ext_resource type="PackedScene" uid="uid://bktvv65sjlaa3" path="res://player/red_laser.tscn" id="6"]
+[ext_resource type="Texture2D" uid="uid://co6qom3e4e48u" path="res://assets/sprites/player/arm_green.png" id="7"]
+[ext_resource type="Texture2D" uid="uid://duwy1ipsxqq41" path="res://assets/sprites/player/arm_red.png" id="8"]
+[ext_resource type="Texture2D" uid="uid://crfvkf8tl2ufx" path="res://assets/sprites/player/arm_blue.png" id="9"]
+[ext_resource type="Material" uid="uid://detnkk1ypqb2v" path="res://effects/paint_particles_purple.tres" id="10"]
+[ext_resource type="Material" uid="uid://dvdjjyybnu27q" path="res://effects/paint_particles_green.tres" id="11"]
+[ext_resource type="Material" uid="uid://bbic5ktioxl7i" path="res://effects/paint_particles_blue.tres" id="12"]
+[ext_resource type="Material" uid="uid://yppro1u2mxht" path="res://effects/paint_particles_red.tres" id="13"]
+[ext_resource type="PackedScene" uid="uid://c3m6tcrpjfnde" path="res://effects/paint_particles.tscn" id="14"]
+[ext_resource type="AudioStream" uid="uid://d08auy2xpjk0d" path="res://assets/sounds/laser.wav" id="15"]
+[ext_resource type="PackedScene" uid="uid://dwxyj7w7vmcbh" path="res://effects/splat_sound.tscn" id="16"]
+[ext_resource type="Material" uid="uid://slqv8b8yix47" path="res://assets/shaders/flash.tres" id="17"]
+
+[node name="LaserWeapon" type="RayCast2D"]
+target_position = Vector2(300, 0)
+script = ExtResource("1")
+particles_scene = ExtResource("14")
+splat_sound_scene = ExtResource("16")
+blue_material = ExtResource("12")
+green_material = ExtResource("11")
+purple_material = ExtResource("10")
+red_material = ExtResource("13")
+laser_width = 3.0
+
+[node name="AimLine" type="Line2D" parent="."]
+z_index = -1
+points = PackedVector2Array(0, 0, 300, 0)
+width = 1.5
+default_color = Color(1, 0, 0, 0.0823529)
+
+[node name="BlueLaser" parent="." instance=ExtResource("2")]
+modulate = Color(1, 1, 1.25, 1)
+points = PackedVector2Array(0, 0, 0, 0)
+width = 0.0
+default_color = Color(0.780392, 0.94902, 1, 1)
+
+[node name="GreenLaser" parent="." instance=ExtResource("4")]
+visible = false
+modulate = Color(1, 1.25, 1, 1)
+width = 0.0
+
+[node name="PurpleLaser" parent="." instance=ExtResource("5")]
+visible = false
+modulate = Color(1.25, 1, 1.25, 1)
+width = 0.0
+
+[node name="RedLaser" parent="." instance=ExtResource("6")]
+visible = false
+modulate = Color(1.25, 1, 1, 1)
+width = 0.0
+
+[node name="BlueArm" type="Sprite2D" parent="."]
+material = ExtResource("17")
+position = Vector2(5, 0.4)
+texture = ExtResource("9")
+
+[node name="GreenArm" type="Sprite2D" parent="."]
+visible = false
+material = ExtResource("17")
+position = Vector2(5, 0.4)
+texture = ExtResource("7")
+
+[node name="PurpleArm" type="Sprite2D" parent="."]
+visible = false
+material = ExtResource("17")
+position = Vector2(5, 0.4)
+texture = ExtResource("3")
+
+[node name="RedArm" type="Sprite2D" parent="."]
+visible = false
+material = ExtResource("17")
+position = Vector2(5, 0.4)
+texture = ExtResource("8")
+
+[node name="Audio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("15")
+bus = "Weapon"

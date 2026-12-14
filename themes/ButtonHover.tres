@@ -1,7 +1,0 @@
-[gd_resource type="StyleBoxTexture" format=3 uid="uid://co767mpotfipk"]
-
-[ext_resource type="Texture2D" uid="uid://qu3tlq1b3ea3" path="res://sprites/UI/BlueButtonDefault.png" id="1"]
-
-[resource]
-texture = ExtResource("1")
-region_rect = Rect2(0, 0, 256, 64)

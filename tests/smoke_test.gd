@@ -39,15 +39,15 @@ func level() -> Node:
 
 func _run() -> void:
 	# Every scene loads and instantiates.
-	for path in _scenes("res://scenes"):
+	for path in _scenes("res://"):
 		var scene: PackedScene = load(path)
 		var instance := scene.instantiate() if scene else null
 		check(instance != null, "load " + path)
 		if instance:
 			instance.free()
-	var theme: AudioStreamWAV = load("res://music/theme.wav")
+	var theme: AudioStreamWAV = load("res://assets/music/theme.wav")
 	check(theme.loop_mode == AudioStreamWAV.LOOP_FORWARD, "music loops")
-	var laser_sound: AudioStreamWAV = load("res://sounds/laser.wav")
+	var laser_sound: AudioStreamWAV = load("res://assets/sounds/laser.wav")
 	check(laser_sound.loop_mode == AudioStreamWAV.LOOP_FORWARD, "laser sound loops")
 
 	# The names given by constants exist.
@@ -56,13 +56,13 @@ func _run() -> void:
 		func(action: StringName) -> bool: return not InputMap.has_action(action)
 	)
 	check(unknown.is_empty(), "input actions exist %s" % [unknown])
-	_check_animations("res://scenes/Player.tscn")
-	_check_animations("res://scenes/Slime.tscn")
-	_check_animations("res://scenes/Stand.tscn")
-	_check_animations("res://scenes/Teleporter.tscn")
-	_check_animations("res://scenes/menu/GameUI.tscn", "TextBox")
+	_check_animations("res://player/player.tscn")
+	_check_animations("res://enemies/slime/slime.tscn")
+	_check_animations("res://level_objects/stand/stand.tscn")
+	_check_animations("res://level_objects/teleporter/teleporter.tscn")
+	_check_animations("res://ui/hud/game_ui.tscn", "TextBox")
 
-	global = load("res://scenes/Global.tscn").instantiate()
+	global = load("res://main/main.tscn").instantiate()
 	root.add_child(global)
 	await frames(5)
 	check(global.menu.get_child(0).name == "TitleScreen", "title screen shown")
@@ -159,7 +159,9 @@ func _run() -> void:
 	check(level() != null and level().has_node("HorizontalLaser"), "teleported to level 2")
 
 	# A laser barrier is off while its button is on.
-	var vertical: Node2D = load("res://scenes/VerticalLaser.tscn").instantiate()
+	var vertical: Node2D = (
+		load("res://level_objects/laser_barrier/vertical_laser.tscn").instantiate()
+	)
 	vertical.length = 40.0
 	vertical.position = Vector2(-1000, -1000)
 	level().add_child(vertical)
@@ -273,14 +275,17 @@ func _check_animations(path: String, node_path := NodePath(".")) -> void:
 	check(missing.is_empty(), "animations of %s exist %s" % [path.get_file(), missing])
 
 
-## Returns every scene file under [param dir], subfolders included.
+## Returns every scene file under [param dir], subfolders included, except in the hidden
+## folders and the folders Godot ignores.
 func _scenes(dir: String) -> Array[String]:
 	var found: Array[String] = []
 	for file in DirAccess.get_files_at(dir):
 		if file.ends_with(".tscn"):
 			found.append(dir.path_join(file))
 	for subdir in DirAccess.get_directories_at(dir):
-		found.append_array(_scenes(dir.path_join(subdir)))
+		var path := dir.path_join(subdir)
+		if not subdir.begins_with(".") and not FileAccess.file_exists(path.path_join(".gdignore")):
+			found.append_array(_scenes(path))
 	return found
 
 

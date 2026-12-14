@@ -29,7 +29,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible | fait |
 | [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible | fait |
 | [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible | fait |
-| [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |  |
+| [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen | fait |
 | [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |  |
 | [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |  |
 | [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |  |
@@ -163,13 +163,21 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 3.1 Arborescence par fonctionnalité
 
-*F10 · M · risque moyen · après 0.2 et la phase 1*
+*F10 · M · risque moyen · après 0.2 et la phase 1 · fait*
 
 - **Quoi :**
   - Ranger chaque scène à côté de son script, regroupés par fonctionnalité.
   - Passer les noms de fichiers en snake_case (convention Godot 4).
   - Déplacer les fichiers dans l'éditeur.
 - **Résultat :** on trouve le code d'un objet là où se trouve sa scène.
+- **Réalisation :**
+  - Les fichiers ont été déplacés par un script (`git mv`, puis réécriture des chemins `res://`) plutôt que dans l'éditeur. Les uid de l'étape 0.2 garantissent les références ; un contrôle a vérifié que chaque `ext_resource` pointe vers un fichier existant au bon uid.
+  - `menu.gd` et `scene_loader.gd` construisent leurs chemins en passant le nom en snake_case : `"TitleScreen"` charge `title_screen.tscn`, `"End"` charge `level_end.tscn`.
+  - Écarts avec l'arborescence prévue :
+    - le script de `main.tscn` reste `main/global.gd`, car il porte encore la classe `Global` ; l'étape 4.1 le remplacera ;
+    - les constantes partagées (`collision_layers.gd`, `input_actions.gd`) sont dans un dossier `common/` ;
+    - `Button.tscn` devient `floor_button.tscn`, comme son script, et la classe `Laser` devient `LaserWeapon`, comme son fichier ;
+    - les assets bruts gardent leur nom de fichier ; seul le dossier `UI` devient `ui`.
 
 Arborescence retenue :
 
@@ -208,7 +216,7 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
 
 *F1, F9 · S · risque faible · après 4.1*
 
-- **Quoi :** le HUD écoute `GameState` (laser sélectionné) et la vie du joueur (relayée par `GameState` ou par le composant de l'étape 6.4). `Player`, `Laser` et `Stand` n'appellent plus le HUD.
+- **Quoi :** le HUD écoute `GameState` (laser sélectionné) et la vie du joueur (relayée par `GameState` ou par le composant de l'étape 6.4). `Player`, `LaserWeapon` et `Stand` n'appellent plus le HUD.
 - **Résultat :** le HUD peut changer, ou disparaître, sans toucher au gameplay.
 
 ### 4.3 Ordre des niveaux centralisé
@@ -251,7 +259,7 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 *F4 · S · risque faible*
 
-- **Quoi :** tout objet qui réagit au laser implémente `on_laser_hit(paint_type, point, normal)`. Le bouton mural, le slime et la couche peignable deviennent des cibles comme les autres, et `laser.gd` ne connaît plus leurs types.
+- **Quoi :** tout objet qui réagit au laser implémente `on_laser_hit(paint_type, point, normal)`. Le bouton mural, le slime et la couche peignable deviennent des cibles comme les autres, et `laser_weapon.gd` ne connaît plus leurs types.
 - **Résultat :** une nouvelle cible s'ajoute sans modifier le laser.
 
 ### 5.4 Effets de couleur hors du joueur

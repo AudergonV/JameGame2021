@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://cre4irn6wvh72"]
+
+[ext_resource type="Theme" uid="uid://bxx2dgxxigr45" path="res://ui/themes/label.tres" id="1"]
+[ext_resource type="Script" uid="uid://c46kfq0134sda" path="res://levels/level_end.gd" id="2"]
+
+[sub_resource type="Animation" id="Animation_1"]
+resource_name = "default"
+length = 3.0
+tracks/0/type = "method"
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/keys = {
+"times": PackedFloat32Array(3),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"end"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_1"]
+_data = {
+&"default": SubResource("Animation_1")
+}
+
+[node name="Control" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Label" type="Label" parent="."]
+offset_left = 344.0
+offset_top = 192.0
+offset_right = 668.0
+offset_bottom = 214.0
+theme = ExtResource("1")
+text = "Thank you for playing my Game!"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+autoplay = "default"
+libraries = {
+&"": SubResource("AnimationLibrary_1")
+}

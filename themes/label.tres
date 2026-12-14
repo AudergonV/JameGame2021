@@ -1,7 +1,0 @@
-[gd_resource type="Theme" format=3 uid="uid://bxx2dgxxigr45"]
-
-[ext_resource type="FontFile" uid="uid://1u0xoe811kwg" path="res://fonts/FFFFORWA.TTF" id="1"]
-
-[resource]
-default_font = ExtResource("1")
-default_font_size = 16
