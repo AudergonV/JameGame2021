@@ -114,6 +114,12 @@ func _run() -> void:
 		"laser stands %s" % [stand_colors]
 	)
 
+	# The paint effects on the player, each in a room of its own.
+	var paint_effects: Node2D = load("res://tests/paint_effects_test.gd").new()
+	add_child(paint_effects)
+	await paint_effects.run(self)
+	paint_effects.queue_free()
+
 	main = load("res://main/main.tscn").instantiate()
 	get_tree().root.add_child(main)
 	await frames(5)
