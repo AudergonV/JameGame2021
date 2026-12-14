@@ -208,6 +208,12 @@ func _run() -> void:
 		"%d one-shot effects started in the level, then freed" % effects.size()
 	)
 
+	# A slime patrols at its patrol_speed.
+	var walker: Slime = level().get_node("Slime2")
+	walker.patrol_speed = 25.0
+	await frames(2)
+	check(absf(walker.velocity.x) == 25.0, "slime patrols at its speed (%.1f)" % walker.velocity.x)
+
 	# A slime hurts the player on contact, and again at the end of the invincibility while the
 	# player stays.
 	var slime: Slime = level().get_node("Slime")

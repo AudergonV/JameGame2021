@@ -560,7 +560,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 | D1 | Le HUD et le laser sont désynchronisés après un changement de niveau | 4.2 · corrigé |
 | D2 | Un deuxième message de tutoriel est masqué trop tôt | 4.2 (`Timer` dédié dans `TextBox`) · corrigé |
 | D3 | Le HUD est visible sur l'écran de fin | 4.1 · corrigé |
-| D4 | La vitesse exportée du slime est ignorée | 7.4 |
+| D4 | La vitesse exportée du slime est ignorée | 7.4 · corrigé |
 | D5 | La pause est possible sur l'écran de fin | 4.1 · corrigé |
 | D6 | Les effets ponctuels ne sont jamais libérés | 6.6 · sans objet, erreur d'analyse |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 · corrigé |

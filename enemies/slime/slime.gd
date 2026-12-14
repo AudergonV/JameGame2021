@@ -12,9 +12,6 @@ enum State {
 	DEAD,  ## Plays its death animation, then frees itself.
 }
 
-## Walking speeds, patrolling then chasing the player, in px/s.
-const _PATROL_SPEED := 40.0
-const _CHASE_SPEED := 60.0
 ## Vertical speed of a jump, in px/s.
 const _JUMP_SPEED := 200.0
 ## Sprite animations, calm then chasing the player.
@@ -25,7 +22,10 @@ const _ANIM_JUMPING: Array[StringName] = [&"jumping", &"jumping_triggered"]
 ## Animation of the [AnimationPlayer].
 const _ANIM_DEATH := &"death"
 
-@export var speed := 40.0
+## Walking speed while patrolling, in px/s.
+@export var patrol_speed := 40.0
+## Walking speed while chasing the player, in px/s.
+@export var chase_speed := 60.0
 ## Life lost each physics frame the player's laser hits the slime.
 @export var laser_damage := 10
 @export var direction := Vector2.RIGHT
@@ -53,12 +53,11 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var speed := patrol_speed
 	if _target:
 		var to_target := global_position.direction_to(_target.global_position)
 		direction = Vector2.RIGHT if to_target.x > 0 else Vector2.LEFT
-		speed = _CHASE_SPEED
-	else:
-		speed = _PATROL_SPEED
+		speed = chase_speed
 	for ray: RayCast2D in [_wall_cast, _floor_cast, _jump_cast]:
 		ray.force_raycast_update()
 	if _wall_cast.is_colliding() and _wall_cast.get_collider() is TileMapLayer:
