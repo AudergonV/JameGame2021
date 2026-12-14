@@ -41,6 +41,7 @@
 [ext_resource type="Texture2D" uid="uid://df46mexdjc7vu" path="res://assets/sprites/ui/Crossair.png" id="39"]
 [ext_resource type="AudioStream" uid="uid://dl17yr6h1g3kl" path="res://assets/sounds/gravity.wav" id="40"]
 [ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="41"]
+[ext_resource type="Script" uid="uid://csyk7ex620o5f" path="res://components/health.gd" id="42"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1"]
 animations = [{
@@ -224,6 +225,9 @@ bus = "SFX"
 stream = ExtResource("40")
 bus = "SFX"
 
-[node name="InvincibilityTimer" type="Timer" parent="."]
+[node name="Health" type="Node" parent="."]
+script = ExtResource("42")
+invincibility = 1.0
 
-[connection signal="timeout" from="InvincibilityTimer" to="." method="_on_invincibility_timer_timeout"]
+[connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
+[connection signal="died" from="Health" to="." method="die"]

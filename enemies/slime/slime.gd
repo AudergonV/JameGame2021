@@ -16,15 +16,14 @@ const _ANIM_DEATH := &"death"
 @export var laser_damage := 10
 @export var direction := Vector2.RIGHT
 
-var life := 300
 var _prejump := false
 var _hflipped := false
 var _triggered := false
-var _dead := false
 var _target: Node2D
 ## Player touching the slime: hurt every frame.
 var _player: Player
 
+@onready var health: Health = $Health
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _hit_flash: HitFlash = $Sprite/HitFlash
 @onready var _wall_cast: RayCast2D = $WallCast
@@ -37,7 +36,8 @@ var _player: Player
 
 func _ready() -> void:
 	floor_stop_on_slope = false
-	_life_bar.max_value = life
+	_life_bar.max_value = health.max_life
+	_life_bar.value = health.life
 
 
 func _process(_delta: float) -> void:
@@ -69,20 +69,7 @@ func _physics_process(_delta: float) -> void:
 
 ## Laser target: the slime loses [member laser_damage].
 func on_laser_hit(_paint_type: PaintType, _point: Vector2, _normal: Vector2) -> void:
-	lose_life(laser_damage)
-
-
-func lose_life(amount: int) -> void:
-	if _dead:
-		return
-	life -= amount
-	if life % (amount * 10) == 0:
-		_flash()
-	_life_bar.value = life
-	if life <= 0:
-		_dead = true
-		set_physics_process(false)
-		_animation_player.play(_ANIM_DEATH)
+	health.take_damage(laser_damage)
 
 
 func _jump() -> void:
@@ -111,10 +98,17 @@ func _flip(hflip: bool) -> void:
 		ray.target_position.x = -ray.target_position.x
 
 
-func _flash() -> void:
-	_audio.pitch_scale = randf_range(0.7, 1.7)
-	_audio.play()
-	_hit_flash.flash()
+## Connected to [signal Health.damaged]: the slime flashes every 10 hits.
+func _on_health_damaged(amount: int) -> void:
+	if health.life % (amount * 10) == 0:
+		_audio.pitch_scale = randf_range(0.7, 1.7)
+		_audio.play()
+		_hit_flash.flash()
+
+
+func _on_health_died() -> void:
+	set_physics_process(false)
+	_animation_player.play(_ANIM_DEATH)
 
 
 ## Connected to animation_finished and animation_looped: the slime jumps at the end of

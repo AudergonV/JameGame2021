@@ -40,7 +40,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible | fait |
 | [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible | fait |
 | [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible | fait |
-| [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |  |
+| [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen | fait |
 | [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |  |
 | [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |  |
 | [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |  |
@@ -358,10 +358,16 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 6.4 Composant de vie
 
-*F5, F9 · M · risque moyen*
+*F5, F9 · M · risque moyen · fait*
 
 - **Quoi :** un nœud `Health` gère les PV et l'invincibilité, et émet les signaux `changed` et `died`. Le joueur et le slime l'utilisent, et la barre de vie du slime s'y branche.
 - **Résultat :** la vie est gérée au même endroit pour tous, et le HUD s'y abonne.
+- **Réalisation :**
+  - `components/health.gd` exporte les PV (`max_life`) et la durée d'invincibilité après un coup (`invincibility`, en secondes). Il émet `changed`, `damaged` puis `died`, et `reset()` rend tous les PV. Les coups sont ignorés pendant l'invincibilité et après la mort.
+  - Le joueur a un nœud `Health` (100 PV, 1 s d'invincibilité) à la place d'`InvincibilityTimer`. `take_damage` reste la méthode qu'appellent les pièges et le slime. Le son et le clignotement répondent à `damaged`, et `die()` à `died`. Le joueur relaie `changed` à `GameState.set_player_life`, que le HUD écoute.
+  - Le slime a un nœud `Health` (300 PV, sans invincibilité). Sa barre de vie est branchée sur `changed` dans la scène. `lose_life` et la variable `life` disparaissent.
+  - Le composant crée son minuteur d'invincibilité avec les réglages de l'ancien `InvincibilityTimer` : il n'est pas en `one_shot` et s'arrête pendant la pause. D7 est corrigé dans le commit suivant.
+  - Le test automatique vérifie la barre de vie du slime, et que le joueur est invincible juste après un coup mais plus 1,1 s après.
 
 ### 6.5 Composant de dégâts au contact
 

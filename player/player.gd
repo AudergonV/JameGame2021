@@ -45,26 +45,25 @@ var sticky := false
 var fall_energy := 0.0
 
 var _running := false
-var _invincibility := false
 var _facing_left := false
-var _life := 100
 var _floor_direction := Vector2.UP
 ## Paint of the last floor the player stood on, until it jumps from it.
 var _floor_paint: PaintType
 
 @onready var weapon: LaserWeapon = $Weapon
+@onready var health: Health = $Health
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _hit_flash: HitFlash = $Sprite/HitFlash
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _gravity_audio: AudioStreamPlayer2D = $Gravity
-@onready var _invincibility_timer: Timer = $InvincibilityTimer
 @onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
 func _ready() -> void:
 	floor_stop_on_slope = false
 	Input.set_custom_mouse_cursor(pointer, Input.CURSOR_ARROW, Vector2(16, 16))
-	_update_life()
+	health.changed.connect(GameState.set_player_life)
+	GameState.set_player_life(health.life)
 
 
 func _physics_process(delta: float) -> void:
@@ -100,20 +99,12 @@ func _physics_process(delta: float) -> void:
 	_apply_paint(delta)
 
 
+## Takes [param damage] life points, unless the player is invincible.
 func take_damage(damage: int) -> void:
-	if _invincibility:
-		return
-	_audio.play()
-	_invincibility = true
-	_invincibility_timer.start()
-	_update_life(-damage)
-	if _life <= 0:
-		die()
-	else:
-		_hit_flash.flash()
-		weapon.flash()
+	health.take_damage(damage)
 
 
+## Connected to [signal Health.died].
 func die() -> void:
 	spawn_effect(DEATH_PARTICLES, get_parent())
 	_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
@@ -128,8 +119,7 @@ func die() -> void:
 	_floor_paint = null
 	_running = false
 	_floor_direction = Vector2.UP
-	_life = 100
-	_update_life()
+	health.reset()
 	set_physics_process(true)
 
 
@@ -215,10 +205,8 @@ func _animate() -> void:
 		_sprite.play(_ANIM_JUMPING if velocity.x > 0 else _ANIM_JUMPING_LEFT)
 
 
-func _update_life(offset := 0) -> void:
-	_life += offset
-	GameState.set_player_life(_life)
-
-
-func _on_invincibility_timer_timeout() -> void:
-	_invincibility = false
+func _on_health_damaged(_amount: int) -> void:
+	_audio.play()
+	if not health.is_dead():
+		_hit_flash.flash()
+		weapon.flash()

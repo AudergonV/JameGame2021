@@ -190,7 +190,11 @@ func _run() -> void:
 	await frames(35)
 	player.weapon.toggle_casting(false)
 	player.set_physics_process(true)
-	check(slime.life <= 0, "slime killed by the laser (life %d)" % slime.life)
+	var slime_bar: Range = slime.get_node("LifeBar")
+	check(
+		slime.health.is_dead() and slime_bar.value == slime.health.life,
+		"slime killed by the laser (life %d, bar %d)" % [slime.health.life, slime_bar.value]
+	)
 	await frames(70)
 	check(not is_instance_valid(slime), "dead slime freed")
 	for node in level().get_children():
@@ -244,7 +248,7 @@ func _run() -> void:
 		(
 			player.is_physics_processing()
 			and player.position.distance_to(player.respawn_point) < 4
-			and player._life == 100
+			and player.health.life == 100
 		),
 		"player respawned (%s)" % player.position
 	)
@@ -252,6 +256,8 @@ func _run() -> void:
 	check(life_bar.value == 100, "HUD shows the life back to 100")
 	player.take_damage(10)
 	check(GameState.player_life == 90 and life_bar.value == 90, "HUD follows the player's life")
+	player.take_damage(10)
+	check(player.health.life == 90, "player invincible right after a hit")
 	# The player and its arm flash together, each with its own material.
 	var body_material: ShaderMaterial = player.get_node("Sprite").material
 	var arm_material: ShaderMaterial = player.weapon.get_node("Arm").material
@@ -268,6 +274,8 @@ func _run() -> void:
 		body_material != arm_material and white == [1.0, 1.0] and normal == [0.0, 0.0],
 		"player and arm flash when hit (%s, then %s)" % [white, normal]
 	)
+	await get_tree().create_timer(0.6).timeout
+	check(not player.health.is_invincible(), "player no longer invincible 1.1 s after the hit")
 
 	# Two messages in a row: the second one stays for its whole duration.
 	var label: Label = text_box.get_node("Label")

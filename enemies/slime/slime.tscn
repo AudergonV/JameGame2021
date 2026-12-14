@@ -30,6 +30,7 @@
 [ext_resource type="Texture2D" uid="uid://c0r0k6ug87thc" path="res://assets/sprites/mobs/slimes/green/GreenSlimeWalkingRedEyes1.png" id="29"]
 [ext_resource type="Shader" uid="uid://bn6rw28yjwah8" path="res://assets/shaders/flash.gdshader" id="1_flash"]
 [ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="30"]
+[ext_resource type="Script" uid="uid://csyk7ex620o5f" path="res://components/health.gd" id="31"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_1"]
 radius = 4.0
@@ -328,9 +329,16 @@ stream = ExtResource("17")
 position = Vector2(-9.79974, 4.57851)
 shape = SubResource("CircleShape2D_6")
 
+[node name="Health" type="Node" parent="."]
+script = ExtResource("31")
+max_life = 300
+
 [connection signal="animation_finished" from="Sprite" to="." method="_on_sprite_animation_finished"]
 [connection signal="animation_looped" from="Sprite" to="." method="_on_sprite_animation_finished"]
 [connection signal="body_entered" from="DeathArea" to="." method="_on_death_area_body_entered"]
 [connection signal="body_exited" from="DeathArea" to="." method="_on_death_area_body_exited"]
 [connection signal="body_entered" from="TriggerArea" to="." method="_on_trigger_area_body_entered"]
 [connection signal="body_exited" from="TriggerArea" to="." method="_on_trigger_area_body_exited"]
+[connection signal="changed" from="Health" to="LifeBar" method="set_value"]
+[connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
+[connection signal="died" from="Health" to="." method="_on_health_died"]
