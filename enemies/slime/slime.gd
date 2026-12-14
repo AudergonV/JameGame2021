@@ -37,7 +37,7 @@ func _ready() -> void:
 	_life_bar.value = health.life
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _triggered:
 		var to_target := global_position.direction_to(_target.global_position)
 		direction = Vector2.RIGHT if to_target.x > 0 else Vector2.LEFT
@@ -53,7 +53,7 @@ func _physics_process(_delta: float) -> void:
 			_prejump = true
 	if is_on_floor() and not _floor_cast.is_colliding():
 		direction = -direction
-	velocity.y += GamePhysics.GRAVITY
+	velocity.y += GamePhysics.GRAVITY * delta
 	velocity.x = direction.x * speed
 	_animate()
 	move_and_slide()

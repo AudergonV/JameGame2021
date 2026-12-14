@@ -15,6 +15,8 @@ const ROOM_WIDTH := 200
 ## The physics may differ in the last digits from one machine to another.
 const POSITION_TOLERANCE := 0.5
 const SPEED_TOLERANCE := 1.0
+## Largest share by which a measure at another frame rate may differ from its value at 60.
+const FRAME_RATE_TOLERANCE := 0.1
 
 ## Expected values, measured before step 5.4: speeds in pixels per second, heights in pixels.
 const RUN_SPEED := 150.0
@@ -39,6 +41,7 @@ func run(test: Node) -> void:
 	await _check_purple()
 	await _check_red()
 	await _check_purple_then_green()
+	await _check_frame_rate()
 
 
 ## Blue: the player runs faster.
@@ -121,14 +124,38 @@ func _check_purple_then_green() -> void:
 			_test.check(reversed, "purple then green: the bounce reverses the gravity")
 
 
-## Speed of the player running right on a floor of [param color], over frames 60 to 70.
+## The physics does not depend on the frame rate (step 7.3): at 30 and 120 physics frames per
+## second, the run on blue and the bounce on green stay close to their values at 60.
+func _check_frame_rate() -> void:
+	var ticks := Engine.physics_ticks_per_second
+	for rate in [30, 120]:
+		Engine.physics_ticks_per_second = rate
+		var blue_speed: float = await _run_speed(PaintTiles.PaintColor.BLUE)
+		var bounce: float = await _bounce_height(PaintTiles.PaintColor.GREEN)
+		if measure:
+			print("%d physics frames per second: %.4f, %.4f" % [rate, blue_speed, bounce])
+		_test.check(
+			(
+				absf(blue_speed / BLUE_RUN_SPEED - 1.0) < FRAME_RATE_TOLERANCE
+				and absf(bounce / GREEN_BOUNCE - 1.0) < FRAME_RATE_TOLERANCE
+			),
+			(
+				"%d physics frames per second: run on blue %.1f, bounce on green %.1f"
+				% [rate, blue_speed, bounce]
+			)
+		)
+	Engine.physics_ticks_per_second = ticks
+
+
+## Speed of the player running right on a floor of [param color], from 1 s to 7/6 s after it
+## starts.
 func _run_speed(color: PaintTiles.PaintColor) -> float:
 	_build(color)
-	await _frames(20)
+	await _seconds(1.0 / 3.0)
 	Input.action_press(InputActions.RIGHT)
-	await _frames(60)
+	await _seconds(1.0)
 	var x := _player.position.x
-	await _frames(10)
+	await _seconds(1.0 / 6.0)
 	var speed := (_player.position.x - x) * 6.0
 	Input.action_release(InputActions.RIGHT)
 	_clear()
@@ -141,7 +168,7 @@ func _bounce_height(color: PaintTiles.PaintColor) -> float:
 	_player.position.y -= 48.0
 	var landing_y := NAN
 	var top := INF
-	for i in 120:
+	for i in 2 * Engine.physics_ticks_per_second:
 		await _frames(1)
 		if is_nan(landing_y):
 			if _player.is_on_floor():
@@ -198,6 +225,11 @@ func _press(action: StringName, frame_count: int) -> void:
 func _frames(count: int) -> void:
 	for i in count:
 		await get_tree().physics_frame
+
+
+## Waits for the physics frames of [param duration] seconds.
+func _seconds(duration: float) -> void:
+	await _frames(roundi(duration * Engine.physics_ticks_per_second))
 
 
 func _expect(what: String, value: float, expected: float, tolerance: float) -> void:

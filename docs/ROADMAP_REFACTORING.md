@@ -45,7 +45,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible | fait |
 | [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen | fait |
 | [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen | fait |
-| [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |  |
+| [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen | fait |
 | [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |  |
 | [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |  |
 | [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |  |
@@ -439,13 +439,20 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 7.3 Physique en unités par seconde
 
-*F7 · M · risque moyen · après 5.4, dont il réutilise les tests*
+*F7 · M · risque moyen · après 5.4, dont il réutilise les tests · fait*
 
 - **Quoi :**
   - Exprimer la gravité et les vitesses par seconde, multipliées par `delta` (les constantes actuelles × 60).
   - Convertir les `lerp` par image en `1 - pow(1 - k, 60 * delta)`.
   - Le résultat est identique à 60 images par seconde. Les tests de l'étape 5.4 le vérifient.
 - **Résultat :** le jeu ne dépend plus de la fréquence de la physique, et les réglages se lisent dans des unités claires.
+- **Réalisation :**
+  - `GamePhysics.GRAVITY` vaut 600 px/s², multiplié par `delta` dans le joueur et le slime. Les vitesses étaient déjà en px/s.
+  - `GamePhysics.lerp_weight(share, delta)` calcule `1 - pow(1 - share, 60 * delta)`. Les réglages restent des parts de l'écart comblées en 1/60 s, avec les mêmes valeurs : friction 0,3, freinage 0,1 (nouvelle constante `Player.DRAG`), accélération 0,02, décélération 0,2 et glisse 0,05 du bleu. Les effets lisent `delta` avec `get_physics_process_delta_time()` : l'interface de `PaintEffect` ne change pas.
+  - Le gain du vert n'est appliqué qu'une fois par rebond, et la mesure de la chute utilisait déjà `delta`. Les dégâts du laser sur le slime restent de 10 par image touchée : ce n'est pas de la physique.
+  - À 60 images par seconde, la trace de 900 images de l'étape 7.2 est identique au bit près, et les mesures du test des effets ne changent pas.
+  - De 30 à 240 images par seconde, le saut fait de 21,4 à 23,7 px (avant : de 45,4 à 5,7 px), la vitesse sur le bleu reste à 443-444 px/s et le rebond sur le vert après une chute de 48 px va de 180 à 191 px. L'écart restant vient du pas d'intégration.
+  - Le test des effets vérifie la course sur le bleu et le rebond sur le vert à 30 et 120 images par seconde, à 10 % près. Ce test échoue sur le code d'avant l'étape.
 
 ### 7.4 Machine à états du slime
 

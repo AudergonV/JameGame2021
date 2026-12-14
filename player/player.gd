@@ -10,8 +10,11 @@ extends CharacterBody2D
 const MIN_SPEED := 75.0
 ## Normal jump strength.
 const MIN_JUMP_FORCE := 170.0
-## Share of the horizontal speed lost at each physics frame, unless the paint changes it.
+## Share of the horizontal speed lost in 1/60 s, after the [constant DRAG], unless the paint
+## changes it.
 const FRICTION := 0.3
+## Share of the horizontal speed lost in 1/60 s, before the friction.
+const DRAG := 0.1
 
 const JUMP_PARTICLES := preload("res://effects/jump_particles.tscn")
 const DEATH_PARTICLES := preload("res://effects/death_particles.tscn")
@@ -27,7 +30,7 @@ var respawn_point := Vector2.ZERO
 var run_speed := MIN_SPEED
 ## Strength of the next jump. The green paint raises it.
 var jump_strength := MIN_JUMP_FORCE
-## Share of the horizontal speed lost at the end of this physics frame. Set back to
+## Share of the horizontal speed lost in 1/60 s, at the end of this physics frame. Set back to
 ## [constant FRICTION] at each frame, before the paint effects.
 var friction := FRICTION
 ## While stuck to the ceiling, the gravity does not pull the player.
@@ -59,11 +62,11 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_controls.drive(self)
 	if not sticky:
-		velocity.y += gravity * GamePhysics.GRAVITY
+		velocity.y += gravity * GamePhysics.GRAVITY * delta
 	_animator.animate(self)
 	up_direction = _floor_direction
 	move_and_slide()
-	velocity.x = lerpf(velocity.x, 0.0, 0.1)
+	velocity.x = lerpf(velocity.x, 0.0, GamePhysics.lerp_weight(DRAG, delta))
 	_apply_paint(delta)
 
 
@@ -140,7 +143,7 @@ func _apply_paint(delta: float) -> void:
 	for other in PaintPalette.TYPES:
 		if other != paint:
 			other.effect.reset(self)
-	velocity.x = lerpf(velocity.x, 0.0, friction)
+	velocity.x = lerpf(velocity.x, 0.0, GamePhysics.lerp_weight(friction, delta))
 	if is_on_floor():
 		_floor_paint = paint
 		fall_energy = 0.0
