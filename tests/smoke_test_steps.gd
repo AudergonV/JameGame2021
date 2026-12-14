@@ -178,11 +178,24 @@ func _run() -> void:
 	check(player.position.y < y0 - 10, "player jumped (%.1f -> %.1f)" % [y0, player.position.y])
 	await frames(60)
 
-	# A slime hit by the laser dies. There is no mouse in headless mode: aim by setting the
-	# rotation of the laser while the player and the slime are frozen.
+	# A slime hurts the player on contact, and again at the end of the invincibility while the
+	# player stays.
 	var slime: Slime = level().get_node("Slime")
 	slime.set_physics_process(false)
 	player.set_physics_process(false)
+	var lives := [player.health.life]
+	player.global_position = slime.global_position
+	await frames(3)
+	lives.append(player.health.life)
+	await get_tree().create_timer(1.1).timeout
+	lives.append(player.health.life)
+	check(
+		lives == [lives[0], lives[0] - 20, lives[0] - 40],
+		"slime hurts the player on contact, then each second (%s)" % [lives]
+	)
+
+	# A slime hit by the laser dies. There is no mouse in headless mode: aim by setting the
+	# rotation of the laser while the player and the slime are frozen.
 	player.global_position = slime.global_position + Vector2(-40, -10)
 	await get_tree().physics_frame
 	player.weapon.rotation = player.weapon.global_position.angle_to_point(slime.global_position)
@@ -279,6 +292,16 @@ func _run() -> void:
 		not player.health.is_invincible() and player.health._timer.is_stopped(),
 		"player no longer invincible 1.1 s after the hit, timer stopped"
 	)
+	# Below the level, the out-of-zone area sends the player back to its respawn point and
+	# takes 30 of life.
+	var out_of_zone_shape: Node2D = level().get_node("OutOfZone/CollisionShape2D")
+	player.global_position.y = out_of_zone_shape.global_position.y
+	player.velocity = Vector2.ZERO
+	await frames(5)
+	check(
+		player.position.distance_to(player.respawn_point) < 4 and player.health.life == 60,
+		"out of zone: player back at its respawn point (%s), 60 of life" % player.position
+	)
 
 	# Two messages in a row: the second one stays for its whole duration.
 	var label: Label = text_box.get_node("Label")
@@ -309,7 +332,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	check(not get_tree().paused and menu() == null, "resumed")
 
-	# Teleporter to level 2, with the green laser selected and 90 of life.
+	# Teleporter to level 2, with the green laser selected and 60 of life.
 	GameState.unlock_laser(PaintTiles.PaintColor.GREEN)
 	player.weapon.change_weapon(PaintTiles.PaintColor.RED)
 	var lasers: Array[PaintTiles.PaintColor] = [GameState.selected_laser]
@@ -394,6 +417,14 @@ func _run() -> void:
 	var still_off: bool = barrier_area.get_child(0).disabled
 	await frames(60)
 	check(still_off and not barrier_area.get_child(0).disabled, "barrier on again after 1 s")
+	# The barrier kills the player, who respawns before the next level loads.
+	var beam: Line2D = horizontal.get_node("Laser")
+	player.global_position = horizontal.to_global(beam.points[1] / 2)
+	player.velocity = Vector2.ZERO
+	await frames(5)
+	check(not player.is_physics_processing(), "player killed by the laser barrier")
+	await frames(60)
+	check(player.is_physics_processing() and player.health.life == 100, "player respawned after the barrier")
 
 	# Every other level runs for a while.
 	for id: StringName in [&"level_3", &"level_4"]:

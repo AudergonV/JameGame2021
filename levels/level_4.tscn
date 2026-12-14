@@ -94,7 +94,6 @@ direction = 1
 [node name="ParallaxBackground" parent="." instance=ExtResource("6")]
 
 [node name="OutOfZone" parent="." instance=ExtResource("7")]
-respawn_point = Vector2(-24, 48)
 
 [node name="Spikes" type="Node2D" parent="."]
 

@@ -88,7 +88,6 @@ length = 48.0
 [node name="ParallaxBackground" parent="." instance=ExtResource("5")]
 
 [node name="OutOfZone" parent="." instance=ExtResource("6")]
-respawn_point = Vector2(72, 48)
 
 [node name="Teleporter" parent="." instance=ExtResource("7")]
 position = Vector2(2504, 96)

@@ -11,7 +11,6 @@ const _ANIM_JUMPING: Array[StringName] = [&"jumping", &"jumping_triggered"]
 const _ANIM_DEATH := &"death"
 
 @export var speed := 40.0
-@export var damage := 20
 ## Life lost each physics frame the player's laser hits the slime.
 @export var laser_damage := 10
 @export var direction := Vector2.RIGHT
@@ -20,8 +19,6 @@ var _prejump := false
 var _hflipped := false
 var _triggered := false
 var _target: Node2D
-## Player touching the slime: hurt every frame.
-var _player: Player
 
 @onready var health: Health = $Health
 @onready var _sprite: AnimatedSprite2D = $Sprite
@@ -38,11 +35,6 @@ func _ready() -> void:
 	floor_stop_on_slope = false
 	_life_bar.max_value = health.max_life
 	_life_bar.value = health.life
-
-
-func _process(_delta: float) -> void:
-	if _player:
-		_player.take_damage(damage)
 
 
 func _physics_process(_delta: float) -> void:
@@ -119,17 +111,10 @@ func _on_sprite_animation_finished() -> void:
 		_prejump = false
 
 
+## The [ContactDamage] of the death area hurts the player. Two slimes that meet turn back.
 func _on_death_area_body_entered(body: Node2D) -> void:
-	if body is Player:
-		_player = body
-		_player.take_damage(damage)
-	elif body is Slime:
+	if body is Slime:
 		direction = -direction
-
-
-func _on_death_area_body_exited(body: Node2D) -> void:
-	if body is Player:
-		_player = null
 
 
 func _on_trigger_area_body_entered(body: Node2D) -> void:

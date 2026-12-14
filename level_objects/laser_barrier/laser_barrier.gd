@@ -1,7 +1,7 @@
 class_name LaserBarrier
 extends Node2D
-## Laser barrier that kills the player. A [Switch] turns it off while the switch is on: the
-## barrier is one of its [member Switch.targets].
+## Laser barrier that kills the player, with its [ContactDamage] area. A [Switch] turns it off
+## while the switch is on: the barrier is one of its [member Switch.targets].
 ##
 ## The beam starts at the barrier's position and goes right or down, see [member direction]. A
 ## rotation of the barrier tilts it.
@@ -52,8 +52,3 @@ func on_switch_changed(switch_on: bool) -> void:
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_laser, "width", _WIDTH[on], 0.2).from(_WIDTH[not on])
 	_tween.tween_property(_audio, "volume_db", _VOLUME[on], 0.2).from(_VOLUME[not on])
-
-
-func _on_area_2d_body_entered(body: Node2D) -> void:
-	if body is Player:
-		(body as Player).take_damage(100)

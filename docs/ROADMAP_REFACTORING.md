@@ -41,7 +41,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible | fait |
 | [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible | fait |
 | [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen | fait |
-| [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |  |
+| [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible | fait |
 | [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |  |
 | [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |  |
 | [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |  |
@@ -371,10 +371,16 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 6.5 Composant de dégâts au contact
 
-*F5 · S · risque faible*
+*F5 · S · risque faible · fait*
 
 - **Quoi :** une `Area2D` réutilisable `ContactDamage`, avec des exports pour les dégâts et une option de renvoi au point de départ. Les pics, les barrières, la zone hors-jeu et le slime l'utilisent.
 - **Résultat :** un nouveau piège se compose dans l'éditeur, sans script.
+- **Réalisation :**
+  - `components/contact_damage.gd` est une `Area2D` qui blesse le joueur quand il y entre. Elle exporte `damage`, `continuous` (blesser à chaque image tant que le joueur reste dans la zone, l'invincibilité espaçant les coups) et `respawn` (renvoyer le joueur à son point de réapparition avant de le blesser).
+  - Les pics (100), les barrières laser (100), la zone hors-jeu (30, avec `respawn`) et la zone de mort du slime (20, avec `continuous`) l'utilisent. `death_object.gd` et `out_of_zone.gd` sont supprimés, ainsi que le code de dégâts de `laser_barrier.gd` et `slime.gd`. L'export `damage` du slime passe sur sa zone de mort ; aucun niveau ne le réglait.
+  - La zone hors-jeu renvoie le joueur à son `respawn_point`. Le sien, identique dans les 4 niveaux, est supprimé : le point de réapparition n'est plus saisi qu'une fois (F8).
+  - Le slime garde sa connexion à sa zone de mort pour faire demi-tour quand il rencontre un autre slime.
+  - Le test automatique vérifie la zone hors-jeu, les coups répétés du slime et la mort par une barrière. Ces vérifications passent aussi sur le code d'avant l'étape.
 
 ### 6.6 Effets ponctuels
 

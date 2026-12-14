@@ -52,11 +52,11 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 | --- | --- | --- |
 | Socle (*Stand*) | Donne un laser et affiche un message de tutoriel | [stand.gd](../level_objects/stand/stand.gd) |
 | Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../enemies/slime/slime.gd) |
-| Pics (*Spike*) | Mort immédiate (100 dégâts) | [death_object.gd](../level_objects/spike/death_object.gd) |
+| Pics (*Spike*) | Mort immédiate (100 dégâts) | [spike.tscn](../level_objects/spike/spike.tscn), avec une zone [ContactDamage](../components/contact_damage.gd) depuis l'étape 6.5 (`death_object.gd` avant) |
 | Barrière laser | Mort immédiate. Elle est coupée tant que le bouton qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
 | Bouton au sol | Actif tant que le joueur est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
 | Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_switch.gd](../level_objects/switches/wall_switch.gd) (`wall_button.gd` avant l'étape 6.2) |
-| Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.gd](../level_objects/out_of_zone/out_of_zone.gd) |
+| Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.tscn](../level_objects/out_of_zone/out_of_zone.tscn), une zone `ContactDamage` depuis l'étape 6.5 (`out_of_zone.gd` avant) |
 | Téléporteur | Joue une animation, puis charge le niveau suivant | [teleporter.gd](../level_objects/teleporter/teleporter.gd) |
 
 Le joueur a 100 PV, affichés en haut à gauche. À 0, il clignote puis réapparaît au point de départ du niveau avec 100 PV. Il n'y a pas de *game over*, et la peinture posée reste en place.
@@ -152,7 +152,7 @@ flowchart LR
 | --- | --- |
 | Chemin absolu `get_node("/root/Global")` | 10 scripts : player, laser, slime, stand, teleporter, title_screen, pause, settings, credits, level_end |
 | Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`). Depuis l'étape 4.2, le HUD écoute les signaux de `GameState`. | [player.gd](../player/player.gd), [laser.gd](../player/laser_weapon.gd), [stand.gd](../level_objects/stand/stand.gd) |
-| Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter |
+| Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter. Depuis l'étape 6.5, les pièges et le slime passent par [contact_damage.gd](../components/contact_damage.gd). |
 | Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:59](../player/player.gd#L59), [laser.gd:25](../player/laser_weapon.gd#L25) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau | `[connection]` dans les fichiers `Level*.tscn` |
 | Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint | [laser.gd:41-46](../player/laser_weapon.gd#L41-L46) |
@@ -238,7 +238,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 - `horizontal_laser.gd` et `vertical_laser.gd` ne diffèrent que par l'axe. L'étape 6.1 les a remplacés par [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd).
 - `floor_button.gd` et `wall_button.gd` partagent la même logique d'état, de minuteur et de couleur. L'étape 6.2 l'a regroupée dans [switch.gd](../level_objects/switches/switch.gd).
 - Le clignotement (`hit_strength`) est recodé dans `player.gd`, `laser.gd` et `slime.gd`. L'étape 6.3 l'a remplacé par un composant [HitFlash](../components/hit_flash.gd).
-- Les dégâts infligés au contact du joueur sont recodés dans 5 scripts.
+- Les dégâts infligés au contact du joueur sont recodés dans 5 scripts. L'étape 6.5 les a remplacés par une zone [ContactDamage](../components/contact_damage.gd).
 - La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`.
 
 **F6. Des chaînes et des conventions restent implicites.**
@@ -250,9 +250,9 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 
 La phase 2 de la roadmap traite ce point.
 
-**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L69-L99) et [slime.gd:64](../enemies/slime/slime.gd#L64). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
+**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L69-L99) et [slime.gd:56](../enemies/slime/slime.gd#L56). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
 
-**F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`). L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`) ; l'étape 4.3 l'a centralisé dans `levels/level_sequence.tres`. Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).
+**F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`) ; depuis l'étape 6.5, la zone hors-jeu reprend celui du joueur. L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`) ; l'étape 4.3 l'a centralisé dans `levels/level_sequence.tres`. Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).
 
 **F9. L'état de la partie est dispersé.**
 - Les lasers ramassés sont dans `Global`.
@@ -311,7 +311,7 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. **Corrigé après l'étape 4.2 :** le laser choisi est gardé dans `GameState`, et le joueur du niveau suivant le reprend. La barre de vie suit aussi le nouveau joueur, et le HUD n'affiche plus de laser après un retour au titre. | [laser.gd](../player/laser_weapon.gd) : le HUD n'est mis à jour que dans `change_weapon` |
 | D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. **Corrigé après l'étape 4.2 :** un nouveau message relance le minuteur de la boîte et se tape depuis le début. | [text_box.gd](../ui/hud/text_box.gd) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
-| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:52-54](../enemies/slime/slime.gd#L52-L54) |
+| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:44-46](../enemies/slime/slime.gd#L44-L46) |
 | D5 | On peut mettre le jeu en pause sur l'écran de fin. **Corrigé après l'étape 4.1 :** la pause n'est possible que pendant un niveau joué. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
 | D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [bounce_effect.gd:24](../paint/effects/bounce_effect.gd#L24), [sticky_effect.gd:10](../paint/effects/sticky_effect.gd#L10), [paint_layer.gd:24-27](../paint/paint_layer.gd#L24-L27) |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. **Corrigé après l'étape 6.4 :** le minuteur du composant `Health` s'arrête à la fin de l'invincibilité. | `Player.tscn` ; depuis l'étape 6.4, [health.gd](../components/health.gd) |

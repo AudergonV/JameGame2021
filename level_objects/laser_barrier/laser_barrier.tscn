@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://nqt8kxjw38th" path="res://assets/sprites/player/bullets/bullet.png" id="1"]
 [ext_resource type="Script" uid="uid://e88yjstd2v28" path="res://level_objects/laser_barrier/laser_barrier.gd" id="2"]
 [ext_resource type="AudioStream" uid="uid://d08auy2xpjk0d" path="res://assets/sounds/laser.wav" id="3"]
+[ext_resource type="Script" uid="uid://dy3f01tt5rn07" path="res://components/contact_damage.gd" id="4"]
 
 [sub_resource type="SegmentShape2D" id="SegmentShape2D_1"]
 b = Vector2(48, 0)
@@ -26,6 +27,7 @@ width = 2.0
 default_color = Color(1, 0.776471, 0.819608, 1)
 
 [node name="Area2D" type="Area2D" parent="."]
+script = ExtResource("4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
 shape = SubResource("SegmentShape2D_1")
@@ -37,5 +39,3 @@ pitch_scale = 1.4
 autoplay = true
 attenuation = 10.9283
 bus = "SFX"
-
-[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
