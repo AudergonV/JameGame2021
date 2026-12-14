@@ -126,11 +126,9 @@ func _run() -> void:
 	SceneRouter.set_paused(false)
 
 	# Level maps.
-	_main.get_node("UI").hide()
 	for n in range(1, 5):
 		await _load_level(StringName("level_%d" % n))
 		await _map(str(n))
-	_main.get_node("UI").show()
 
 	await _load_level(&"level_end")
 	await _frames(60)
@@ -228,8 +226,10 @@ func _look_at(target: Vector2, zoom := GAME_ZOOM) -> Camera2D:
 	return camera
 
 
-## Saves an annotated map of the current level as docs/images/level<id>_map.png.
+## Saves an annotated map of the current level as docs/images/level<id>_map.png, without the
+## HUD. The next level loaded shows the HUD again.
 func _map(id: String) -> void:
+	_main.get_node("UI").hide()
 	var level := _level()
 	var bounds := _tiles_rect(level, ["Landscape", "Platforms"])
 	var area := _tiles_rect(level, ["BackLandscape", "Platforms"])
