@@ -17,12 +17,8 @@ func on_laser_hit(paint_type: PaintType, point: Vector2, normal: Vector2) -> voi
 
 
 func _spawn_paint_effects(paint_type: PaintType, point: Vector2, normal: Vector2) -> void:
-	var particles: GPUParticles2D = particles_scene.instantiate()
+	var particles := OneShotEffect.spawn(particles_scene, point) as GPUParticles2D
 	particles.process_material = paint_type.particles_material
 	if normal.y > 0:
 		particles.rotation = PI
-	get_tree().root.add_child(particles)
-	particles.global_position = point
-	var splat_sound: Node2D = splat_sound_scene.instantiate()
-	get_tree().root.add_child(splat_sound)
-	splat_sound.global_position = point
+	OneShotEffect.spawn(splat_sound_scene, point)

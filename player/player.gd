@@ -106,7 +106,7 @@ func take_damage(damage: int) -> void:
 
 ## Connected to [signal Health.died].
 func die() -> void:
-	spawn_effect(DEATH_PARTICLES, get_parent())
+	OneShotEffect.spawn(DEATH_PARTICLES, global_position)
 	_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
 	set_physics_process(false)
 	weapon.flash()
@@ -133,7 +133,7 @@ func is_running() -> bool:
 func jump() -> void:
 	if not is_on_floor():
 		return
-	spawn_effect(JUMP_PARTICLES, get_parent())
+	OneShotEffect.spawn(JUMP_PARTICLES, global_position)
 	velocity.y = -jump_strength * jump_force * gravity
 	var paint := _floor_paint
 	_floor_paint = null
@@ -146,13 +146,6 @@ func reverse_gravity() -> void:
 	gravity = -gravity
 	_floor_direction = -_floor_direction
 	_gravity_audio.play()
-
-
-## Adds an effect (particles, sound) to [param parent], at the player's position.
-func spawn_effect(scene: PackedScene, parent: Node) -> void:
-	var effect: Node2D = scene.instantiate()
-	parent.add_child(effect)
-	effect.global_position = global_position
 
 
 ## Applies the paint effects after the player moved, then the friction, and measures the fall.

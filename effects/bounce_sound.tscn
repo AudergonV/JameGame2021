@@ -2,40 +2,7 @@
 
 [ext_resource type="AudioStream" uid="uid://jvmx74box08r" path="res://assets/sounds/bounce.wav" id="1"]
 [ext_resource type="Script" uid="uid://dhokinywmbruu" path="res://effects/random_pitch.gd" id="2"]
-
-[sub_resource type="Animation" id="Animation_1"]
-resource_name = "default"
-tracks/0/type = "value"
-tracks/0/path = NodePath(".:playing")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [true]
-}
-tracks/1/type = "method"
-tracks/1/path = NodePath(".")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/keys = {
-"times": PackedFloat32Array(1),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"queue_free"
-}]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_1"]
-_data = {
-&"default": SubResource("Animation_1")
-}
+[ext_resource type="Script" uid="uid://dfuggdvx5ep6p" path="res://components/one_shot_effect.gd" id="one_shot"]
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D"]
 stream = ExtResource("1")
@@ -43,8 +10,5 @@ volume_db = 1.345
 bus = "SFX"
 script = ExtResource("2")
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-autoplay = "default"
-libraries = {
-&"": SubResource("AnimationLibrary_1")
-}
+[node name="OneShotEffect" type="Node" parent="."]
+script = ExtResource("one_shot")

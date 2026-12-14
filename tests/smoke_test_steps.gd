@@ -178,6 +178,30 @@ func _run() -> void:
 	check(player.position.y < y0 - 10, "player jumped (%.1f -> %.1f)" % [y0, player.position.y])
 	await frames(60)
 
+	# The one-shot effects start in the current level, then free themselves after 1 s.
+	var effects := []
+	for path in _scenes("res://effects"):
+		effects.append(OneShotEffect.spawn(load(path), player.global_position))
+	await get_tree().process_frame
+	var started := effects.all(
+		func(effect: Node2D) -> bool:
+			var playing: bool = (
+				(effect as GPUParticles2D).emitting
+				if effect is GPUParticles2D
+				else (effect as AudioStreamPlayer2D).playing
+			)
+			return effect.get_parent() == level() and playing
+	)
+	await get_tree().create_timer(1.1).timeout
+	check(
+		(
+			effects.size() == 5
+			and started
+			and not effects.any(func(effect) -> bool: return is_instance_valid(effect))
+		),
+		"%d one-shot effects started in the level, then freed" % effects.size()
+	)
+
 	# A slime hurts the player on contact, and again at the end of the invincibility while the
 	# player stays.
 	var slime: Slime = level().get_node("Slime")
@@ -424,7 +448,10 @@ func _run() -> void:
 	await frames(5)
 	check(not player.is_physics_processing(), "player killed by the laser barrier")
 	await frames(60)
-	check(player.is_physics_processing() and player.health.life == 100, "player respawned after the barrier")
+	check(
+		player.is_physics_processing() and player.health.life == 100,
+		"player respawned after the barrier"
+	)
 
 	# Every other level runs for a while.
 	for id: StringName in [&"level_3", &"level_4"]:

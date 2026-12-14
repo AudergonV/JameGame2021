@@ -7,7 +7,7 @@ extends PaintEffect
 
 func on_ceiling(player: Player) -> void:
 	if not player.sticky:
-		player.spawn_effect(sound, player.get_tree().root)
+		OneShotEffect.spawn(sound, player.global_position)
 	player.sticky = true
 
 

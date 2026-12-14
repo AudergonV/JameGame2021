@@ -42,7 +42,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible | fait |
 | [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen | fait |
 | [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible | fait |
-| [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |  |
+| [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible | fait |
 | [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |  |
 | [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |  |
 | [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |  |
@@ -384,10 +384,16 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 6.6 Effets ponctuels
 
-*F5 · S · risque faible*
+*F5 · S · risque faible · fait*
 
 - **Quoi :** une scène `OneShotEffect` se libère d'elle-même à la fin de son animation. Une fonction `Effects.spawn(scene, position)` crée l'effet dans le niveau courant, et plus à la racine de l'arbre.
 - **Résultat :** une seule façon de créer un effet. Le commit de correction de D6 (nœuds jamais libérés) suit directement cette étape.
+- **Réalisation :**
+  - `components/one_shot_effect.gd` est un nœud placé sous la racine d'une scène d'effet. Il lance les particules ou le son de son parent, puis le libère au bout de `lifetime` secondes (1 s par défaut). Il remplace l'`AnimationPlayer` que chacune des 5 scènes de `effects/` recopiait pour ça.
+  - Sa fonction statique `OneShotEffect.spawn(scene, position)` crée l'effet dans le niveau courant, ou à la racine de l'arbre sans niveau. Elle tient la place d'`Effects.spawn` : une seule classe suffit. Le joueur, les effets de peinture et la couche peignable l'utilisent, et `Player.spawn_effect` disparaît.
+  - Les sons de rebond et d'éclaboussure et les particules de peinture ne sont plus ajoutés à la racine. Ils disparaissent donc avec leur niveau, au lieu de rester jusqu'à 1 s par-dessus le niveau suivant.
+  - D6 n'existe pas : les effets se libéraient déjà au bout d'1 s, et ce dès le projet de 2021. Il n'y a donc pas de commit de correction.
+  - Le test automatique crée chacun des 5 effets, et vérifie qu'il démarre dans le niveau puis est libéré.
 
 ## Phase 7 : niveaux et entités
 
@@ -530,7 +536,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 | D3 | Le HUD est visible sur l'écran de fin | 4.1 · corrigé |
 | D4 | La vitesse exportée du slime est ignorée | 7.4 |
 | D5 | La pause est possible sur l'écran de fin | 4.1 · corrigé |
-| D6 | Les effets ponctuels ne sont jamais libérés | 6.6 |
+| D6 | Les effets ponctuels ne sont jamais libérés | 6.6 · sans objet, erreur d'analyse |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 · corrigé |
 | D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) · corrigé |
 | D9 | Le code de `Player.die()` peut reprendre sur un nœud libéré | 7.2 |

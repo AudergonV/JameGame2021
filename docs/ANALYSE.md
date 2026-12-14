@@ -166,7 +166,7 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 
 - **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L26) divise la coordonnée x de la tuile dans l'atlas par 3.
 - **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
-- **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L159) appelle l'effet (`PaintEffect`) de la peinture touchée.
+- **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L152) appelle l'effet (`PaintEffect`) de la peinture touchée.
 - **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
 
 ### 3.5 Physique du joueur
@@ -239,7 +239,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 - `floor_button.gd` et `wall_button.gd` partagent la même logique d'état, de minuteur et de couleur. L'étape 6.2 l'a regroupée dans [switch.gd](../level_objects/switches/switch.gd).
 - Le clignotement (`hit_strength`) est recodé dans `player.gd`, `laser.gd` et `slime.gd`. L'étape 6.3 l'a remplacé par un composant [HitFlash](../components/hit_flash.gd).
 - Les dégâts infligés au contact du joueur sont recodés dans 5 scripts. L'étape 6.5 les a remplacés par une zone [ContactDamage](../components/contact_damage.gd).
-- La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`.
+- La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`. L'étape 6.6 l'a regroupée dans [OneShotEffect](../components/one_shot_effect.gd).
 
 **F6. Des chaînes et des conventions restent implicites.**
 - Les chemins de niveaux et de menus sont construits par concaténation (`"Level%s"`, `"End"`). L'étape 4.3 les a remplacés par une séquence de niveaux et des scènes exportées.
@@ -313,7 +313,7 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
 | D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:44-46](../enemies/slime/slime.gd#L44-L46) |
 | D5 | On peut mettre le jeu en pause sur l'écran de fin. **Corrigé après l'étape 4.1 :** la pause n'est possible que pendant un niveau joué. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
-| D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [bounce_effect.gd:24](../paint/effects/bounce_effect.gd#L24), [sticky_effect.gd:10](../paint/effects/sticky_effect.gd#L10), [paint_layer.gd:24-27](../paint/paint_layer.gd#L24-L27) |
+| D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. **Sans objet, erreur d'analyse :** chaque scène d'effet se libérait au bout d'1 s, par une piste de son animation qui appelle `queue_free`, et ce dès le projet de 2021. L'étape 6.6 a remplacé ces animations par le composant `OneShotEffect`, et le test automatique vérifie que les effets sont libérés. | [one_shot_effect.gd](../components/one_shot_effect.gd) ; avant l'étape 6.6, l'`AnimationPlayer` de chaque scène de `effects/` |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. **Corrigé après l'étape 6.4 :** le minuteur du composant `Health` s'arrête à la fin de l'invincibilité. | `Player.tscn` ; depuis l'étape 6.4, [health.gd](../components/health.gd) |
 | D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. **Corrigé après l'étape 4.1 :** ils sont enregistrés dans `user://settings.cfg` à la fermeture du menu des réglages. | `Global._ready` ; depuis l'étape 4.1, [settings.gd](../autoload/settings.gd) |
 | D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. | [player.gd:108-123](../player/player.gd#L108-L123) |

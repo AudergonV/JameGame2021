@@ -21,7 +21,7 @@ func on_floor(player: Player) -> void:
 		player.jump_strength = minf(
 			Player.MIN_JUMP_FORCE + player.fall_energy * fall_factor, max_jump_strength
 		)
-	player.spawn_effect(sound, player.get_tree().root)
+	OneShotEffect.spawn(sound, player.global_position)
 	player.jump()
 
 
