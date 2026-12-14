@@ -42,6 +42,8 @@
 [ext_resource type="AudioStream" uid="uid://dl17yr6h1g3kl" path="res://assets/sounds/gravity.wav" id="40"]
 [ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="41"]
 [ext_resource type="Script" uid="uid://csyk7ex620o5f" path="res://components/health.gd" id="42"]
+[ext_resource type="Script" uid="uid://b2e0g13tnmjxx" path="res://player/player_animator.gd" id="43"]
+[ext_resource type="Script" uid="uid://o6stipfduuk1" path="res://player/player_controls.gd" id="44"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1"]
 animations = [{
@@ -195,14 +197,19 @@ size = Vector2(10.9382, 30.124)
 position = Vector2(334.976, -761.121)
 script = ExtResource("3")
 speed = 2.0
+
+[node name="Controls" type="Node" parent="."]
+script = ExtResource("44")
 pointer = ExtResource("39")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." node_paths=PackedStringArray("weapon")]
 material = ExtResource("38")
 position = Vector2(-0.530945, -0.969666)
 sprite_frames = SubResource("SpriteFrames_1")
 animation = &"IdleLeft"
 autoplay = "IdleLeft"
+script = ExtResource("43")
+weapon = NodePath("../Weapon")
 
 [node name="HitFlash" type="Node" parent="Sprite"]
 script = ExtResource("41")

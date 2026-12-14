@@ -54,7 +54,7 @@ func _run() -> void:
 		func(action: StringName) -> bool: return not InputMap.has_action(action)
 	)
 	check(unknown.is_empty(), "input actions exist %s" % [unknown])
-	_check_animations("res://player/player.tscn")
+	_check_animations("res://player/player.tscn", "Sprite")
 	_check_animations("res://enemies/slime/slime.tscn")
 	_check_animations("res://level_objects/stand/stand.tscn")
 	_check_animations("res://level_objects/teleporter/teleporter.tscn")
@@ -584,7 +584,7 @@ func _check_animations(path: String, node_path := NodePath(".")) -> void:
 	var instance: Node = load(path).instantiate()
 	var node := instance.get_node(node_path)
 	var available := PackedStringArray()
-	for child in node.get_children():
+	for child in [node] + node.get_children():
 		if child is AnimatedSprite2D:
 			available.append_array((child as AnimatedSprite2D).sprite_frames.get_animation_names())
 		elif child is AnimationPlayer:

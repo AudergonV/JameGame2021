@@ -2,8 +2,9 @@ class_name Player
 extends CharacterBody2D
 ## The player: runs, jumps and paints the platforms with its laser.
 ##
-## The paint under the player, or above it while it is in the air, changes how it moves: the
-## [PaintEffect] of each [PaintType] acts through the properties and methods below.
+## Its [PlayerControls] read the input, its [PlayerAnimator] animates it and its [Health] keeps
+## its life. The paint under the player, or above it while it is in the air, changes how it
+## moves: the [PaintEffect] of each [PaintType] acts through the properties and methods below.
 
 ## Normal running speed, times [member speed].
 const MIN_SPEED := 75.0
@@ -15,21 +16,10 @@ const FRICTION := 0.3
 const JUMP_PARTICLES := preload("res://effects/jump_particles.tscn")
 const DEATH_PARTICLES := preload("res://effects/death_particles.tscn")
 
-## Sprite animations, facing right then left.
-const _ANIM_IDLE := &"Idle"
-const _ANIM_IDLE_LEFT := &"IdleLeft"
-const _ANIM_RUNNING := &"Running"
-const _ANIM_RUNNING_LEFT := &"RunningLeft"
-const _ANIM_FALLING := &"Falling"
-const _ANIM_FALLING_LEFT := &"FallingLeft"
-const _ANIM_JUMPING := &"Jumping"
-const _ANIM_JUMPING_LEFT := &"JumpingLeft"
-
 @export var speed := 1.0
 @export var jump_force := 1.0
 ## Gravity multiplier, negative while the gravity is reversed.
 @export var gravity := 1.0
-@export var pointer: Texture2D
 
 ## Where the player comes back after its death. The [Level] sets it from its Spawn marker.
 var respawn_point := Vector2.ZERO
@@ -44,17 +34,17 @@ var friction := FRICTION
 var sticky := false
 ## Pixels fallen since the player left the floor, or 0 while it goes up.
 var fall_energy := 0.0
+var facing_left := false
 
 var _running := false
-var _facing_left := false
 var _floor_direction := Vector2.UP
 ## Paint of the last floor the player stood on, until it jumps from it.
 var _floor_paint: PaintType
 
 @onready var weapon: LaserWeapon = $Weapon
 @onready var health: Health = $Health
-@onready var _sprite: AnimatedSprite2D = $Sprite
-@onready var _hit_flash: HitFlash = $Sprite/HitFlash
+@onready var _controls: PlayerControls = $Controls
+@onready var _animator: PlayerAnimator = $Sprite
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _gravity_audio: AudioStreamPlayer2D = $Gravity
 @onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
@@ -62,66 +52,27 @@ var _floor_paint: PaintType
 
 func _ready() -> void:
 	floor_stop_on_slope = false
-	Input.set_custom_mouse_cursor(pointer, Input.CURSOR_ARROW, Vector2(16, 16))
 	health.changed.connect(GameState.set_player_life)
 	GameState.set_player_life(health.life)
 
 
 func _physics_process(delta: float) -> void:
-	weapon.rotation = weapon.global_position.angle_to_point(get_global_mouse_position())
-	_running = false
-	if Input.is_action_pressed(InputActions.LEFT):
-		velocity.x = -run_speed
-		_facing_left = true
-		_running = true
-	if Input.is_action_pressed(InputActions.RIGHT):
-		velocity.x = run_speed
-		_facing_left = false
-		_running = true
-	weapon.toggle_casting(Input.is_action_pressed(InputActions.FIRE))
-	if Input.is_action_just_pressed(InputActions.SECONDARY):
-		weapon.next_weapon()
-	if Input.is_action_just_pressed(InputActions.DOWN):
-		if gravity > 0:
-			sticky = false
-		else:
-			jump()
-	if Input.is_action_pressed(InputActions.JUMP):
-		if gravity > 0:
-			jump()
-		else:
-			sticky = false
+	_controls.drive(self)
 	if not sticky:
 		velocity.y += gravity * GamePhysics.GRAVITY
-	_animate()
+	_animator.animate(self)
 	up_direction = _floor_direction
 	move_and_slide()
 	velocity.x = lerpf(velocity.x, 0.0, 0.1)
 	_apply_paint(delta)
 
 
-## Takes [param damage] life points, unless the player is invincible.
-func take_damage(damage: int) -> void:
-	health.take_damage(damage)
-
-
-## Connected to [signal Health.died].
-func die() -> void:
-	OneShotEffect.spawn(DEATH_PARTICLES, global_position)
-	_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
-	set_physics_process(false)
-	weapon.flash()
-	await _hit_flash.flash()
-	await get_tree().create_timer(0.3).timeout
-	position = respawn_point
-	gravity = 1.0
-	velocity = Vector2.ZERO
-	sticky = false
-	_floor_paint = null
-	_running = false
-	_floor_direction = Vector2.UP
-	health.reset()
-	set_physics_process(true)
+## Runs left for a negative [param direction], right for a positive one, or stops running.
+func run(direction: int) -> void:
+	_running = direction != 0
+	if _running:
+		velocity.x = signf(direction) * run_speed
+		facing_left = direction < 0
 
 
 ## Whether the player runs, left or right, at this physics frame.
@@ -147,6 +98,29 @@ func reverse_gravity() -> void:
 	gravity = -gravity
 	_floor_direction = -_floor_direction
 	_gravity_audio.play()
+
+
+## Takes [param damage] life points, unless the player is invincible.
+func take_damage(damage: int) -> void:
+	health.take_damage(damage)
+
+
+## Connected to [signal Health.died]: the player flashes, then comes back at its respawn point.
+func die() -> void:
+	OneShotEffect.spawn(DEATH_PARTICLES, global_position)
+	_animator.stand(velocity)
+	set_physics_process(false)
+	await _animator.flash()
+	await get_tree().create_timer(0.3).timeout
+	position = respawn_point
+	gravity = 1.0
+	velocity = Vector2.ZERO
+	sticky = false
+	_floor_paint = null
+	_running = false
+	_floor_direction = Vector2.UP
+	health.reset()
+	set_physics_process(true)
 
 
 ## Applies the paint effects after the player moved, then the friction, and measures the fall.
@@ -183,24 +157,7 @@ func _touched_paint() -> PaintType:
 	return PaintPalette.get_type(color as PaintTiles.PaintColor)
 
 
-func _animate() -> void:
-	weapon.flip(_facing_left, gravity < 0)
-	_sprite.flip_h = _facing_left
-	_sprite.flip_v = gravity < 0
-	_sprite.speed_scale = absf(velocity.x) / 150.0 if _running else 1.0
-	if is_on_floor():
-		if _running:
-			_sprite.play(_ANIM_RUNNING if velocity.x > 0 else _ANIM_RUNNING_LEFT)
-		else:
-			_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
-	elif velocity.y * gravity > 0:
-		_sprite.play(_ANIM_FALLING if velocity.x > 0 else _ANIM_FALLING_LEFT)
-	else:
-		_sprite.play(_ANIM_JUMPING if velocity.x > 0 else _ANIM_JUMPING_LEFT)
-
-
 func _on_health_damaged(_amount: int) -> void:
 	_audio.play()
 	if not health.is_dead():
-		_hit_flash.flash()
-		weapon.flash()
+		_animator.flash()

@@ -41,7 +41,7 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
   screen) and `SceneRouter` (levels, menus, pause)
 - `common/`: names shared by the whole project (input actions, physics layers)
 - `components/`: nodes that scenes share, such as `HitFlash`, `Health`, `ContactDamage` and `OneShotEffect`
-- `player/`: the player and its paint laser
+- `player/`: the player (movement, controls, animation) and its paint laser
 - `paint/`: the paint tiles, the paintable layer of the levels, the paint types (one resource per
   colour in `paint/types/`) and their effects on the player (`paint/effects/`)
 - `enemies/`: the slime

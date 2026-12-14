@@ -44,7 +44,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible | fait |
 | [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible | fait |
 | [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen | fait |
-| [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |  |
+| [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen | fait |
 | [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |  |
 | [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |  |
 | [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |  |
@@ -420,7 +420,7 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 7.2 Découper `player.gd`
 
-*F3 · M · risque moyen · après 5.4 et 6.4*
+*F3 · M · risque moyen · après 5.4 et 6.4 · fait*
 
 - **Quoi :** séparer en trois parties :
   - le déplacement (physique) ;
@@ -429,6 +429,13 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
   La lecture des entrées est regroupée au même endroit.
 - **Résultat :** chaque partie fait moins de 100 lignes, et une modification de l'animation ne risque plus de casser la physique.
+- **Réalisation :**
+  - `player/player_controls.gd` (`PlayerControls`, nœud `Controls`) est le seul endroit qui lit les entrées. Le joueur l'appelle au début de chaque image de physique : l'ordre des opérations ne change pas. Il porte aussi le curseur de la souris (export `pointer`).
+  - `player/player_animator.gd` (`PlayerAnimator`) est le script du sprite. Il porte les noms d'animation, choisit l'animation, retourne le laser et fait clignoter le joueur et son laser.
+  - La vie reste dans le composant `Health` de l'étape 6.4.
+  - `player.gd` garde le déplacement, l'application de la peinture et la séquence de mort. Il fait 163 lignes, dont 95 de code, 27 de documentation et le reste de lignes vides : un peu plus que l'objectif. L'application de la peinture y reste, car elle partage l'état du sol avec le saut (la peinture du dernier sol reçoit `on_jump`).
+  - `facing_left` devient public pour l'animation, et `run(direction)` remplace l'écriture de la vitesse depuis les entrées.
+  - Vérification : une trace de 900 images de physique (position, vitesse, gravité) sur toutes les couleurs est identique au bit près avant et après. Les captures ne changent pas.
 
 ### 7.3 Physique en unités par seconde
 
