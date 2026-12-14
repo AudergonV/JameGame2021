@@ -44,7 +44,8 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `paint/`: the paint tiles, the paintable layer of the levels, the paint types (one resource per
   colour in `paint/types/`) and their effects on the player (`paint/effects/`)
 - `enemies/`: the slime
-- `level_objects/`: stands, teleporters, spikes, buttons, laser barriers, out-of-bounds zone
+- `level_objects/`: stands, teleporters, spikes, switches (buttons), laser barriers,
+  out-of-bounds zone
 - `effects/`: particles and one-shot sounds
 - `levels/`: the levels, their order (`level_sequence.tres`), the end screen and the shared
   background

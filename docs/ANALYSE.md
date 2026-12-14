@@ -54,8 +54,8 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 | Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../enemies/slime/slime.gd) |
 | Pics (*Spike*) | Mort immédiate (100 dégâts) | [death_object.gd](../level_objects/spike/death_object.gd) |
 | Barrière laser | Mort immédiate. Elle est coupée tant que le bouton qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
-| Bouton au sol | Actif tant que le joueur est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_button.gd](../level_objects/buttons/floor_button.gd) |
-| Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_button.gd](../level_objects/buttons/wall_button.gd) |
+| Bouton au sol | Actif tant que le joueur est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
+| Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_switch.gd](../level_objects/switches/wall_switch.gd) (`wall_button.gd` avant l'étape 6.2) |
 | Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.gd](../level_objects/out_of_zone/out_of_zone.gd) |
 | Téléporteur | Joue une animation, puis charge le niveau suivant | [teleporter.gd](../level_objects/teleporter/teleporter.gd) |
 
@@ -236,7 +236,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 
 **F5. Du code est dupliqué.**
 - `horizontal_laser.gd` et `vertical_laser.gd` ne diffèrent que par l'axe. L'étape 6.1 les a remplacés par [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd).
-- [floor_button.gd](../level_objects/buttons/floor_button.gd) et [wall_button.gd](../level_objects/buttons/wall_button.gd) partagent la même logique d'état, de minuteur et de couleur.
+- `floor_button.gd` et `wall_button.gd` partagent la même logique d'état, de minuteur et de couleur. L'étape 6.2 l'a regroupée dans [switch.gd](../level_objects/switches/switch.gd).
 - Le clignotement (`hit_strength`) est recodé dans `player.gd`, `laser.gd` et `slime.gd`.
 - Les dégâts infligés au contact du joueur sont recodés dans 5 scripts.
 - La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`.

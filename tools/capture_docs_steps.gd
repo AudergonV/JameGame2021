@@ -24,8 +24,8 @@ const LASER_NAMES: Dictionary[PaintTiles.PaintColor, String] = {
 const MARKER_NAMES := {
 	"player": "Départ",
 	"teleporter": "Téléporteur",
-	"floor_button": "Bouton",
-	"wall_button": "Bouton mural",
+	"floor_switch": "Bouton",
+	"wall_switch": "Bouton mural",
 }
 
 var _main: Node

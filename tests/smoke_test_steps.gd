@@ -100,6 +100,18 @@ func _run() -> void:
 				instance.get_node("Platforms") is PaintLayer,
 				"%s: the platforms are a laser target" % entry.id
 			)
+		# Each switch commands barriers.
+		for node in instance.get_children():
+			if node is Switch:
+				var targets: Array[Node] = node.targets
+				var names := targets.map(func(target: Node) -> String: return target.name)
+				check(
+					(
+						not targets.is_empty()
+						and targets.all(func(target: Node) -> bool: return target is LaserBarrier)
+					),
+					"%s: %s commands %s" % [entry.id, node.name, names]
+				)
 		instance.free()
 	check(
 		(
@@ -203,6 +215,22 @@ func _run() -> void:
 	check(
 		PaintTiles.get_color(platforms, target) == PaintTiles.PaintColor.BLUE,
 		"laser hitting the terrain painted %s in blue" % target
+	)
+
+	# The floor switch turns its barrier off while the player stands on it, and for 0.25 s after.
+	var barrier_shape: CollisionShape2D = level().get_node("VerticalLaser/Area2D/CollisionShape2D")
+	var floor_switch: FloorSwitch = level().get_node("Button")
+	player.global_position = floor_switch.global_position + Vector2(0, -16)
+	player.velocity = Vector2.ZERO
+	await frames(20)
+	var off_on_switch := barrier_shape.disabled
+	player.global_position = floor_switch.global_position + Vector2(-48, -16)
+	await frames(5)
+	var off_after := barrier_shape.disabled
+	await frames(20)
+	check(
+		off_on_switch and off_after and not barrier_shape.disabled,
+		"floor switch: barrier off while pressed, on again 0.25 s after"
 	)
 
 	# Spikes kill the player, who respawns.
@@ -311,14 +339,15 @@ func _run() -> void:
 	# The wall button is alone on its physics layer: the player walks through it, the laser hits
 	# it and turns the barriers off.
 	player = level().get_node("Player")
-	var wall_button: WallButton = level().get_node("Button")
+	var wall_button: WallSwitch = level().get_node("Button")
 	var tiles: TileSet = level().get_node("Platforms").tile_set
 	var all_layers := (
 		CollisionLayers.WORLD | CollisionLayers.PAINTABLE | CollisionLayers.LASER_TARGET
 	)
 	check(player.collision_mask == CollisionLayers.WORLD, "player mask")
 	check(player.weapon.collision_mask == CollisionLayers.LASER_MASK, "laser mask")
-	check(wall_button.collision_layer == CollisionLayers.LASER_TARGET, "wall button layer")
+	var wall_body := wall_button as Node as StaticBody2D
+	check(wall_body.collision_layer == CollisionLayers.LASER_TARGET, "wall button layer")
 	check(tiles.get_physics_layer_collision_layer(0) == all_layers, "paint tile layers")
 	var terrain_layers := CollisionLayers.WORLD | CollisionLayers.LASER_TARGET
 	check(tiles.get_physics_layer_collision_layer(1) == terrain_layers, "terrain tile layers")
@@ -445,10 +474,10 @@ func _run() -> void:
 func _check_barrier(barrier: Node2D) -> void:
 	var laser: Line2D = barrier.get_node("Laser")
 	var shape: CollisionShape2D = barrier.get_node("Area2D/CollisionShape2D")
-	barrier.toggle_laser(true)
+	barrier.on_switch_changed(true)
 	await frames(30)
 	check(laser.width == 0.0 and shape.disabled, "%s off while its button is on" % barrier.name)
-	barrier.toggle_laser(false)
+	barrier.on_switch_changed(false)
 	await frames(30)
 	check(laser.width == 2.0 and not shape.disabled, "%s on again" % barrier.name)
 

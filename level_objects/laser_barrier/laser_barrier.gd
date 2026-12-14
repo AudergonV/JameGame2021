@@ -1,7 +1,7 @@
 class_name LaserBarrier
 extends Node2D
-## Laser barrier that kills the player. A button turns it off: connect the button to
-## [method toggle_laser].
+## Laser barrier that kills the player. A [Switch] turns it off while the switch is on: the
+## barrier is one of its [member Switch.targets].
 ##
 ## The beam starts at the barrier's position and goes right or down, see [member direction]. A
 ## rotation of the barrier tilts it.
@@ -40,9 +40,9 @@ func _ready() -> void:
 	_collision_shape.shape = segment
 
 
-## The barrier is off while the button is on ([param button_on]).
-func toggle_laser(button_on: bool) -> void:
-	var on := not button_on
+## Switch target: the barrier is off while the switch is on ([param switch_on]).
+func on_switch_changed(switch_on: bool) -> void:
+	var on := not switch_on
 	if on == _status:
 		return
 	_status = on

@@ -38,7 +38,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible | fait |
 | [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé | fait |
 | [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible | fait |
-| [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |  |
+| [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible | fait |
 | [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |  |
 | [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |  |
 | [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |  |
@@ -331,12 +331,18 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 6.2 Classe de base pour les boutons
 
-*F5, F13 · S · risque faible*
+*F5, F13 · S · risque faible · fait*
 
 - **Quoi :**
   - Une classe `Switch` regroupe l'état, le minuteur, la teinte, le son et le signal `status_changed`. `FloorSwitch` (le joueur marche dessus) et `WallSwitch` (le laser le touche) n'ajoutent que leur déclencheur.
   - Les barrières commandées par un bouton deviennent un export `targets` du bouton, au lieu de connexions de signal posées à la main dans chaque niveau.
 - **Résultat :** un nouveau type de bouton tient en quelques lignes. Le lien entre un bouton et ses barrières devient une propriété du bouton, facile à écrire dans un fichier de données en phase 8.
+- **Réalisation :**
+  - Les boutons passent dans `level_objects/switches/` : `switch.gd` (`Switch`), `floor_switch.gd`/`.tscn` et `wall_switch.gd`/`.tscn`. Les scènes gardent leur uid. La teinte allumée est un export (`color_on`) : 1,4 pour le bouton au sol, 1,7 pour le bouton mural.
+  - Le bouton mural reste un `StaticBody2D`, pour que le laser le touche. Son script hérite de `Switch`, qui hérite de `Node2D`.
+  - Une cible de bouton a une méthode `on_switch_changed(status)`. La barrière remplace ainsi `toggle_laser`. Un bouton relie ses `targets` à son signal `status_changed` au démarrage, et signale une cible qui n'a pas cette méthode.
+  - Les niveaux n'ont plus de connexions de signal. Chaque bouton liste ses barrières, dans l'ordre des anciennes connexions. Les nœuds des niveaux gardent leur nom (`Button`, `Button2`).
+  - Le test automatique vérifie les barrières de chaque bouton, et le bouton au sol du niveau 1 avec le joueur dessus.
 
 ### 6.3 Composant de clignotement
 

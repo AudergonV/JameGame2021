@@ -8,14 +8,14 @@ class_name CollisionLayers
 ## exceptions below;
 ## [br]- the paint tiles are on the three layers, the terrain tiles on [constant WORLD] and
 ## [constant LASER_TARGET];
-## [br]- the wall buttons are only on [constant LASER_TARGET]: the player walks through them,
-## but the player's laser, whose mask is [constant LASER_MASK], hits them.
+## [br]- the wall switches ([WallSwitch]) are only on [constant LASER_TARGET]: the player walks
+## through them, but the player's laser, whose mask is [constant LASER_MASK], hits them.
 
 ## Solid for the player and the slimes.
 const WORLD := 1 << 0
 ## Paint tiles. No mask reads this layer alone.
 const PAINTABLE := 1 << 1
-## What the player's laser hits besides the world: the wall buttons.
+## What the player's laser hits besides the world: the wall switches.
 const LASER_TARGET := 1 << 2
 ## Mask of the player's laser.
 const LASER_MASK := WORLD | PAINTABLE | LASER_TARGET

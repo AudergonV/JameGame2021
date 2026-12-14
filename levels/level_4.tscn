@@ -2,7 +2,7 @@
 
 [ext_resource type="TileSet" uid="uid://subtyp7lc1ud" path="res://assets/tilesets/cave_tile_set.tres" id="1"]
 [ext_resource type="PackedScene" uid="uid://djfgklg1y1por" path="res://player/player.tscn" id="2"]
-[ext_resource type="PackedScene" uid="uid://1f2gha0n26d1" path="res://level_objects/buttons/floor_button.tscn" id="3"]
+[ext_resource type="PackedScene" uid="uid://1f2gha0n26d1" path="res://level_objects/switches/floor_switch.tscn" id="3"]
 [ext_resource type="PackedScene" uid="uid://b07em8tgxn8xa" path="res://level_objects/laser_barrier/laser_barrier.tscn" id="4"]
 [ext_resource type="PackedScene" uid="uid://dbao83uy6k7d" path="res://levels/parallax_background.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://fax3ggarptmt" path="res://level_objects/out_of_zone/out_of_zone.tscn" id="7"]
@@ -71,13 +71,15 @@ position = Vector2(1168, -120)
 rotation = 0.1309
 length = 208.0
 
-[node name="Button" parent="." instance=ExtResource("3")]
+[node name="Button" parent="." node_paths=PackedStringArray("targets") instance=ExtResource("3")]
 position = Vector2(1344, -120)
 time = 5.0
+targets = [NodePath("../HorizontalLaser")]
 
-[node name="Button2" parent="." instance=ExtResource("3")]
+[node name="Button2" parent="." node_paths=PackedStringArray("targets") instance=ExtResource("3")]
 position = Vector2(1088, -136)
 time = 5.0
+targets = [NodePath("../VerticalLaser2"), NodePath("../VerticalLaser")]
 
 [node name="VerticalLaser" parent="." instance=ExtResource("4")]
 position = Vector2(968, -208)
@@ -244,7 +246,3 @@ rotation = -3.14159
 [node name="Spike7" parent="." instance=ExtResource("8")]
 position = Vector2(-32, -200)
 rotation = -3.14159
-
-[connection signal="status_changed" from="Button" to="HorizontalLaser" method="toggle_laser"]
-[connection signal="status_changed" from="Button2" to="VerticalLaser2" method="toggle_laser"]
-[connection signal="status_changed" from="Button2" to="VerticalLaser" method="toggle_laser"]
