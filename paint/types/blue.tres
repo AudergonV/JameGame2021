@@ -6,10 +6,15 @@
 [ext_resource type="Material" uid="uid://bbic5ktioxl7i" path="res://effects/paint_particles_blue.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://d3f2juwud8qt3" path="res://assets/sprites/obj/BlueStand.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://ba5hl6wxteeue" path="res://assets/sprites/obj/BlueBall.png" id="6"]
+[ext_resource type="Script" uid="uid://qer8rwofw1j8" path="res://paint/effects/speed_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("7")
 
 [resource]
 script = ExtResource("1")
 color = 1
+effect = SubResource("Resource_effect")
 display_name = "Speed"
 icon = ExtResource("2")
 pickup_message = "You picked up the blue laser. Color the platforms in blue to run faster!"

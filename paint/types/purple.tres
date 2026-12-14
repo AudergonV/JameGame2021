@@ -6,10 +6,15 @@
 [ext_resource type="Material" uid="uid://detnkk1ypqb2v" path="res://effects/paint_particles_purple.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://vpapjnxtb28o" path="res://assets/sprites/obj/PurpleStand.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://cc4q7euopbtqv" path="res://assets/sprites/obj/PurpleBall.png" id="6"]
+[ext_resource type="Script" uid="uid://b1pceoak5uyhk" path="res://paint/effects/gravity_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("7")
 
 [resource]
 script = ExtResource("1")
 color = 3
+effect = SubResource("Resource_effect")
 display_name = "Gravity"
 icon = ExtResource("2")
 pickup_message = "You picked up the purple laser. Color the platforms in purple and jump to reverse gravity!"

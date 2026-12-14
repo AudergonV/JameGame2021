@@ -153,7 +153,7 @@ flowchart LR
 | Chemin absolu `get_node("/root/Global")` | 10 scripts : player, laser, slime, stand, teleporter, title_screen, pause, settings, credits, level_end |
 | Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`). Depuis l'étape 4.2, le HUD écoute les signaux de `GameState`. | [player.gd](../player/player.gd), [laser.gd](../player/laser_weapon.gd), [stand.gd](../level_objects/stand/stand.gd) |
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter |
-| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:42](../player/player.gd#L42), [laser.gd:27](../player/laser_weapon.gd#L27) |
+| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:60](../player/player.gd#L60), [laser.gd:24](../player/laser_weapon.gd#L24) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau | `[connection]` dans les fichiers `Level*.tscn` |
 | Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint | [laser.gd:41-46](../player/laser_weapon.gd#L41-L46) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
@@ -164,20 +164,22 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 
 ![Atlas des tuiles peignables : neutre, bleu, vert, violet, rouge](images/paint_atlas.png)
 
-- **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L24) divise la coordonnée x de la tuile dans l'atlas par 3.
-- **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L37) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
-- **Effets sur le joueur :** à chaque image de physique, [`Player._get_surface`](../player/player.gd#L145) lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur.
+- **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L26) divise la coordonnée x de la tuile dans l'atlas par 3.
+- **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
+- **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L174) appelle l'effet (`PaintEffect`) de la peinture touchée.
 - **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
 
 ### 3.5 Physique du joueur
 
-- **Gravité :** elle est ajoutée à chaque image de physique, sans facteur `delta` : `velocity.y += gravity * 10` ([player.gd:75](../player/player.gd#L75)). À 60 images par seconde, cela fait 600 px/s².
+- **Gravité :** elle est ajoutée à chaque image de physique, sans facteur `delta` : `velocity.y += gravity * 10` ([player.gd:94](../player/player.gd#L94)). À 60 images par seconde, cela fait 600 px/s².
 - **Freinage :** des `lerp` à facteur fixe (0,1, 0,3, 0,05) sont appliqués à chaque image.
 - **Vitesse et saut :** ils varient entre des bornes en constantes (`MIN_SPEED`/`MAX_SPEED`, `MIN_JUMP_FORCE`/`MAX_JUMP_FORCE`).
 - **Rebond vert :** `_energy` s'accumule pendant la chute, et la force du rebond vaut `170 + énergie × 5`, plafonnée à 500.
 - **Gravité inversée :** `gravity` change de signe, et `up_direction` est retourné pour que `is_on_floor()` reste juste.
 - **Collé au plafond :** la gravité n'est plus appliquée tant que la tuile au-dessus de la tête est rouge.
 - **Animations :** chaque animation existe en version « Left », dessinée à part pour que le bras qui tient le laser reste devant le corps.
+
+L'étape 5.4 a sorti les effets des couleurs du joueur. Chacun est une ressource `PaintEffect` (`paint/effects/`), avec ses valeurs en exports : `max_speed` pour le bleu, `max_jump_strength` pour le vert… Les noms de variables ci-dessus sont ceux d'avant.
 
 ### 3.6 Organisation des fichiers
 
@@ -228,7 +230,7 @@ L'étape 5.1 a gardé une seule numérotation : les lasers et les socles utilise
 - l'animation, la vie et la mort ;
 - la création des effets visuels et sonores.
 
-Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_cell`, `_energy`, `_actual_speed`, `_actual_jump_force`), ce qui rend leurs interactions difficiles à suivre.
+Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_cell`, `_energy`, `_actual_speed`, `_actual_jump_force`), ce qui rend leurs interactions difficiles à suivre. L'étape 5.4 a sorti ces effets du joueur : chaque `PaintType` porte un `PaintEffect`, et `player.gd` n'a plus de `match` sur les couleurs.
 
 **F4. Le laser connaît chaque type de cible.** Pour qu'un nouvel objet réagisse au laser, il faut modifier `_physics_process` dans [laser.gd](../player/laser_weapon.gd). L'étape 5.3 a remplacé ces tests de type par une méthode `on_laser_hit` que chaque cible implémente.
 
@@ -248,7 +250,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 
 La phase 2 de la roadmap traite ce point.
 
-**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L75-L102) et [slime.gd:54](../enemies/slime/slime.gd#L54). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
+**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L69-L99) et [slime.gd:63](../enemies/slime/slime.gd#L63). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
 
 **F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`). L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`) ; l'étape 4.3 l'a centralisé dans `levels/level_sequence.tres`. Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).
 
@@ -311,7 +313,7 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
 | D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. | [slime.gd:42-44](../enemies/slime/slime.gd#L42-L44) |
 | D5 | On peut mettre le jeu en pause sur l'écran de fin. **Corrigé après l'étape 4.1 :** la pause n'est possible que pendant un niveau joué. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
-| D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [player.gd:167](../player/player.gd#L167), [player.gd:186](../player/player.gd#L186), [laser.gd:126-129](../player/laser_weapon.gd#L126-L129) |
+| D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. | [bounce_effect.gd:24](../paint/effects/bounce_effect.gd#L24), [sticky_effect.gd:10](../paint/effects/sticky_effect.gd#L10), [paint_layer.gd:24-27](../paint/paint_layer.gd#L24-L27) |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. | `Player.tscn` |
 | D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. **Corrigé après l'étape 4.1 :** ils sont enregistrés dans `user://settings.cfg` à la fermeture du menu des réglages. | `Global._ready` ; depuis l'étape 4.1, [settings.gd](../autoload/settings.gd) |
-| D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. | [player.gd:119-141](../player/player.gd#L119-L141) |
+| D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. | [player.gd:116-138](../player/player.gd#L116-L138) |

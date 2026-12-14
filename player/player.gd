@@ -2,17 +2,18 @@ class_name Player
 extends CharacterBody2D
 ## The player: runs, jumps and paints the platforms with its laser.
 ##
-## The color of a platform changes how it behaves, see [enum PaintTiles.PaintColor].
+## The paint under the player, or above it while it is in the air, changes how it moves: the
+## [PaintEffect] of each [PaintType] acts through the properties and methods below.
 
+## Normal running speed, times [member speed].
 const MIN_SPEED := 75.0
-const MAX_SPEED := 250.0
+## Normal jump strength.
 const MIN_JUMP_FORCE := 170.0
-const MAX_JUMP_FORCE := 500.0
+## Share of the horizontal speed lost at each physics frame, unless the paint changes it.
+const FRICTION := 0.3
 
 const JUMP_PARTICLES := preload("res://effects/jump_particles.tscn")
 const DEATH_PARTICLES := preload("res://effects/death_particles.tscn")
-const BOUNCE_SOUND := preload("res://effects/bounce_sound.tscn")
-const SPLAT_SOUND := preload("res://effects/splat_sound.tscn")
 
 ## Sprite animations, facing right then left.
 const _ANIM_IDLE := &"Idle"
@@ -31,17 +32,25 @@ const _ANIM_JUMPING_LEFT := &"JumpingLeft"
 @export var respawn_point := Vector2.ZERO
 @export var pointer: Texture2D
 
-var _on_gravity_cell := false
-var _sticky := false
+## Running speed. The blue paint raises it.
+var run_speed := MIN_SPEED
+## Strength of the next jump. The green paint raises it.
+var jump_strength := MIN_JUMP_FORCE
+## Share of the horizontal speed lost at the end of this physics frame. Set back to
+## [constant FRICTION] at each frame, before the paint effects.
+var friction := FRICTION
+## While stuck to the ceiling, the gravity does not pull the player.
+var sticky := false
+## Pixels fallen since the player left the floor, or 0 while it goes up.
+var fall_energy := 0.0
+
 var _running := false
 var _invincibility := false
 var _facing_left := false
-var _actual_speed := MIN_SPEED
-var _actual_jump_force := MIN_JUMP_FORCE
-## Grows while falling: the next bounce on a green platform goes higher.
-var _energy := 0.0
 var _life := 100
 var _floor_direction := Vector2.UP
+## Paint of the last floor the player stood on, until it jumps from it.
+var _floor_paint: PaintType
 
 @onready var weapon: LaserWeapon = $Weapon
 @onready var _sprite: AnimatedSprite2D = $Sprite
@@ -61,11 +70,11 @@ func _physics_process(delta: float) -> void:
 	weapon.rotation = weapon.global_position.angle_to_point(get_global_mouse_position())
 	_running = false
 	if Input.is_action_pressed(InputActions.LEFT):
-		velocity.x = -_actual_speed
+		velocity.x = -run_speed
 		_facing_left = true
 		_running = true
 	if Input.is_action_pressed(InputActions.RIGHT):
-		velocity.x = _actual_speed
+		velocity.x = run_speed
 		_facing_left = false
 		_running = true
 	weapon.toggle_casting(Input.is_action_pressed(InputActions.FIRE))
@@ -73,43 +82,21 @@ func _physics_process(delta: float) -> void:
 		weapon.next_weapon()
 	if Input.is_action_just_pressed(InputActions.DOWN):
 		if gravity > 0:
-			_sticky = false
+			sticky = false
 		else:
-			_jump()
+			jump()
 	if Input.is_action_pressed(InputActions.JUMP):
 		if gravity > 0:
-			_jump()
+			jump()
 		else:
-			_sticky = false
-	if not _sticky:
+			sticky = false
+	if not sticky:
 		velocity.y += gravity * GamePhysics.GRAVITY
 	_animate()
 	up_direction = _floor_direction
 	move_and_slide()
 	velocity.x = lerpf(velocity.x, 0.0, 0.1)
-
-	var surface := _get_surface()
-	if is_on_floor():
-		if surface == PaintTiles.PaintColor.BLUE:
-			velocity.x = lerpf(velocity.x, 0.0, 0.05)
-		else:
-			_actual_speed = lerpf(_actual_speed, speed * MIN_SPEED, 0.2)
-			velocity.x = lerpf(velocity.x, 0.0, 0.3)
-		if surface != PaintTiles.PaintColor.GREEN:
-			_actual_jump_force = MIN_JUMP_FORCE
-		if surface != PaintTiles.PaintColor.PURPLE:
-			_on_gravity_cell = false
-		_energy = 0.0
-	else:
-		velocity.x = lerpf(velocity.x, 0.0, 0.3)
-		if surface != PaintTiles.PaintColor.RED:
-			_sticky = false
-		if gravity > 0 and velocity.y > 0:
-			_energy += velocity.y * delta
-		elif gravity < 0 and velocity.y < 0:
-			_energy -= velocity.y * delta
-		else:
-			_energy = 0.0
+	_apply_paint(delta)
 
 
 func take_damage(damage: int) -> void:
@@ -127,7 +114,7 @@ func take_damage(damage: int) -> void:
 
 
 func die() -> void:
-	_spawn(DEATH_PARTICLES, get_parent())
+	spawn_effect(DEATH_PARTICLES, get_parent())
 	_sprite.play(_ANIM_IDLE if velocity.x >= 0 else _ANIM_IDLE_LEFT)
 	set_physics_process(false)
 	weapon.flash()
@@ -142,8 +129,8 @@ func die() -> void:
 	position = respawn_point
 	gravity = 1.0
 	velocity = Vector2.ZERO
-	_sticky = false
-	_on_gravity_cell = false
+	sticky = false
+	_floor_paint = null
 	_running = false
 	_floor_direction = Vector2.UP
 	_life = 100
@@ -151,62 +138,70 @@ func die() -> void:
 	set_physics_process(true)
 
 
-## Applies the effect of the paint under (or above) the player and returns its color.
-func _get_surface() -> int:
-	var cell := _platforms.local_to_map(_platforms.to_local(global_position))
-	var floor_offset := Vector2i(_floor_direction)
-	if is_on_floor():
-		match PaintTiles.get_color(_platforms, cell - floor_offset):
-			PaintTiles.PaintColor.BLUE:
-				_speed_cell()
-				return PaintTiles.PaintColor.BLUE
-			PaintTiles.PaintColor.GREEN:
-				_jump_cell()
-				return PaintTiles.PaintColor.GREEN
-			PaintTiles.PaintColor.PURPLE:
-				_on_gravity_cell = true
-				return PaintTiles.PaintColor.PURPLE
-	elif PaintTiles.get_color(_platforms, cell + floor_offset) == PaintTiles.PaintColor.RED:
-		_sticky_cell()
-		return PaintTiles.PaintColor.RED
-	return PaintTiles.NO_PAINT
+## Whether the player runs, left or right, at this physics frame.
+func is_running() -> bool:
+	return _running
 
 
-func _sticky_cell() -> void:
-	if not _sticky:
-		_spawn(SPLAT_SOUND, get_tree().root)
-	_sticky = true
-
-
-func _speed_cell() -> void:
-	if Input.is_action_pressed(InputActions.LEFT) or Input.is_action_pressed(InputActions.RIGHT):
-		_actual_speed = lerpf(_actual_speed, speed * MAX_SPEED, 0.02)
-	else:
-		_actual_speed = lerpf(_actual_speed, speed * MIN_SPEED, 0.2)
-
-
-func _jump_cell() -> void:
-	if _energy == 0.0:
-		if _actual_speed >= MIN_SPEED:
-			_actual_jump_force += 50.0 * absf(velocity.x) / 100.0
-		else:
-			_actual_jump_force += 50.0
-	else:
-		_actual_jump_force = minf(MIN_JUMP_FORCE + _energy * 5.0, MAX_JUMP_FORCE)
-	_spawn(BOUNCE_SOUND, get_tree().root)
-	_jump()
-
-
-func _jump() -> void:
+## Jumps with [member jump_strength], if the player is on the floor. The paint it jumps from
+## gets [method PaintEffect.on_jump].
+func jump() -> void:
 	if not is_on_floor():
 		return
-	_spawn(JUMP_PARTICLES, get_parent())
-	velocity.y = -_actual_jump_force * jump_force * gravity
-	if _on_gravity_cell:
-		gravity = -gravity
-		_floor_direction = -_floor_direction
-		_on_gravity_cell = false
-		_gravity_audio.play()
+	spawn_effect(JUMP_PARTICLES, get_parent())
+	velocity.y = -jump_strength * jump_force * gravity
+	var paint := _floor_paint
+	_floor_paint = null
+	if paint:
+		paint.effect.on_jump(self)
+
+
+## Reverses the gravity: the floor becomes the ceiling.
+func reverse_gravity() -> void:
+	gravity = -gravity
+	_floor_direction = -_floor_direction
+	_gravity_audio.play()
+
+
+## Adds an effect (particles, sound) to [param parent], at the player's position.
+func spawn_effect(scene: PackedScene, parent: Node) -> void:
+	var effect: Node2D = scene.instantiate()
+	parent.add_child(effect)
+	effect.global_position = global_position
+
+
+## Applies the paint effects after the player moved, then the friction, and measures the fall.
+func _apply_paint(delta: float) -> void:
+	var paint := _touched_paint()
+	friction = FRICTION
+	if paint:
+		if is_on_floor():
+			paint.effect.on_floor(self)
+		else:
+			paint.effect.on_ceiling(self)
+	for other in PaintPalette.TYPES:
+		if other != paint:
+			other.effect.reset(self)
+	velocity.x = lerpf(velocity.x, 0.0, friction)
+	if is_on_floor():
+		_floor_paint = paint
+		fall_energy = 0.0
+	elif gravity > 0 and velocity.y > 0:
+		fall_energy += velocity.y * delta
+	elif gravity < 0 and velocity.y < 0:
+		fall_energy -= velocity.y * delta
+	else:
+		fall_energy = 0.0
+
+
+## Returns the paint the player stands on, or the paint above it while it is in the air (below
+## it when the gravity is reversed), or [code]null[/code].
+func _touched_paint() -> PaintType:
+	var cell := _platforms.local_to_map(_platforms.to_local(global_position))
+	var floor_offset := Vector2i(_floor_direction)
+	var paint_cell := cell - floor_offset if is_on_floor() else cell + floor_offset
+	var color := PaintTiles.get_color(_platforms, paint_cell)
+	return PaintPalette.get_type(color as PaintTiles.PaintColor)
 
 
 func _animate() -> void:
@@ -238,13 +233,6 @@ func _set_hit_strength(value: float) -> void:
 func _update_life(offset := 0) -> void:
 	_life += offset
 	GameState.set_player_life(_life)
-
-
-## Adds an effect (particles, sound) at the player's position.
-func _spawn(scene: PackedScene, parent: Node) -> void:
-	var effect: Node2D = scene.instantiate()
-	parent.add_child(effect)
-	effect.global_position = global_position
 
 
 func _on_invincibility_timer_timeout() -> void:

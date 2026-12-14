@@ -6,10 +6,15 @@
 [ext_resource type="Material" uid="uid://dvdjjyybnu27q" path="res://effects/paint_particles_green.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://dif0h74nmabjb" path="res://assets/sprites/obj/GreenStand.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://p7teobc3ae2n" path="res://assets/sprites/obj/GreenBall.png" id="6"]
+[ext_resource type="Script" uid="uid://dft51gk8dspwv" path="res://paint/effects/bounce_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("7")
 
 [resource]
 script = ExtResource("1")
 color = 2
+effect = SubResource("Resource_effect")
 display_name = "Jump"
 icon = ExtResource("2")
 pickup_message = "You picked up the green laser. Color the platforms in green to jump higher!"

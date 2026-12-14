@@ -1,12 +1,15 @@
 class_name PaintType
 extends Resource
-## One paint color and how it looks: in the HUD, on the player's laser and on its stand.
+## One paint color: its effect on the player, and how it looks in the HUD, on the player's laser
+## and on its stand.
 ##
 ## There is one of them per color but [constant PaintTiles.PaintColor.NEUTRAL], in
 ## [code]paint/types/[/code]. [PaintPalette] lists them.
 
 ## Color of the paint tiles, in the atlas.
 @export var color := PaintTiles.PaintColor.BLUE
+## How the paint changes the way the player moves.
+@export var effect: PaintEffect
 
 @export_group("HUD")
 ## Name of the laser in the HUD, after its effect.

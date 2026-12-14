@@ -6,10 +6,15 @@
 [ext_resource type="Material" uid="uid://yppro1u2mxht" path="res://effects/paint_particles_red.tres" id="4"]
 [ext_resource type="Texture2D" uid="uid://djtxvo624in4d" path="res://assets/sprites/obj/RedStand.png" id="5"]
 [ext_resource type="Texture2D" uid="uid://cbjkygyftjemh" path="res://assets/sprites/obj/RedBall.png" id="6"]
+[ext_resource type="Script" uid="uid://du38gj8mu26si" path="res://paint/effects/sticky_effect.gd" id="7"]
+
+[sub_resource type="Resource" id="Resource_effect"]
+script = ExtResource("7")
 
 [resource]
 script = ExtResource("1")
 color = 4
+effect = SubResource("Resource_effect")
 display_name = "Sticky"
 icon = ExtResource("2")
 pickup_message = "You picked up the red laser. Color the ceiling in red and get sticked to it!"

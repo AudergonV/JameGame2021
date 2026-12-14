@@ -101,8 +101,7 @@ func _run() -> void:
 	_paint(_row(2, 32, 43), PaintTiles.PaintColor.PURPLE)
 	_paint(_row(-8, 32, 36), PaintTiles.PaintColor.PURPLE)
 	_player().global_position = Vector2(560, -60)
-	_player().gravity = -1.0
-	_player()._floor_direction = Vector2.DOWN
+	_player().reverse_gravity()
 	await _frames(60)
 	await _shot("gravity")
 

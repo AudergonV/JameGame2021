@@ -36,7 +36,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen | fait |
 | [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen | fait |
 | [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible | fait |
-| [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |  |
+| [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé | fait |
 | [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |  |
 | [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |  |
 | [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |  |
@@ -248,7 +248,7 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
 
 ## Phase 5 : couleurs pilotées par les données
 
-Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tres`, un script d'effet et un bloc dans l'atlas**, au lieu de modifier une dizaine de fichiers.
+Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tres`, un script d'effet et un bloc dans l'atlas**, plus une entrée dans l'énumération `PaintColor` et une ligne dans `PaintPalette`, au lieu de modifier une dizaine de fichiers.
 
 ### 5.1 Une seule numérotation des couleurs
 
@@ -296,7 +296,7 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
 
 ### 5.4 Effets de couleur hors du joueur
 
-*F3 · L · risque élevé (sensations de jeu) · après 5.2 et 0.1*
+*F3 · L · risque élevé (sensations de jeu) · après 5.2 et 0.1 · fait*
 
 - **Quoi :**
   - Créer une classe `PaintEffect` avec quelques points d'entrée (`on_floor`, `on_ceiling`, `on_jump`, `reset`) et 4 implémentations : vitesse, rebond, gravité, collant.
@@ -308,6 +308,13 @@ Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tr
     - joueur qui reste collé sous du rouge.
   - Garder exactement les valeurs actuelles (facteurs de `lerp`, formule de l'énergie).
 - **Résultat :** les effets sont isolés et testables. Ajouter une mécanique ne touche plus le cœur du joueur.
+- **Réalisation :**
+  - Les tests ciblés ont leur propre commit, avant l'extraction. [tests/paint_effects_test.gd](../tests/paint_effects_test.gd) construit une petite salle de tuiles pour chaque test et pilote le joueur avec les actions du clavier. Il ne mesure que ce qui se voit : position, vitesse, sens de la gravité, contact avec le sol. Un cinquième test couvre une interaction des couleurs : en passant du violet au vert, le rebond inverse la gravité. Les valeurs attendues ont été mesurées sur l'ancien code. Cinq modifications volontaires de `player.gd` font chacune échouer au moins un contrôle.
+  - `paint/effects/` contient `PaintEffect`, avec `on_floor`, `on_ceiling`, `on_jump` et `reset`, et les quatre effets : `SpeedEffect`, `BounceEffect`, `GravityEffect` et `StickyEffect`. Leurs valeurs sont des exports réglables dans l'inspecteur, avec les valeurs d'origine. Chaque `PaintType` contient son effet.
+  - `reset` est appelé à chaque image pour chaque peinture que le joueur ne touche pas. C'est là que la vitesse retombe, que la force de saut revient à la normale et que le joueur se décolle du plafond.
+  - `Player` expose `run_speed`, `jump_strength`, `friction`, `sticky`, `fall_energy`, `jump()`, `reverse_gravity()`, `is_running()` et `spawn_effect()`. Le drapeau `_on_gravity_cell` devient la peinture du dernier sol (`_floor_paint`), qui reçoit `on_jump` au saut suivant. Les sons de rebond et d'éclaboussure passent dans leurs effets.
+  - Avant et après l'extraction, la trajectoire du joueur sur 900 images (toutes les couleurs, sauts, plafonds rouge et violet) est identique à la sixième décimale.
+  - L'outil de captures inverse la gravité avec `reverse_gravity()`.
 
 ## Phase 6 : composants réutilisables
 
