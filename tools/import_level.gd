@@ -26,11 +26,10 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var builder: Object = load("res://levels/level_builder.gd").new()
-	var level_file: Script = load("res://levels/level_file.gd")
 	for i in range(0, args.size(), 2):
 		var file_path := ProjectSettings.localize_path(args[i])
 		var scene_path := ProjectSettings.localize_path(args[i + 1])
-		var data: Dictionary = level_file.read(file_path)
+		var data: Dictionary = builder.load_file(file_path)
 		if data.is_empty():
 			quit(1)
 			return

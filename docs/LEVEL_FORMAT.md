@@ -7,7 +7,7 @@ Le format ne dépend pas de Godot : il ne contient ni chemin de ressource, ni no
 ## Principes
 
 - **Fichier :** du JSON en UTF-8, avec l'extension `.json`. Les niveaux du jeu sont rangés dans `levels/data/`.
-- **Version :** chaque fichier indique la version du format dans `format_version`. Le jeu lit les versions qu'il connaît. Il fait passer un fichier ancien à la version courante par des migrations, et il refuse un fichier plus récent que lui.
+- **Version :** chaque fichier indique la version du format dans `format_version`. Le jeu fait passer un fichier ancien à la version courante par des migrations, et il refuse un fichier plus récent que lui (voir [Versions](#versions)).
 - **Unités :**
   - Les positions sont en pixels, dans le repère du niveau : l'axe x va vers la droite, l'axe y vers le bas.
   - Les angles sont en degrés, positifs dans le sens des aiguilles d'une montre (l'axe y étant vers le bas).
@@ -168,6 +168,49 @@ Tout ce qui est commun aux niveaux vient de la scène de base `levels/level_base
 - l'ordre d'affichage des trois couches de tuiles et leur réglage.
 
 L'ordre des niveaux n'est pas non plus dans le fichier : c'est la séquence des niveaux qui associe chaque identifiant à son fichier.
+
+## Validation
+
+Le jeu valide un fichier avant de construire le niveau, et refuse un fichier qui a un problème. Le validateur, `LevelValidator`, donne un message par problème, précédé de l'endroit du fichier. Il vérifie :
+
+- les champs obligatoires et les champs inconnus de chaque objet ;
+- le type de chaque valeur : nombre, nombre entier, texte, `[x, y]`, cellule de six entiers ;
+- l'identifiant du niveau et ceux des entités : leur forme, leur unicité, les noms réservés ;
+- les identifiants du catalogue : fond, environnement, tileset et type d'entité ;
+- les rôles des couches, chacun au plus une fois ;
+- les cellules : position déjà occupée, source, tuile et variante présentes dans le tileset ;
+- les propriétés de chaque entité : propriété connue de son type, bornes, choix possibles, et niveau existant dans la séquence pour un téléporteur ;
+- les liens : entités existantes, types compatibles, lien répété.
+
+Exemples de messages :
+
+```text
+entities[1] (Button).properties.time: 0 is out of bounds: at least 0.05
+entities[0] (Stand).properties.color: "pink" is not one of the choices (blue, green, purple, red)
+entities[7] (Teleporter).properties.target_level: unknown level "level_9", see res://levels/level_sequence.tres
+links[3]: a slime cannot command a laser_barrier
+layers[0].cells[0]: the source 0 has no tile (99, 0)
+format_version: version 2 is newer than this game, which reads up to version 1
+```
+
+Un éditeur de niveaux peut appeler `LevelValidator.validate()` sur ce qu'il s'apprête à écrire.
+
+## Versions
+
+Cette page décrit la version 1, la première. Quand le format change, sa version augmente, et une migration fait passer les fichiers de la version précédente à la nouvelle :
+
+- `LevelFile.FORMAT_VERSION` donne la version que le jeu écrit et lit ;
+- `LevelMigrations` applique les migrations une version après l'autre, à la lecture, avant la validation ;
+- un fichier plus récent que le jeu est refusé.
+
+Pour changer le format :
+
+1. augmenter `LevelFile.FORMAT_VERSION` ;
+2. ajouter à `LevelMigrations.get_steps()` la fonction qui transforme les données de la version précédente en données de la nouvelle ;
+3. décrire la nouvelle version dans cette page ;
+4. réécrire les niveaux du jeu dans la nouvelle version, avec `tools/import_level.gd` puis `tools/export_level.gd`.
+
+Tout changement du format demande une nouvelle version, même l'ajout d'un champ facultatif : une version plus ancienne du jeu refuserait ce champ, qu'elle ne connaît pas.
 
 ## Écriture par le jeu
 

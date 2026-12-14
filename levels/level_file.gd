@@ -63,6 +63,11 @@ static func _format(value: Variant, indent: String, used: int, expand := false) 
 	return "[\n%s\n%s]" % [",\n".join(lines), indent]
 
 
+## [param value] as JSON on one line, numbers written as in a level file.
+static func to_json(value: Variant) -> String:
+	return _compact(value)
+
+
 static func _compact(value: Variant) -> String:
 	if value is Dictionary:
 		var parts := PackedStringArray()

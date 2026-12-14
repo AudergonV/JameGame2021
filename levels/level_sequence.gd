@@ -4,6 +4,7 @@ extends Resource
 ##
 ## A teleporter sends the player to the next level of the sequence, or to the level it names.
 
+const PATH := "res://levels/level_sequence.tres"
 ## Metadata of a level node: its identifier in the sequence. [LevelBuilder] gives it to the
 ## levels it builds, and [code]SceneRouter[/code] to the levels it loads.
 const LEVEL_ID_META := &"level_id"

@@ -10,7 +10,7 @@ extends Node
 ## level anymore, back on the title screen.
 signal level_changed(level: Node)
 
-const LEVEL_SEQUENCE_PATH := "res://levels/level_sequence.tres"
+const LEVEL_SEQUENCE_PATH := LevelSequence.PATH
 
 var level_sequence: LevelSequence
 

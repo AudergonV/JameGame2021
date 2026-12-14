@@ -47,7 +47,7 @@ func describe(level: Level, id: StringName, level_name: String) -> Dictionary:
 
 	var nodes: Array[Node2D] = []
 	var ids := {}
-	var base_names := _get_base_names()
+	var base_names := LevelBuilder.get_base_names()
 	for child in level.get_children():
 		if not child.name in base_names:
 			_collect(child, "", nodes, ids)
@@ -183,15 +183,6 @@ func _get_links(nodes: Array[Node2D], ids: Dictionary) -> Array:
 			else:
 				problems.append("%s: links to %s, which is not an entity" % [ids[node], target])
 	return links
-
-
-static func _get_base_names() -> Array[StringName]:
-	var base: Node = load(LevelBuilder.BASE_SCENE_PATH).instantiate()
-	var names: Array[StringName] = []
-	for child in base.get_children():
-		names.append(child.name)
-	base.free()
-	return names
 
 
 ## [param value] as the coordinates of the level file, see [method _short].

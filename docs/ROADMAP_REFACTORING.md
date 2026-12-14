@@ -51,7 +51,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible | fait |
 | [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen | fait |
 | [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen | fait |
-| [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |  |
+| [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible | fait |
 
 ```mermaid
 flowchart LR
@@ -564,13 +564,24 @@ Alternatives écartées :
 
 ### 8.5 Validation, versions et aller-retour
 
-*F13 · S · risque faible · après 8.3*
+*F13 · S · risque faible · après 8.3 · fait*
 
 - **Quoi :**
   - Un validateur donne des messages clairs : type inconnu, propriété manquante ou hors bornes, lien vers une entité absente, identifiant de niveau inconnu.
   - Des migrations font passer un fichier d'une version du format à la suivante.
   - Un test d'aller-retour vérifie que charger, réécrire puis recharger un niveau donne le même niveau.
 - **Résultat :** un éditeur ne peut pas produire un fichier que le jeu chargerait mal, et les anciens niveaux restent lisibles quand le format évolue.
+- **Réalisation :**
+  - `LevelValidator.validate()` renvoie la liste des problèmes d'un fichier, chacun précédé de son endroit, par exemple `entities[1] (Button).properties.time: 0 is out of bounds: at least 0.05`. Il vérifie les champs obligatoires et inconnus, les types de valeurs, les identifiants (forme, unicité, noms réservés de la base), les identifiants du catalogue, les cellules jusqu'à la tuile et la variante du tileset, les propriétés de chaque entité (bornes, choix, niveau existant dans la séquence) et les liens (entités existantes, types compatibles, doublons). La liste est dans [LEVEL_FORMAT.md](LEVEL_FORMAT.md#validation).
+  - `LevelBuilder.load_file()` lit un fichier, le migre et le valide. Le jeu ne construit donc plus un niveau invalide : il signale chaque problème et ne charge pas le niveau. L'outil d'export valide aussi ce qu'il écrit.
+  - `LevelMigrations` fait passer les données d'une version à la suivante jusqu'à la version courante, sans modifier les données reçues. La version 1 étant la première, la liste des migrations est vide. [LEVEL_FORMAT.md](LEVEL_FORMAT.md#versions) explique comment ajouter une version.
+  - Tests :
+    - les quatre niveaux et la fixture sont valides ;
+    - aller-retour : lu, réécrit puis relu, chaque fichier redonne le même texte et les mêmes données ; construit puis reconverti, il redonne le même fichier ;
+    - 18 fichiers fautifs, tirés de la fixture, donnent chacun le message attendu, et lui seul ;
+    - deux fausses migrations (un format en version 3) amènent un fichier de version 1 ou 2 en version 3, sans toucher à l'original ;
+    - le constructeur refuse un fichier invalide.
+  - Lire, valider et construire un niveau prend environ 30 ms, dont la moitié pour la validation.
 
 ### Ensuite, l'éditeur de niveaux (hors roadmap)
 

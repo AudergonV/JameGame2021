@@ -29,7 +29,11 @@ func run(test: Node) -> void:
 	_check_catalog(catalog)
 	for entry in SceneRouter.level_sequence.levels:
 		if not entry.data_file.is_empty():
-			_check_level_file(entry)
+			_check_level_file(entry.data_file, entry.id)
+	_check_level_file(FIXTURE_PATH, &"test_level")
+	_check_validator()
+	_check_migrations()
+	_check_invalid_file()
 	await _check_builder()
 	_check_editing_scene()
 	_check_sequence()
@@ -71,17 +75,181 @@ func _check_catalog(catalog: EntityCatalog) -> void:
 	)
 
 
-## The level file of [param entry] is the one the converter writes for the level built from it:
-## the builder and the converter keep everything the file holds.
-func _check_level_file(entry: LevelEntry) -> void:
-	var level := LevelBuilder.new().build_file(entry.data_file)
+## The level file at [param path], of the level [param id], is valid. Read then written again,
+## it gives the same text, which reads as the same data. And it is the file the converter writes
+## for the level built from it: the builder and the converter keep everything it holds.
+func _check_level_file(path: String, id: StringName) -> void:
+	var text := FileAccess.get_file_as_string(path)
+	var data := LevelFile.read(path)
+	var problems := LevelValidator.new().validate(data)
+	_test.check(problems.is_empty(), "%s: level file valid %s" % [id, problems])
+	var written := LevelFile.to_text(data)
+	_test.check(
+		written == text and JSON.parse_string(written) == data,
+		"%s: level file read, written and read again the same" % id
+	)
+	var level := LevelBuilder.new().build(data)
 	var exporter := LevelExporter.new()
-	var text := LevelFile.to_text(exporter.describe(level, entry.id, String(entry.id).capitalize()))
+	var exported := LevelFile.to_text(exporter.describe(level, id, data.name))
 	level.free()
 	_test.check(
-		exporter.problems.is_empty() and text == FileAccess.get_file_as_string(entry.data_file),
-		"%s: level file written back the same %s" % [entry.id, exporter.problems]
+		exporter.problems.is_empty() and exported == text,
+		"%s: level built then converted back to the same file %s" % [id, exporter.problems]
 	)
+
+
+## The validator gives a clear message for each problem of a level file.
+func _check_validator() -> void:
+	var validator := LevelValidator.new()
+	var cases := [
+		[
+			func(data: Dictionary) -> void: data.entities[0].type = "lever",
+			[
+				(
+					'entities[0] (Stand).type: unknown type "lever" (known: slime, spike, stand, '
+					+ "floor_switch, wall_switch, laser_barrier, teleporter)"
+				)
+			]
+		],
+		[func(data: Dictionary) -> void: data.settings.erase("spawn"), ["settings.spawn: missing"]],
+		[
+			func(data: Dictionary) -> void: data.entities[1].properties.time = 0,
+			["entities[1] (Button).properties.time: 0 is out of bounds: at least 0.05"]
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[1].properties.colour = 1,
+			[
+				"entities[1] (Button).properties.colour: unknown property of floor_switch (known: time)"
+			]
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[0].properties.color = "pink",
+			[
+				(
+					'entities[0] (Stand).properties.color: "pink" is not one of the choices '
+					+ "(blue, green, purple, red)"
+				)
+			]
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[7].properties.target_level = "level_9",
+			[
+				(
+					'entities[7] (Teleporter).properties.target_level: unknown level "level_9", '
+					+ "see res://levels/level_sequence.tres"
+				)
+			]
+		],
+		[
+			func(data: Dictionary) -> void: data.links[2].to = "Nowhere",
+			['links[2].to: no entity "Nowhere"']
+		],
+		[
+			func(data: Dictionary) -> void: data.links.append({"from": "Slime", "to": "Barrier"}),
+			["links[3]: a slime cannot command a laser_barrier"]
+		],
+		[
+			func(data: Dictionary) -> void: data.links.append({"from": "Button", "to": "Barrier"}),
+			["links[3]: the link from Button to Barrier is repeated"]
+		],
+		[
+			func(data: Dictionary) -> void: data.format_version = 2,
+			["format_version: version 2 is newer than this game, which reads up to version 1"]
+		],
+		[
+			func(data: Dictionary) -> void: data.id = "Level 1",
+			['id: "Level 1": expected lowercase letters, digits and _']
+		],
+		[func(data: Dictionary) -> void: data.settings.zoom = 2, ["settings.zoom: unknown field"]],
+		[
+			func(data: Dictionary) -> void: data.layers[2].role = "paint",
+			["layers[2].role: a second paint layer"]
+		],
+		[
+			func(data: Dictionary) -> void: data.layers[0].cells[0][3] = 99,
+			["layers[0].cells[0]: the source 0 has no tile (99, 0)"]
+		],
+		[
+			func(data: Dictionary) -> void: data.layers[1].cells.append([0, 0, 0, 2, 3, 0]),
+			["layers[1].cells[45]: the cell (0, 0) is already used"]
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[5].id = "Stand",
+			['entities[5] (Stand).id: "Stand" is repeated']
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[5].id = "Player",
+			['entities[5] (Player).id: "Player" is the name of a node of the base scene']
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[6].position = ["a", 0],
+			['entities[6] (Slime).position: ["a", 0]: expected [x, y]']
+		],
+	]
+	var fixture := LevelFile.read(FIXTURE_PATH)
+	var wrong := []
+	for case in cases:
+		var data := fixture.duplicate(true)
+		case[0].call(data)
+		var problems := validator.validate(data)
+		if problems != PackedStringArray(case[1]):
+			wrong.append(problems)
+	_test.check(wrong.is_empty(), "validator messages %s" % [wrong])
+
+
+## Migrations bring a level file to the current version, one version after the other.
+func _check_migrations() -> void:
+	var fixture := LevelFile.read(FIXTURE_PATH)
+	var migrations := LevelMigrations.new()
+	_test.check(
+		(
+			migrations.steps.size() == LevelFile.FORMAT_VERSION - 1
+			and migrations.migrate(fixture) == fixture
+		),
+		"no migration of a file of the current version"
+	)
+	# A format at version 3, whose version 2 renamed "name" to "title" and whose version 3 added
+	# "meta".
+	migrations.version = 3
+	migrations.steps.assign([_rename_name, _add_meta])
+	var from_1 := migrations.migrate(fixture)
+	var from_2 := migrations.migrate({"format_version": 2, "title": "T"})
+	var newer := {"format_version": 4}
+	_test.check(
+		(
+			from_1.format_version == 3
+			and from_1.title == "Test level"
+			and not from_1.has("name")
+			and from_1.meta == {"migrated_from": 2}
+			and fixture.name == "Test level"
+			and from_2 == {"format_version": 3, "title": "T", "meta": {"migrated_from": 2}}
+			and migrations.migrate(newer) == newer
+		),
+		"migrations from versions 1 and 2 to version 3"
+	)
+
+
+func _rename_name(data: Dictionary) -> Dictionary:
+	data.title = data.name
+	data.erase("name")
+	return data
+
+
+func _add_meta(data: Dictionary) -> Dictionary:
+	data.meta = {"migrated_from": data.format_version}
+	return data
+
+
+## The builder refuses a file that is not valid.
+func _check_invalid_file() -> void:
+	var path := "user://invalid_level.json"
+	var data := LevelFile.read(FIXTURE_PATH)
+	data.entities[0].type = "lever"
+	LevelFile.write(data, path)
+	print("The next ERROR is expected: the test builds a level file that is not valid.")
+	var level := LevelBuilder.new().build_file(path)
+	DirAccess.remove_absolute(path)
+	_test.check(level == null, "invalid level file not built")
 
 
 ## A level scene made for the Godot editor holds the same level, and plays alone: it knows its

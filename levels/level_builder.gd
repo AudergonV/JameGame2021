@@ -21,13 +21,37 @@ func _init(entity_catalog: EntityCatalog = load(EntityCatalog.PATH)) -> void:
 	catalog = entity_catalog
 
 
-## The level of the file at [param path], or null if the file cannot be read.
+## The level of the file at [param path], or null if the file cannot be read or is not valid.
 func build_file(path: String) -> Level:
-	var data := LevelFile.read(path)
+	var data := load_file(path)
 	return build(data) if not data.is_empty() else null
 
 
-## The level described by [param data], the content of a level file. With
+## The data of the level file at [param path], brought to the current version of the format and
+## validated. Empty, with an error for each problem, if it cannot be read or is not valid.
+func load_file(path: String) -> Dictionary:
+	var data := LevelFile.read(path)
+	if data.is_empty():
+		return {}
+	data = LevelMigrations.new().migrate(data)
+	var problems := LevelValidator.new(catalog).validate(data)
+	for problem in problems:
+		push_error("%s: %s" % [path, problem])
+	return data if problems.is_empty() else {}
+
+
+## Names of the nodes of the base scene, which the entities cannot take.
+static func get_base_names() -> Array[StringName]:
+	var base: Node = load(BASE_SCENE_PATH).instantiate()
+	var names: Array[StringName] = []
+	for child in base.get_children():
+		names.append(child.name)
+	base.free()
+	return names
+
+
+## The level described by [param data], the content of a valid level file (see
+## [method load_file]). With
 ## [param for_editor], the level can be saved as a scene that inherits the base scene, to be
 ## changed in the Godot editor.
 func build(data: Dictionary, for_editor := false) -> Level:

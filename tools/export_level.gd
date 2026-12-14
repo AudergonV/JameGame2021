@@ -8,7 +8,8 @@ extends SceneTree
 ##     levels/editing/my_level.tscn levels/data/my_level.json
 ## [/codeblock]
 ## The identifier of the level is the name of its file, here [code]my_level[/code], and its name
-## is made from it. The tool stops on what the format cannot describe, and exits with code 1.
+## is made from it. The tool stops on what the format cannot describe and on what is not valid,
+## and exits with code 1.
 ## tools/import_level.gd makes a scene from a level file.
 ##
 ## Godot compiles this script before the names of the autoloads exist, so it loads the classes of
@@ -22,6 +23,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var exporter: Object = load("res://levels/level_exporter.gd").new()
+	var validator: Object = load("res://levels/level_validator.gd").new()
 	var level_file: Script = load("res://levels/level_file.gd")
 	for i in range(0, args.size(), 2):
 		var scene_path := ProjectSettings.localize_path(args[i])
@@ -35,8 +37,9 @@ func _initialize() -> void:
 		var id := file_path.get_file().get_basename()
 		var data: Dictionary = exporter.describe(level, id, id.capitalize())
 		level.free()
-		if not exporter.problems.is_empty():
-			printerr("%s:\n  %s" % [scene_path, "\n  ".join(exporter.problems)])
+		var problems: PackedStringArray = exporter.problems + validator.validate(data)
+		if not problems.is_empty():
+			printerr("%s:\n  %s" % [scene_path, "\n  ".join(problems)])
 			quit(1)
 			return
 		var error: Error = level_file.write(data, file_path)
