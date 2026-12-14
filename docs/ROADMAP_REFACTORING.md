@@ -472,7 +472,7 @@ Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction 
 | D5 | La pause est possible sur l'écran de fin | 4.1 · corrigé |
 | D6 | Les effets ponctuels ne sont jamais libérés | 6.6 |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 |
-| D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) |
+| D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) · corrigé |
 | D9 | Le code de `Player.die()` peut reprendre sur un nœud libéré | 7.2 |
 
 ## Décisions

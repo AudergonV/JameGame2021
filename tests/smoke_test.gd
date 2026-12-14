@@ -13,4 +13,6 @@ extends SceneTree
 
 
 func _initialize() -> void:
+	# Before the autoloads are ready: the player's saved settings stay out of the test.
+	root.get_node("Settings").save_path = ""
 	root.add_child(load("res://tests/smoke_test_steps.gd").new())

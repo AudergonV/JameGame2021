@@ -13,7 +13,9 @@ extends SceneTree
 
 
 func _initialize() -> void:
-	# Before the autoloads are ready: the game stays windowed, so every capture has the size of
-	# the window.
-	root.get_node("Settings").fullscreen = false
+	# Before the autoloads are ready: the player's saved settings stay out of the captures, and
+	# the game stays windowed, so every capture has the size of the window.
+	var settings := root.get_node("Settings")
+	settings.save_path = ""
+	settings.fullscreen = false
 	root.add_child(load("res://tools/capture_docs_steps.gd").new())

@@ -230,10 +230,17 @@ func _run() -> void:
 	# Settings and credits menus.
 	SceneRouter.load_menu("Settings")
 	await get_tree().process_frame
+	# The settings are saved when the menu closes, here in a file of the test.
+	Settings.save_path = "user://smoke_test_settings.cfg"
 	menu().get_node("%MusicSlider").value = 0.5
 	check(is_equal_approx(Settings.music_volume, 0.5), "music slider")
 	menu().get_node("GridContainer/BackButton").pressed.emit()
 	await get_tree().process_frame
+	Settings.music_volume = 0.1
+	Settings.load_from_file()
+	check(is_equal_approx(Settings.music_volume, 0.5), "settings saved and read back")
+	DirAccess.remove_absolute(Settings.save_path)
+	Settings.save_path = ""
 	SceneRouter.load_menu("Credits")
 	await get_tree().process_frame
 	menu().get_node("BackButton").pressed.emit()

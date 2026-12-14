@@ -18,6 +18,11 @@ func _ready() -> void:
 	_fullscreen.set_pressed_no_signal(DisplayServer.window_get_mode() in _FULLSCREEN_MODES)
 
 
+## Saves the settings when the menu closes, whatever closes it.
+func _exit_tree() -> void:
+	Settings.save_to_file()
+
+
 func _on_back_button_pressed() -> void:
 	SceneRouter.load_menu(SceneRouter.back_menu)
 
