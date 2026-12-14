@@ -1,6 +1,6 @@
 # Roadmap de refactoring
 
-**Statut : décisions prises le 14 décembre 2026 ([voir la liste](#décisions)). L'implémentation n'a pas commencé.**
+**Statut : décisions prises le 14 décembre 2026 ([voir la liste](#décisions)). La colonne « État » de la [vue d'ensemble](#vue-densemble) suit l'avancement.**
 
 Objectif : rendre Paint Runner plus facile à étendre (nouvelles couleurs, niveaux, ennemis, pièges) et à maintenir, **sans changer le jeu**. À terme, les niveaux doivent pouvoir être créés avec un éditeur de niveaux, externe ou intégré au jeu. Les identifiants F1 à F13 et D1 à D9 renvoient au diagnostic de [ANALYSE.md](ANALYSE.md#4-diagnostic-du-code).
 
@@ -24,7 +24,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [0.1](#01-versionner-le-test-automatique-et-loutil-de-captures) | Versionner le test automatique et l'outil de captures | F12 | S | faible | fait |
 | [0.2](#02-ajouter-des-uid-à-toutes-les-références) | Ajouter des `uid://` à toutes les références | F10 | S | faible | fait |
 | [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible | fait |
-| [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible |  |
+| [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible | fait |
 | [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible |  |
 | [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |  |
 | [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |  |
@@ -100,13 +100,15 @@ Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 pe
 
 ### 1.1 Retirer le code et les scènes morts
 
-*F11, F8 · S · risque faible*
+*F11, F8 · S · risque faible · fait*
 
 - **Quoi :** poser d'abord un tag git `archive-2021`, puis supprimer :
   - l'ancien pistolet à billes : `weapon.gd`, `bullet.gd`, `Weapon.tscn` et les 4 `*Bullet.tscn` ;
   - `TestScene.tscn`, `Level5.tscn` et `Level6.tscn` ;
   - `CloudsTileSet.tres`, `GrassTileSet.tres`, `FlashSlime.tres` et `YellowRamp.tres` ;
   - les couches `TileMapLayer` vides des niveaux 1 à 3 et le groupe `traps`.
+
+  Le tag `archive-2021` pointe sur le dernier commit de la phase 0. Le test automatique ne lance plus les niveaux 5 et 6.
 - **Résultat :** environ 15 fichiers en moins, et plus de fausses pistes à la lecture. Le tag permet de retrouver ces fichiers.
 
 ### 1.2 Retirer les assets inutilisés et le build de 2021

@@ -267,6 +267,8 @@ Cette dispersion crée des désynchronisations (voir D1).
 - 15 fichiers d'assets référencés nulle part (liste ci-dessous).
 - `paintrunner.exe` (42 Mo) est versionné dans le dépôt.
 
+L'étape 1.1 de la roadmap a retiré le code, les scènes et les ressources ; le tag git `archive-2021` permet de les retrouver.
+
 <details>
 <summary>Les 15 assets référencés nulle part</summary>
 

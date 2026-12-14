@@ -156,7 +156,7 @@ func _run() -> void:
 	vertical.queue_free()
 
 	# Every other level runs for a while.
-	for id in ["3", "4", "5", "6"]:
+	for id in ["3", "4"]:
 		global.scene_loader.load_level(id)
 		await frames(120)
 		check(level().get_node("Player").is_on_floor(), "level %s: player on the ground" % id)
