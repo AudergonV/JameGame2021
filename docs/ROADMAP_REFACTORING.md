@@ -1,0 +1,463 @@
+# Roadmap de refactoring
+
+**Statut : décisions prises le 14 décembre 2026 ([voir la liste](#décisions)). L'implémentation n'a pas commencé.**
+
+Objectif : rendre Paint Runner plus facile à étendre (nouvelles couleurs, niveaux, ennemis, pièges) et à maintenir, **sans changer le jeu**. À terme, les niveaux doivent pouvoir être créés avec un éditeur de niveaux, externe ou intégré au jeu. Les identifiants F1 à F13 et D1 à D9 renvoient au diagnostic de [ANALYSE.md](ANALYSE.md#4-diagnostic-du-code).
+
+## Règles
+
+- **Le refactoring ne change pas le comportement.** La physique, les valeurs, le rendu et les niveaux restent identiques.
+- **Les défauts D1 à D9 sont corrigés au fil des étapes,** chacun dans son propre commit, séparé des commits de refactoring (voir [Corrections de défauts](#corrections-de-défauts)).
+- **Une étape, un commit (ou une PR).** Le jeu reste jouable après chaque étape.
+- **Contrôle après chaque étape :**
+  - import headless sans erreur ;
+  - test automatique au vert ;
+  - captures comparées à celles de `docs/images/`.
+- **Déplacements et renommages faits dans l'éditeur Godot,** ou après l'étape 0.2, pour que les références suivent.
+
+Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine de fichiers ou une scène centrale, **L** est transversal.
+
+## Vue d'ensemble
+
+| Étape | Objectif | Traite | Taille | Risque |
+| --- | --- | --- | --- | --- |
+| [0.1](#01-versionner-le-test-automatique-et-loutil-de-captures) | Versionner le test automatique et l'outil de captures | F12 | S | faible |
+| [0.2](#02-ajouter-des-uid-à-toutes-les-références) | Ajouter des `uid://` à toutes les références | F10 | S | faible |
+| [0.3](#03-lint-et-intégration-continue-github-actions) | Lint et intégration continue GitHub Actions | F12 | S | faible |
+| [1.1](#11-retirer-le-code-et-les-scènes-morts) | Retirer le code et les scènes morts | F11, F8 | S | faible |
+| [1.2](#12-retirer-les-assets-inutilisés-et-le-build-de-2021) | Retirer les assets inutilisés et le build de 2021 | F11 | S | faible |
+| [2.1](#21-nommer-les-calques-de-collision) | Nommer les calques de collision | F6 | S | faible |
+| [2.2](#22-constantes-et-noms-uniques-à-la-place-des-chaînes) | Constantes et noms uniques à la place des chaînes | F6 | S | faible |
+| [2.3](#23-rendre-explicite-la-durée-des-boutons) | Rendre explicite la durée des boutons | F6 | S | faible |
+| [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen |
+| [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen |
+| [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible |
+| [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |
+| [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |
+| [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |
+| [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |
+| [5.4](#54-effets-de-couleur-hors-du-joueur) | Effets de couleur sortis du joueur | F3 | L | élevé |
+| [6.1](#61-une-seule-barrière-laser) | Une seule barrière laser | F5 | S | faible |
+| [6.2](#62-classe-de-base-pour-les-boutons) | Classe de base pour les boutons | F5, F13 | S | faible |
+| [6.3](#63-composant-de-clignotement) | Composant de clignotement | F5 | S | faible |
+| [6.4](#64-composant-de-vie) | Composant de vie | F5, F9 | M | moyen |
+| [6.5](#65-composant-de-dégâts-au-contact) | Composant de dégâts au contact | F5 | S | faible |
+| [6.6](#66-effets-ponctuels) | Effets ponctuels | F5 | S | faible |
+| [7.1](#71-scène-de-base-pour-les-niveaux) | Scène de base pour les niveaux | F8 | M | moyen |
+| [7.2](#72-découper-playergd) | Découper `player.gd` | F3 | M | moyen |
+| [7.3](#73-physique-en-unités-par-seconde) | Physique en unités par seconde | F7 | M | moyen |
+| [7.4](#74-machine-à-états-du-slime) | Machine à états du slime | F3, F6 | S | faible |
+| [8.1](#81-format-de-niveau-v1) | Format de niveau v1 | F13 | S | faible |
+| [8.2](#82-catalogue-dentités) | Catalogue d'entités | F13 | M | faible |
+| [8.3](#83-constructeur-de-niveau) | Constructeur de niveau | F13, F8 | M | moyen |
+| [8.4](#84-conversion-des-quatre-niveaux) | Conversion des quatre niveaux | F13 | M | moyen |
+| [8.5](#85-validation-versions-et-aller-retour) | Validation, versions et aller-retour | F13 | S | faible |
+
+```mermaid
+flowchart LR
+    P0[0 · Filet de sécurité] --> P1[1 · Ménage] --> P2[2 · Nommer l'implicite] --> P3[3 · Arborescence]
+    P3 --> P4[4 · Découpler Global]
+    P4 --> P5[5 · Couleurs pilotées par les données]
+    P4 --> P6[6 · Composants réutilisables]
+    P6 --> P7[7 · Niveaux et entités]
+    P5 --> P7
+    P7 --> P8[8 · Niveaux décrits par des données]
+    P8 -.-> E([Éditeur de niveaux, hors roadmap])
+```
+
+Les phases 0 à 3 coûtent peu et ne touchent presque pas au code. La phase 4 permet de tester chaque scène seule. La phase 5 rend les couleurs extensibles. Les phases 6 et 7 peuvent s'entrelacer. Elles donnent aux objets et aux niveaux la forme régulière dont la phase 8 a besoin pour décrire les niveaux par des données.
+
+## Phase 0 : filet de sécurité
+
+### 0.1 Versionner le test automatique et l'outil de captures
+
+*F12 · S · risque faible*
+
+- **Quoi :**
+  - Ajouter `tests/smoke_test.gd`, le test qui a validé le portage : il charge chaque niveau, fait marcher et sauter le joueur, peint, tue un slime, meurt sur un pic, met en pause et parcourt les menus.
+  - Ajouter `tools/capture_docs.gd`, qui régénère les images de `docs/images/`.
+  - Documenter la commande `godot --headless --path . --script tests/smoke_test.gd` dans le README.
+- **Résultat :** chaque étape suivante se vérifie en une commande.
+
+### 0.2 Ajouter des `uid://` à toutes les références
+
+*F10 · S · risque faible · diff volumineux mais mécanique*
+
+- **Quoi :** ré-enregistrer toutes les scènes et ressources avec Godot 4.8, avec un petit script d'éditeur qui charge et sauvegarde chaque `.tscn` et `.tres`. Chaque `ext_resource` reçoit ainsi son `uid`.
+- **Résultat :** une scène retrouve ses dépendances même si elles changent de chemin. C'est le prérequis de la phase 3.
+
+### 0.3 Lint et intégration continue GitHub Actions
+
+*F12 · S · risque faible*
+
+- **Quoi :**
+  - Configurer gdtoolkit (`gdformat`, `gdlint`).
+  - Ajouter un workflow GitHub Actions qui, à chaque push et pull request, installe Godot 4.8, fait l'import headless, lance le test automatique et le lint.
+- **Résultat :** les régressions sont détectées sur GitHub, sans lancer le jeu.
+
+## Phase 1 : ménage
+
+### 1.1 Retirer le code et les scènes morts
+
+*F11, F8 · S · risque faible*
+
+- **Quoi :** poser d'abord un tag git `archive-2021`, puis supprimer :
+  - l'ancien pistolet à billes : `weapon.gd`, `bullet.gd`, `Weapon.tscn` et les 4 `*Bullet.tscn` ;
+  - `TestScene.tscn`, `Level5.tscn` et `Level6.tscn` ;
+  - `CloudsTileSet.tres`, `GrassTileSet.tres`, `FlashSlime.tres` et `YellowRamp.tres` ;
+  - les couches `TileMapLayer` vides des niveaux 1 à 3 et le groupe `traps`.
+- **Résultat :** environ 15 fichiers en moins, et plus de fausses pistes à la lecture. Le tag permet de retrouver ces fichiers.
+
+### 1.2 Retirer les assets inutilisés et le build de 2021
+
+*F11 · S · risque faible*
+
+- **Quoi :**
+  - Supprimer les 15 assets référencés nulle part (liste dans l'analyse).
+  - Retirer `paintrunner.exe` (42 Mo) du dépôt, sans le publier ailleurs. Il reste accessible dans l'historique git et par le tag `archive-2021`.
+- **Résultat :** le dépôt ne contient que ce que le jeu utilise.
+
+## Phase 2 : nommer l'implicite
+
+### 2.1 Nommer les calques de collision
+
+*F6 · S · risque faible*
+
+- **Quoi :**
+  - Établir le rôle des trois calques utilisés. D'après les masques : 1 = monde, 2 = peignable, 3 = cible du laser. À confirmer.
+  - Les nommer dans `project.godot` (`layer_names/2d_physics`).
+  - Ajouter une classe de constantes `CollisionLayers` pour le code.
+- **Résultat :** les valeurs 7, 5 et 4 lues dans l'inspecteur ont un sens.
+
+### 2.2 Constantes et noms uniques à la place des chaînes
+
+*F6 · S · risque faible*
+
+- **Quoi :**
+  - Remplacer les noms de groupes, d'actions d'entrée et d'animations par des constantes `StringName`.
+  - Remplacer les chemins de nœuds profonds (`$Control/HBoxContainer/Control/TextureProgress`) par des noms uniques de scène (`%LifeBar`).
+- **Résultat :** une faute de frappe devient une erreur à l'analyse du script, et réorganiser une scène ne casse plus le code.
+
+### 2.3 Rendre explicite la durée des boutons
+
+*F6 · S · risque faible*
+
+- **Quoi :** donner à `time` une valeur par défaut de 1 s, ce que donne déjà le `Timer` quand `time` vaut 0. Les valeurs posées dans les niveaux (0,25 s, 2,5 s et 5 s) restent telles quelles.
+- **Résultat :** l'inspecteur affiche la vraie durée. Le comportement ne change pas.
+
+## Phase 3 : arborescence
+
+### 3.1 Arborescence par fonctionnalité
+
+*F10 · M · risque moyen · après 0.2 et la phase 1*
+
+- **Quoi :**
+  - Ranger chaque scène à côté de son script, regroupés par fonctionnalité.
+  - Passer les noms de fichiers en snake_case (convention Godot 4).
+  - Déplacer les fichiers dans l'éditeur.
+- **Résultat :** on trouve le code d'un objet là où se trouve sa scène.
+
+Arborescence retenue :
+
+```text
+main/            main.tscn (ex-Global.tscn), main.gd
+autoload/        game_state.gd, settings.gd, scene_router.gd   (créés en phase 4)
+player/          player.tscn, player.gd, laser_weapon.tscn, laser_weapon.gd
+paint/           paint_tiles.gd, paint_type.gd, types/*.tres    (phase 5)
+enemies/slime/   slime.tscn, slime.gd
+level_objects/   stand/, teleporter/, spike/, out_of_zone/, buttons/, laser_barrier/
+effects/         particules et sons ponctuels
+levels/          level_1.tscn … level_4.tscn, level_end.tscn, level_sequence.tres
+                 (en phase 8 : level_base.tscn, data/*.json, entity_catalog.tres)
+ui/              hud/, menus/, themes/
+assets/          sprites/, sounds/, music/, fonts/, tilesets/, shaders/
+tests/  tools/  docs/
+```
+
+Les assets bruts restent regroupés par type dans `assets/` pour limiter les déplacements.
+
+## Phase 4 : découpler `Global`
+
+### 4.1 Remplacer `Global` par trois autoloads
+
+*F1, F9 · M · risque moyen*
+
+- **Quoi :** créer trois autoloads, chacun avec une seule responsabilité :
+  - `GameState` : lasers ramassés et laser sélectionné, avec les signaux `laser_unlocked` et `selected_laser_changed`.
+  - `Settings` : volumes et plein écran.
+  - `SceneRouter` : chargement des niveaux et des menus, pause, retour au titre.
+
+  La scène principale `main.tscn` garde la musique, le conteneur de niveau, le HUD et la couche des menus. Les 10 appels `get_node("/root/Global")` disparaissent.
+- **Résultat :** un niveau se lance seul avec F6, sans erreur, et chaque script déclare ce dont il dépend.
+
+### 4.2 HUD piloté par signaux
+
+*F1, F9 · S · risque faible · après 4.1*
+
+- **Quoi :** le HUD écoute `GameState` (laser sélectionné) et la vie du joueur (relayée par `GameState` ou par le composant de l'étape 6.4). `Player`, `Laser` et `Stand` n'appellent plus le HUD.
+- **Résultat :** le HUD peut changer, ou disparaître, sans toucher au gameplay.
+
+### 4.3 Ordre des niveaux centralisé
+
+*F6, F8 · S · risque faible · après 4.1*
+
+- **Quoi :**
+  - Créer une ressource `LevelSequence` (`levels/level_sequence.tres`) qui liste les niveaux dans l'ordre, chacun avec un identifiant (`level_1`…). Pour l'instant, un identifiant pointe vers une scène. En phase 8, il pointera vers un fichier de données.
+  - Par défaut, le téléporteur appelle `SceneRouter.next_level()`. Un export facultatif `target_level` (un identifiant de la séquence, vérifié au chargement) remplace la chaîne `teleport_to` pour les sauts non linéaires.
+  - Les menus sont référencés par des `PackedScene` exportées plutôt que par un nom construit.
+- **Résultat :** insérer un niveau se fait à un seul endroit, un identifiant inconnu est signalé, et le téléporteur se décrit facilement dans un fichier de données.
+
+## Phase 5 : couleurs pilotées par les données
+
+Une fois cette phase terminée, **ajouter une couleur demande une ressource `.tres`, un script d'effet et un bloc dans l'atlas**, au lieu de modifier une dizaine de fichiers.
+
+### 5.1 Une seule numérotation des couleurs
+
+*F2 · S · risque moyen*
+
+- **Quoi :**
+  - Utiliser `PaintColor` partout.
+  - Supprimer `StandColor` et les index d'arme de 1 à 4.
+  - Convertir les valeurs `color` déjà posées dans les niveaux (l'ancien 0 devient `BLUE`).
+- **Résultat :** plus de `color + 1` ni de décalage d'index possible.
+
+### 5.2 Ressource `PaintType`
+
+*F2 · M · risque moyen (visuel) · après 5.1*
+
+- **Quoi :** créer une ressource `PaintType` par couleur, dans `paint/types/`. Elle contient :
+  - l'identifiant `PaintColor`, le nom affiché dans le HUD et l'icône ;
+  - l'apparence du rayon et du bras, et le matériau de particules ;
+  - les textures et teintes du socle, et le message de ramassage.
+
+  `Stand`, le HUD et le laser lisent ces ressources. Le laser n'a plus qu'un `Line2D` et un bras, mis à jour selon la couleur choisie, au lieu de 4 de chaque.
+- **Résultat :** l'apparence d'une couleur se règle dans un seul fichier, dans l'inspecteur.
+
+### 5.3 Cibles du laser par interface
+
+*F4 · S · risque faible*
+
+- **Quoi :** tout objet qui réagit au laser implémente `on_laser_hit(paint_type, point, normal)`. Le bouton mural, le slime et la couche peignable deviennent des cibles comme les autres, et `laser.gd` ne connaît plus leurs types.
+- **Résultat :** une nouvelle cible s'ajoute sans modifier le laser.
+
+### 5.4 Effets de couleur hors du joueur
+
+*F3 · L · risque élevé (sensations de jeu) · après 5.2 et 0.1*
+
+- **Quoi :**
+  - Créer une classe `PaintEffect` avec quelques points d'entrée (`on_floor`, `on_ceiling`, `on_jump`, `reset`) et 4 implémentations : vitesse, rebond, gravité, collant.
+  - Chaque `PaintType` référence son effet. `Player` expose une petite API (vitesse, force de saut, inversion de gravité, état collé) et ne contient plus de `match` sur les couleurs.
+  - **Avant l'extraction, ajouter des tests ciblés :**
+    - vitesse atteinte sur du bleu après N images ;
+    - hauteur de rebond sur du vert après une chute donnée ;
+    - inversion de la gravité sur du violet ;
+    - joueur qui reste collé sous du rouge.
+  - Garder exactement les valeurs actuelles (facteurs de `lerp`, formule de l'énergie).
+- **Résultat :** les effets sont isolés et testables. Ajouter une mécanique ne touche plus le cœur du joueur.
+
+## Phase 6 : composants réutilisables
+
+### 6.1 Une seule barrière laser
+
+*F5 · S · risque faible*
+
+- **Quoi :** un script `LaserBarrier` remplace `horizontal_laser.gd` et `vertical_laser.gd`, avec deux exports : la direction et la longueur. La barrière inclinée du niveau 4 continue de fonctionner par rotation.
+- **Résultat :** une seule logique à maintenir.
+
+### 6.2 Classe de base pour les boutons
+
+*F5, F13 · S · risque faible*
+
+- **Quoi :**
+  - Une classe `Switch` regroupe l'état, le minuteur, la teinte, le son et le signal `status_changed`. `FloorSwitch` (le joueur marche dessus) et `WallSwitch` (le laser le touche) n'ajoutent que leur déclencheur.
+  - Les barrières commandées par un bouton deviennent un export `targets` du bouton, au lieu de connexions de signal posées à la main dans chaque niveau.
+- **Résultat :** un nouveau type de bouton tient en quelques lignes. Le lien entre un bouton et ses barrières devient une propriété du bouton, facile à écrire dans un fichier de données en phase 8.
+
+### 6.3 Composant de clignotement
+
+*F5 · S · risque faible*
+
+- **Quoi :** un nœud `HitFlash` possède son `ShaderMaterial` local et sait jouer une séquence de clignotement. Le joueur, le bras du laser et le slime l'utilisent.
+- **Résultat :** le code de clignotement, aujourd'hui en trois copies, n'existe plus qu'une fois.
+
+### 6.4 Composant de vie
+
+*F5, F9 · M · risque moyen*
+
+- **Quoi :** un nœud `Health` gère les PV et l'invincibilité, et émet les signaux `changed` et `died`. Le joueur et le slime l'utilisent, et la barre de vie du slime s'y branche.
+- **Résultat :** la vie est gérée au même endroit pour tous, et le HUD s'y abonne.
+
+### 6.5 Composant de dégâts au contact
+
+*F5 · S · risque faible*
+
+- **Quoi :** une `Area2D` réutilisable `ContactDamage`, avec des exports pour les dégâts et une option de renvoi au point de départ. Les pics, les barrières, la zone hors-jeu et le slime l'utilisent.
+- **Résultat :** un nouveau piège se compose dans l'éditeur, sans script.
+
+### 6.6 Effets ponctuels
+
+*F5 · S · risque faible*
+
+- **Quoi :** une scène `OneShotEffect` se libère d'elle-même à la fin de son animation. Une fonction `Effects.spawn(scene, position)` crée l'effet dans le niveau courant, et plus à la racine de l'arbre.
+- **Résultat :** une seule façon de créer un effet. Le commit de correction de D6 (nœuds jamais libérés) suit directement cette étape.
+
+## Phase 7 : niveaux et entités
+
+### 7.1 Scène de base pour les niveaux
+
+*F8 · M · risque moyen · à faire dans l'éditeur*
+
+- **Quoi :**
+  - Créer une scène `level_base.tscn`, dont les niveaux héritent. Elle contient :
+    - l'`Environment` partagé, sous forme de ressource ;
+    - le `ParallaxBackground`, la zone hors-jeu, et le joueur avec sa caméra ;
+    - les couches de tuiles vides, avec leur rôle (peignable, terrain, décor) ;
+    - un `Marker2D` `Spawn`, seule source du point de réapparition.
+  - Un script `Level` exporte les réglages propres à chaque niveau : limites et décalage de la caméra.
+  - Convertir les 4 niveaux et vérifier chacun par capture.
+- **Résultat :** un nouveau niveau part d'une base complète, et un réglage commun se change une seule fois. En phase 8, cette base devient la coquille que le constructeur remplit avec les données d'un niveau.
+
+### 7.2 Découper `player.gd`
+
+*F3 · M · risque moyen · après 5.4 et 6.4*
+
+- **Quoi :** séparer en trois parties :
+  - le déplacement (physique) ;
+  - l'animation (`PlayerAnimator`, avec les noms d'animation en constantes) ;
+  - la vie (le composant de l'étape 6.4).
+
+  La lecture des entrées est regroupée au même endroit.
+- **Résultat :** chaque partie fait moins de 100 lignes, et une modification de l'animation ne risque plus de casser la physique.
+
+### 7.3 Physique en unités par seconde
+
+*F7 · M · risque moyen · après 5.4, dont il réutilise les tests*
+
+- **Quoi :**
+  - Exprimer la gravité et les vitesses par seconde, multipliées par `delta` (les constantes actuelles × 60).
+  - Convertir les `lerp` par image en `1 - pow(1 - k, 60 * delta)`.
+  - Le résultat est identique à 60 images par seconde. Les tests de l'étape 5.4 le vérifient.
+- **Résultat :** le jeu ne dépend plus de la fréquence de la physique, et les réglages se lisent dans des unités claires.
+
+### 7.4 Machine à états du slime
+
+*F3, F6 · S · risque faible*
+
+- **Quoi :**
+  - Une petite machine à états (patrouille, poursuite, préparation du saut, mort) remplace les booléens.
+  - Les vitesses de patrouille et de poursuite deviennent des exports, avec 40 et 60 par défaut. Aucun niveau ne règle la vitesse, donc rien ne change.
+- **Résultat :** un nouvel ennemi peut partir du même modèle.
+
+## Phase 8 : niveaux décrits par des données
+
+Aujourd'hui, un niveau est une scène Godot de 125 à 184 Ko qu'on ne peut modifier que dans l'éditeur Godot. Dans cette phase, un niveau devient **un fichier de données que le jeu lit pour construire le niveau**. C'est ce qui rend possible un éditeur de niveaux, intégré au jeu ou externe : il n'aura qu'à lire et écrire ce format.
+
+Le jeu ne change pas : les quatre niveaux convertis doivent être reconstruits à l'identique.
+
+**Format retenu : JSON versionné, avec un schéma propre au jeu.**
+- Il est lisible, et ses changements se relisent dans git.
+- N'importe quel outil peut l'écrire, y compris un éditeur dans le jeu.
+- Il est sûr à charger : un fichier JSON ne peut pas exécuter de code. Un `.tres` ou un `.tscn`, lui, peut contenir un script. Cela compte si des joueurs s'échangent un jour des niveaux.
+
+Alternatives écartées :
+- **Une ressource Godot `.tres` :** pratique dans l'inspecteur, mais propre à Godot et dangereuse à charger depuis un fichier externe.
+- **Le format de LDtk ou de Tiled comme format principal :** il rendrait le jeu dépendant d'un outil tiers. Ces éditeurs restent utilisables à travers un convertisseur (voir [plus bas](#ensuite-léditeur-de-niveaux-hors-roadmap)).
+
+### 8.1 Format de niveau v1
+
+*F13 · S · risque faible · après 7.1*
+
+- **Quoi :** définir et documenter le format dans `docs/LEVEL_FORMAT.md`. Un fichier de niveau contient :
+  - un en-tête : `format_version`, l'identifiant et le nom du niveau ;
+  - les réglages : limites et décalage de la caméra, point de départ, fond et environnement désignés par un identifiant ;
+  - les couches de tuiles : rôle (peignable, terrain, décor), tileset et cellules (position, tuile de l'atlas, variante) ;
+  - les entités : identifiant unique, type, position, rotation, échelle et propriétés (`color`, `time`, `length`, `direction`, `target_level`…) ;
+  - les liens : les barrières commandées par chaque bouton, désignées par leurs identifiants.
+- **Résultat :** tout ce que contiennent les quatre niveaux actuels s'exprime dans ce format, sans dépendre de Godot.
+
+### 8.2 Catalogue d'entités
+
+*F13 · M · risque faible · après la phase 6 et 8.1*
+
+- **Quoi :**
+  - Une ressource `EntityCatalog` associe chaque type du format (`slime`, `spike`, `stand`, `floor_switch`, `wall_switch`, `laser_barrier`, `teleporter`) à sa scène.
+  - Pour chaque type, elle décrit les propriétés modifiables : nom, type de valeur, valeur par défaut et bornes.
+  - Les entités ne se règlent que par ces propriétés exportées, ce que les phases 5 et 6 préparent.
+- **Résultat :** le constructeur, le convertisseur et un futur éditeur partagent la même description des objets. Ajouter un type d'objet demande une scène et une entrée de catalogue.
+
+### 8.3 Constructeur de niveau
+
+*F13, F8 · M · risque moyen · après 7.1 et 8.2*
+
+- **Quoi :**
+  - `LevelBuilder` construit un niveau à partir d'un fichier. Il part de `level_base.tscn` (étape 7.1), remplit les couches de tuiles, instancie les entités, applique leurs propriétés, branche les liens et règle la caméra et le point de départ.
+  - Dans `LevelSequence` (étape 4.3), les identifiants de niveau pointent désormais vers des fichiers de données.
+- **Résultat :** le jeu charge ses niveaux depuis des données.
+
+### 8.4 Conversion des quatre niveaux
+
+*F13 · M · risque moyen · après 8.3*
+
+- **Quoi :**
+  - Un outil lancé en headless exporte chaque `level_N.tscn` vers `levels/data/level_N.json`.
+  - Pour chaque niveau, on vérifie que le niveau reconstruit est identique à la scène d'origine :
+    - mêmes cellules, entités, propriétés et liens ;
+    - mêmes captures ;
+    - test automatique au vert.
+  - On supprime ensuite les scènes de niveau : les fichiers de données deviennent la seule source.
+- **Résultat :** chaque niveau n'existe plus qu'en un seul exemplaire, lisible et comparable dans git.
+
+### 8.5 Validation, versions et aller-retour
+
+*F13 · S · risque faible · après 8.3*
+
+- **Quoi :**
+  - Un validateur donne des messages clairs : type inconnu, propriété manquante ou hors bornes, lien vers une entité absente, identifiant de niveau inconnu.
+  - Des migrations font passer un fichier d'une version du format à la suivante.
+  - Un test d'aller-retour vérifie que charger, réécrire puis recharger un niveau donne le même niveau.
+- **Résultat :** un éditeur ne peut pas produire un fichier que le jeu chargerait mal, et les anciens niveaux restent lisibles quand le format évolue.
+
+### Ensuite, l'éditeur de niveaux (hors roadmap)
+
+L'éditeur est une nouvelle fonctionnalité, pas un refactoring : il n'est pas planifié ici. La phase 8 le rend possible, quelle que soit la voie choisie :
+
+- **Éditeur intégré au jeu :**
+  - il affiche le niveau avec `LevelBuilder` ;
+  - il tire sa palette d'objets et son panneau de propriétés du catalogue ;
+  - il enregistre les niveaux dans `user://levels/` avec le même format, et le validateur contrôle ce qu'il écrit.
+- **Éditeur externe (LDtk ou Tiled, par exemple) :**
+  - un convertisseur traduit leur export vers le format du jeu ;
+  - le catalogue sert à générer la définition des entités côté éditeur.
+
+Dans les deux cas, il faudra configurer les *terrains* de Godot 4 dans le tileset, pour pouvoir dessiner le décor sans choisir chaque tuile à la main. Le tileset actuel n'en a pas : le portage a converti les *autotiles* de Godot 3 en tuiles fixes.
+
+## Corrections de défauts
+
+Décision : les défauts sont corrigés au fil de la roadmap. Chaque correction est un commit séparé, posé juste après l'étape qui la rend simple, et décrit comme un changement de comportement.
+
+| # | Défaut | Corrigé après l'étape |
+| --- | --- | --- |
+| D1 | Le HUD et le laser sont désynchronisés après un changement de niveau | 4.2 |
+| D2 | Un deuxième message de tutoriel est masqué trop tôt | 4.2 (`Timer` dédié dans `TextBox`) |
+| D3 | Le HUD est visible sur l'écran de fin | 4.1 |
+| D4 | La vitesse exportée du slime est ignorée | 7.4 |
+| D5 | La pause est possible sur l'écran de fin | 4.1 |
+| D6 | Les effets ponctuels ne sont jamais libérés | 6.6 |
+| D7 | Le minuteur d'invincibilité n'est pas en `one_shot` | 6.4 |
+| D8 | Les réglages ne sont pas sauvegardés, et le plein écran est forcé à chaque lancement | 4.1 (`Settings` enregistré avec `ConfigFile`) |
+| D9 | Le code de `Player.die()` peut reprendre sur un nœud libéré | 7.2 |
+
+## Décisions
+
+Prises le 14 décembre 2026.
+
+| # | Question | Décision |
+| --- | --- | --- |
+| 1 | Supprimer l'ancien pistolet, `TestScene`, les niveaux 5 et 6 et les assets inutilisés, après un tag d'archive ? | Oui (étapes 1.1 et 1.2) |
+| 2 | Que faire de `paintrunner.exe` ? | Le retirer du dépôt, sans le publier en *release* (étape 1.2) |
+| 3 | Arborescence par fonctionnalité, avec les assets bruts groupés par type ? | Oui (étape 3.1) |
+| 4 | Remplacer `Global` par trois autoloads ? | Oui (étape 4.1) |
+| 5 | Sortir les effets de couleur du joueur, malgré le risque sur les sensations de jeu ? | Oui (étape 5.4) |
+| 6 | Ajouter une intégration continue ? | Oui, avec GitHub Actions (étape 0.3) |
+| 7 | Corriger les défauts D1 à D9 ? | Oui, au fil des étapes, en commits séparés ([Corrections de défauts](#corrections-de-défauts)) |
+| 8 | Décrire les niveaux par des données ? | Oui, ajouté le 14 décembre 2026 (phase 8), pour permettre à terme un éditeur de niveaux, externe ou intégré au jeu |
