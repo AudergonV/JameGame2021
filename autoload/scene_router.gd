@@ -1,23 +1,31 @@
 extends Node
 ## Loads the levels and the menus, pauses the game and goes back to the title screen.
 ##
-## The main scene gives it its level container and its menu layer with [method attach].
-## Without them, as when a level is started alone with F6 in the editor, a level replaces the
-## current scene and there is no pause menu.
+## The levels and their order come from [member level_sequence]. The main scene gives this
+## router its level container, its menu layer and its title and pause menus with
+## [method attach]. Without them, as when a level is started alone with F6 in the editor, a
+## level replaces the current scene and there is no pause menu.
 
 ## Emitted when the level of the container changes. [param level] is null when there is no
 ## level anymore, back on the title screen.
 signal level_changed(level: Node)
 
-const TITLE_MENU := "TitleScreen"
-const PAUSE_MENU := "Pause"
-const FIRST_LEVEL := "1"
+const LEVEL_SEQUENCE_PATH := "res://levels/level_sequence.tres"
 
-## Menu the settings screen goes back to.
-var back_menu := ""
+var level_sequence: LevelSequence
 
 var _levels: Node
 var _menus: CanvasLayer
+var _title_menu: PackedScene
+var _pause_menu: PackedScene
+## The menus opened one from the other, the current one last.
+var _menu_history: Array[PackedScene] = []
+
+
+func _ready() -> void:
+	level_sequence = load(LEVEL_SEQUENCE_PATH)
+	for problem in level_sequence.get_problems():
+		push_error("%s: %s" % [LEVEL_SEQUENCE_PATH, problem])
 
 
 func _process(_delta: float) -> void:
@@ -27,27 +35,62 @@ func _process(_delta: float) -> void:
 		set_paused(true)
 
 
-## Makes [param levels] hold the current level and [param menus] the current menu.
-func attach(levels: Node, menus: CanvasLayer) -> void:
+## Makes [param levels] hold the current level and [param menus] the current menu. The
+## [param title_menu] shows at the start and on the way back from a game, the
+## [param pause_menu] when the player pauses.
+func attach(
+	levels: Node,
+	menus: CanvasLayer,
+	title_menu: PackedScene = null,
+	pause_menu: PackedScene = null,
+) -> void:
 	_levels = levels
 	_menus = menus
+	_title_menu = title_menu
+	_pause_menu = pause_menu
+	_menu_history.clear()
 
 
-## Replaces the current level with [code]res://levels/level_<id>.tscn[/code], where
-## [param id] is in snake_case: [code]"End"[/code] loads [code]level_end.tscn[/code].
-func load_level(id: String) -> void:
-	var path := "res://levels/level_%s.tscn" % id.to_snake_case()
+## Replaces the current level with the level [param id] of the sequence.
+func load_level(id: StringName) -> void:
+	var scene := level_sequence.get_scene(id)
+	if scene == null:
+		push_error("Unknown level %s, see %s" % [id, LEVEL_SEQUENCE_PATH])
+		return
 	if _levels == null:
-		get_tree().change_scene_to_file(path)
+		get_tree().change_scene_to_packed(scene)
 		return
 	_clear(_levels)
-	var level := (load(path) as PackedScene).instantiate()
+	var level := scene.instantiate()
 	_levels.add_child(level)
 	level_changed.emit(level)
 
 
+## Replaces the current level with the next one of the sequence. After the last level, goes
+## back to the title screen.
+func next_level() -> void:
+	var id := current_level_id()
+	if id.is_empty():
+		push_error("The current level is not in %s" % LEVEL_SEQUENCE_PATH)
+		return
+	var next := level_sequence.next_id(id)
+	if next.is_empty():
+		restart()
+	else:
+		load_level(next)
+
+
+## The current level: the child of the level container, or the current scene without one.
 func current_level() -> Node:
-	return _levels.get_child(0) if _levels and _levels.get_child_count() > 0 else null
+	if _levels == null:
+		return get_tree().current_scene
+	return _levels.get_child(0) if _levels.get_child_count() > 0 else null
+
+
+## Identifier of the current level in the sequence, or an empty one.
+func current_level_id() -> StringName:
+	var level := current_level()
+	return level_sequence.find_id(level.scene_file_path) if level else &""
 
 
 ## Whether a level is being played: the current level has a player, unlike the end screen.
@@ -56,16 +99,24 @@ func is_playing() -> bool:
 	return level != null and level.get_node_or_null(^"Player") is Player
 
 
-## Replaces the current menu with [code]res://ui/menus/<menu_name>.tscn[/code], where
-## [param menu_name] is in snake_case: [code]"TitleScreen"[/code] loads
-## [code]title_screen.tscn[/code].
-func load_menu(menu_name: String) -> void:
-	_clear(_menus)
-	var path := "res://ui/menus/%s.tscn" % menu_name.to_snake_case()
-	_menus.add_child((load(path) as PackedScene).instantiate())
+## Replaces the current menu with [param menu]. [method go_back] comes back to the current
+## one.
+func load_menu(menu: PackedScene) -> void:
+	_menu_history.append(menu)
+	_show_menu(menu)
+
+
+## Closes the current menu and shows again the one that opened it, if any.
+func go_back() -> void:
+	_menu_history.pop_back()
+	if _menu_history.is_empty():
+		_clear(_menus)
+	else:
+		_show_menu(_menu_history.back())
 
 
 func clear_menu() -> void:
+	_menu_history.clear()
 	_clear(_menus)
 
 
@@ -73,19 +124,23 @@ func current_menu() -> Node:
 	return _menus.get_child(0) if _menus and _menus.get_child_count() > 0 else null
 
 
+func show_title_menu() -> void:
+	clear_menu()
+	load_menu(_title_menu)
+
+
 ## Leaves the menus for the first level.
 func start_game() -> void:
 	clear_menu()
-	load_level(FIRST_LEVEL)
+	load_level(level_sequence.first_id())
 
 
 ## Pauses the game behind the pause menu, or resumes it.
 func set_paused(paused: bool) -> void:
 	get_tree().paused = paused
+	clear_menu()
 	if paused:
-		load_menu(PAUSE_MENU)
-	else:
-		clear_menu()
+		load_menu(_pause_menu)
 
 
 ## Goes back to the title screen. The lasers picked up are lost.
@@ -98,7 +153,12 @@ func restart() -> void:
 		return
 	_clear(_levels)
 	level_changed.emit(null)
-	load_menu(TITLE_MENU)
+	show_title_menu()
+
+
+func _show_menu(menu: PackedScene) -> void:
+	_clear(_menus)
+	_menus.add_child(menu.instantiate())
 
 
 static func _clear(container: Node) -> void:

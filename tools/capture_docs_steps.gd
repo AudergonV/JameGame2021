@@ -37,13 +37,14 @@ func _run() -> void:
 	get_tree().root.add_child(_main)
 	await _frames(10)
 	await _shot("title")
-	SceneRouter.load_menu("Settings")
+	SceneRouter.current_menu().get_node("VBoxContainer/SettingsButton").pressed.emit()
 	await _frames(3)
 	await _shot("settings")
-	SceneRouter.load_menu("Credits")
+	SceneRouter.go_back()
+	SceneRouter.current_menu().get_node("VBoxContainer/CreditsButton").pressed.emit()
 	await _frames(3)
 	await _shot("credits")
-	SceneRouter.load_menu(SceneRouter.TITLE_MENU)
+	SceneRouter.go_back()
 	await _frames(2)
 	SceneRouter.current_menu().get_node("VBoxContainer/PlayButton").pressed.emit()
 	await _frames(30)
@@ -81,7 +82,7 @@ func _run() -> void:
 	await _shot("slime", Rect2i(SCREEN / 4, SCREEN / 2))
 
 	# Red: stuck to the ceiling in level 3.
-	await _load_level("3")
+	await _load_level(&"level_3")
 	_player().weapon.change_weapon(PaintTiles.PaintColor.RED)
 	_paint(_row(-1, 14, 37), PaintTiles.PaintColor.RED)
 	_player().global_position = Vector2(300, 18)
@@ -90,7 +91,7 @@ func _run() -> void:
 	await _shot("sticky")
 
 	# Purple: reversed gravity in level 4.
-	await _load_level("4")
+	await _load_level(&"level_4")
 	_player().weapon.change_weapon(PaintTiles.PaintColor.PURPLE)
 	_paint(_row(2, 32, 43), PaintTiles.PaintColor.PURPLE)
 	_paint(_row(-8, 32, 36), PaintTiles.PaintColor.PURPLE)
@@ -106,13 +107,13 @@ func _run() -> void:
 	await _shot("traps")
 
 	# Laser barriers of level 2 and their wall button.
-	await _load_level("2")
+	await _load_level(&"level_2")
 	_look_at(Vector2(1300, -80))
 	await _frames(10)
 	await _shot("wall_button")
 
 	# Pause menu over the start of level 4.
-	await _load_level("4")
+	await _load_level(&"level_4")
 	await _frames(20)
 	SceneRouter.set_paused(true)
 	await _frames(3)
@@ -121,12 +122,12 @@ func _run() -> void:
 
 	# Level maps.
 	_main.get_node("UI").hide()
-	for id in ["1", "2", "3", "4"]:
-		await _load_level(id)
-		await _map(id)
+	for n in range(1, 5):
+		await _load_level(StringName("level_%d" % n))
+		await _map(str(n))
 	_main.get_node("UI").show()
 
-	await _load_level("End")
+	await _load_level(&"level_end")
 	await _frames(60)
 	await _shot("level_end")
 
@@ -178,7 +179,7 @@ func _platforms() -> TileMapLayer:
 	return _level().get_node("Platforms")
 
 
-func _load_level(id: String) -> void:
+func _load_level(id: StringName) -> void:
 	SceneRouter.load_level(id)
 	await _frames(20)
 

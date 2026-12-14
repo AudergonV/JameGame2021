@@ -32,7 +32,7 @@ Les tailles sont relatives : **S** touche quelques fichiers, **M** une dizaine d
 | [3.1](#31-arborescence-par-fonctionnalité) | Arborescence par fonctionnalité, en snake_case | F10 | M | moyen | fait |
 | [4.1](#41-remplacer-global-par-trois-autoloads) | Remplacer `Global` par trois autoloads | F1, F9 | M | moyen | fait |
 | [4.2](#42-hud-piloté-par-signaux) | HUD piloté par signaux | F1, F9 | S | faible | fait |
-| [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible |  |
+| [4.3](#43-ordre-des-niveaux-centralisé) | Ordre des niveaux centralisé | F6, F8 | S | faible | fait |
 | [5.1](#51-une-seule-numérotation-des-couleurs) | Une seule numérotation des couleurs | F2 | S | moyen |  |
 | [5.2](#52-ressource-painttype) | Une ressource `PaintType` par couleur | F2 | M | moyen |  |
 | [5.3](#53-cibles-du-laser-par-interface) | Cibles du laser par interface | F4 | S | faible |  |
@@ -231,13 +231,20 @@ Les assets bruts restent regroupés par type dans `assets/` pour limiter les dé
 
 ### 4.3 Ordre des niveaux centralisé
 
-*F6, F8 · S · risque faible · après 4.1*
+*F6, F8 · S · risque faible · après 4.1 · fait*
 
 - **Quoi :**
   - Créer une ressource `LevelSequence` (`levels/level_sequence.tres`) qui liste les niveaux dans l'ordre, chacun avec un identifiant (`level_1`…). Pour l'instant, un identifiant pointe vers une scène. En phase 8, il pointera vers un fichier de données.
   - Par défaut, le téléporteur appelle `SceneRouter.next_level()`. Un export facultatif `target_level` (un identifiant de la séquence, vérifié au chargement) remplace la chaîne `teleport_to` pour les sauts non linéaires.
   - Les menus sont référencés par des `PackedScene` exportées plutôt que par un nom construit.
 - **Résultat :** insérer un niveau se fait à un seul endroit, un identifiant inconnu est signalé, et le téléporteur se décrit facilement dans un fichier de données.
+- **Réalisation :**
+  - `levels/level_sequence.tres` liste des `LevelEntry` (un identifiant et une scène) : `level_1` à `level_4`, puis `level_end`, l'écran de fin. Au démarrage, `SceneRouter` signale les entrées vides, les identifiants absents ou répétés et les scènes manquantes.
+  - `SceneRouter.load_level()` prend un identifiant. Un identifiant inconnu produit une erreur, et le niveau courant reste affiché. `next_level()` retrouve le niveau courant par le fichier de sa scène : il marche aussi pour un niveau lancé seul avec F6.
+  - Les téléporteurs des quatre niveaux n'ont plus de cible : ils mènent au niveau suivant. Un `target_level` inconnu est signalé quand le téléporteur entre dans l'arbre.
+  - `main.tscn` exporte le menu titre et le menu pause, et les confie à `SceneRouter.attach()`. Le menu titre exporte les réglages et les crédits, le menu pause exporte les réglages. Le bouton « Back » rouvre le menu précédent (`SceneRouter.go_back()`), ce qui remplace `back_menu`.
+  - La séquence référence les scènes des niveaux : elles sont chargées au démarrage, avec `SceneRouter`. En phase 8, les entrées pointeront vers des fichiers de données.
+  - Le test automatique vérifie la séquence et la cible de chaque téléporteur. Il essaie aussi un identifiant inconnu et un téléporteur vers un niveau nommé, et ouvre les menus par leurs boutons.
 
 ## Phase 5 : couleurs pilotées par les données
 

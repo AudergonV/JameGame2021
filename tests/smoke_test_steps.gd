@@ -59,6 +59,26 @@ func _run() -> void:
 	_check_animations("res://level_objects/teleporter/teleporter.tscn")
 	_check_animations("res://ui/hud/game_ui.tscn", "TextBox")
 
+	# The level sequence is valid, and each teleporter goes to the next level or to a known one.
+	var sequence := SceneRouter.level_sequence
+	check(sequence.get_problems().is_empty(), "level sequence valid %s" % [sequence.get_problems()])
+	var ids := sequence.levels.map(func(entry: LevelEntry) -> StringName: return entry.id)
+	check(
+		ids == [&"level_1", &"level_2", &"level_3", &"level_4", &"level_end"],
+		"level order %s" % [ids]
+	)
+	for entry in sequence.levels:
+		var instance := entry.scene.instantiate()
+		for node in instance.find_children("*", "StaticBody2D"):
+			if "target_level" in node:
+				var target: StringName = node.target_level
+				var where := target if target else &"the next level"
+				check(
+					target.is_empty() or sequence.has_level(target),
+					"%s: %s goes to %s" % [entry.id, node.name, where]
+				)
+		instance.free()
+
 	main = load("res://main/main.tscn").instantiate()
 	get_tree().root.add_child(main)
 	await frames(5)
@@ -168,6 +188,12 @@ func _run() -> void:
 	await get_tree().process_frame
 	Input.action_release(InputActions.PAUSE)
 	check(get_tree().paused and menu().name == "Pause", "pause menu")
+	menu().get_node("VBoxContainer/SettingsButton").pressed.emit()
+	await get_tree().process_frame
+	check(menu().name == "Settings", "settings from the pause menu")
+	menu().get_node("GridContainer/BackButton").pressed.emit()
+	await get_tree().process_frame
+	check(get_tree().paused and menu().name == "Pause", "settings back to the pause menu")
 	menu().get_node("VBoxContainer/ResumeButton").pressed.emit()
 	await get_tree().process_frame
 	check(not get_tree().paused and menu() == null, "resumed")
@@ -236,7 +262,7 @@ func _run() -> void:
 	check(still_off and not barrier_area.get_child(0).disabled, "barrier on again after 1 s")
 
 	# Every other level runs for a while.
-	for id in ["3", "4"]:
+	for id: StringName in [&"level_3", &"level_4"]:
 		SceneRouter.load_level(id)
 		await frames(120)
 		check(level().get_node("Player").is_on_floor(), "level %s: player on the ground" % id)
@@ -253,8 +279,20 @@ func _run() -> void:
 		"no laser in the HUD for a new game"
 	)
 	SceneRouter.clear_menu()
-	SceneRouter.load_level("End")
+	SceneRouter.load_level(&"level_4")
 	await get_tree().process_frame
+	var jump: Node = level().get_node("Teleporter")
+	jump.target_level = &"level_2"
+	jump.teleport()
+	await get_tree().process_frame
+	check(SceneRouter.current_level_id() == &"level_2", "teleporter to a named level")
+	SceneRouter.load_level(&"level_4")
+	print("The next ERROR is expected: the test loads an unknown level.")
+	SceneRouter.load_level(&"level_9")
+	check(SceneRouter.current_level_id() == &"level_4", "unknown level refused")
+	SceneRouter.next_level()
+	await get_tree().process_frame
+	check(SceneRouter.current_level_id() == &"level_end", "level 4 -> end screen")
 	check(not main.get_node("UI").visible, "no HUD on the end screen")
 	Input.action_press(InputActions.PAUSE)
 	await get_tree().process_frame
@@ -268,8 +306,9 @@ func _run() -> void:
 	)
 
 	# Settings and credits menus.
-	SceneRouter.load_menu("Settings")
+	menu().get_node("VBoxContainer/SettingsButton").pressed.emit()
 	await get_tree().process_frame
+	check(menu().name == "Settings", "settings from the title screen")
 	# The settings are saved when the menu closes, here in a file of the test.
 	Settings.save_path = "user://smoke_test_settings.cfg"
 	menu().get_node("%MusicSlider").value = 0.5
@@ -281,8 +320,10 @@ func _run() -> void:
 	check(is_equal_approx(Settings.music_volume, 0.5), "settings saved and read back")
 	DirAccess.remove_absolute(Settings.save_path)
 	Settings.save_path = ""
-	SceneRouter.load_menu("Credits")
+	check(menu().name == "TitleScreen", "settings back to the title screen")
+	menu().get_node("VBoxContainer/CreditsButton").pressed.emit()
 	await get_tree().process_frame
+	check(menu().name == "Credits", "credits from the title screen")
 	menu().get_node("BackButton").pressed.emit()
 	await get_tree().process_frame
 	check(menu().name == "TitleScreen", "credits back")

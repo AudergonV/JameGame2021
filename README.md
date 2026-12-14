@@ -37,15 +37,16 @@ Keys are read by physical position, so they also work on AZERTY keyboards (Q/Z/S
 Each scene sits next to its script, grouped by feature. File names are in snake_case.
 
 - `main/`: main scene (`main.tscn`): music, current level, HUD and menus
-- `autoload/`: `GameState` (lasers picked up), `Settings` (volumes, full screen) and
-  `SceneRouter` (levels, menus, pause)
+- `autoload/`: `GameState` (lasers, selected laser, player's life), `Settings` (volumes, full
+  screen) and `SceneRouter` (levels, menus, pause)
 - `common/`: names shared by the whole project (input actions, physics layers)
 - `player/`: the player and its paint laser
 - `paint/`: the paint tiles
 - `enemies/`: the slime
 - `level_objects/`: stands, teleporters, spikes, buttons, laser barriers, out-of-bounds zone
 - `effects/`: particles and one-shot sounds
-- `levels/`: the levels, the end screen and the shared background
+- `levels/`: the levels, their order (`level_sequence.tres`), the end screen and the shared
+  background
 - `ui/`: HUD, menus and themes
 - `assets/`: sprites, sounds, music, fonts, tile set and shaders, sorted by type
 - `tests/`: automated tests

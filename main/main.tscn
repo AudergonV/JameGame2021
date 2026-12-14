@@ -8,9 +8,13 @@
 [ext_resource type="Texture2D" uid="uid://dd2x6ctqafq08" path="res://assets/sprites/ui/GravityIcon.png" id="7"]
 [ext_resource type="Script" uid="uid://cpd61skh15o2s" path="res://ui/hud/ui.gd" id="8"]
 [ext_resource type="PackedScene" uid="uid://b7r7ywmp3iq4y" path="res://ui/hud/game_ui.tscn" id="9"]
+[ext_resource type="PackedScene" uid="uid://btxl0q02476f2" path="res://ui/menus/title_screen.tscn" id="10"]
+[ext_resource type="PackedScene" uid="uid://bko4pw68tnmdw" path="res://ui/menus/pause.tscn" id="11"]
 
 [node name="Main" type="Node"]
 script = ExtResource("4")
+title_menu = ExtResource("10")
+pause_menu = ExtResource("11")
 
 [node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("1")

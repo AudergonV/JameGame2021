@@ -78,7 +78,6 @@ respawn_point = Vector2(-450, -16)
 
 [node name="Teleporter" parent="." instance=ExtResource("8")]
 position = Vector2(1728, 48)
-teleport_to = "2"
 
 [node name="Spike" parent="." instance=ExtResource("9")]
 position = Vector2(592, 24)

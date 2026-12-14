@@ -1,8 +1,6 @@
 extends Control
 
-
-func _ready() -> void:
-	SceneRouter.back_menu = SceneRouter.PAUSE_MENU
+@export var settings_menu: PackedScene
 
 
 func _process(_delta: float) -> void:
@@ -15,7 +13,7 @@ func _on_resume_button_pressed() -> void:
 
 
 func _on_settings_button_pressed() -> void:
-	SceneRouter.load_menu("Settings")
+	SceneRouter.load_menu(settings_menu)
 
 
 func _on_exit_button_pressed() -> void:

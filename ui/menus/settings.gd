@@ -24,7 +24,7 @@ func _exit_tree() -> void:
 
 
 func _on_back_button_pressed() -> void:
-	SceneRouter.load_menu(SceneRouter.back_menu)
+	SceneRouter.go_back()
 
 
 func _on_fullscreen_toggled(toggled_on: bool) -> void:

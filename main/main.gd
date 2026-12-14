@@ -1,14 +1,17 @@
 extends Node
 ## Main scene: the music, the current level, the HUD and the menus.
 
+@export var title_menu: PackedScene
+@export var pause_menu: PackedScene
+
 @onready var _hud: CanvasLayer = $UI
 
 
 func _ready() -> void:
-	SceneRouter.attach($Level, $Menus)
+	SceneRouter.attach($Level, $Menus, title_menu, pause_menu)
 	SceneRouter.level_changed.connect(_on_level_changed)
 	_hud.hide()
-	SceneRouter.load_menu(SceneRouter.TITLE_MENU)
+	SceneRouter.show_title_menu()
 
 
 func _exit_tree() -> void:

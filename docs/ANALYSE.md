@@ -144,7 +144,7 @@ flowchart LR
     Settings -->|Back| Title
 ```
 
-`SceneLoader.load_level("2")` charge `res://scenes/levels/Level2.tscn`. Le téléporteur du niveau 4 a `teleport_to = "End"`, qui charge `LevelEnd.tscn`. `Menu.load_menu("Pause")` charge `res://scenes/menu/Pause.tscn` de la même manière. Le menu Réglages revient au menu qui l'a ouvert grâce à `Menu.back_menu`.
+`SceneLoader.load_level("2")` charge `res://scenes/levels/Level2.tscn`. Le téléporteur du niveau 4 a `teleport_to = "End"`, qui charge `LevelEnd.tscn`. `Menu.load_menu("Pause")` charge `res://scenes/menu/Pause.tscn` de la même manière. Le menu Réglages revient au menu qui l'a ouvert grâce à `Menu.back_menu`. Depuis l'étape 4.3, l'ordre des niveaux est dans `levels/level_sequence.tres`, et les menus sont référencés par des scènes exportées.
 
 ### 3.3 Communication entre objets
 
@@ -238,7 +238,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 - La création d'effets ponctuels est recodée dans `player.gd`, `laser.gd` et `bullet.gd`.
 
 **F6. Des chaînes et des conventions restent implicites.**
-- Les chemins de niveaux et de menus sont construits par concaténation (`"Level%s"`, `"End"`).
+- Les chemins de niveaux et de menus sont construits par concaténation (`"Level%s"`, `"End"`). L'étape 4.3 les a remplacés par une séquence de niveaux et des scènes exportées.
 - Les noms d'animation (`"Running"`, `"RunningLeft"`…) et les chemins de nœuds profonds (`$Control/HBoxContainer/Control/TextureProgress`) sont écrits en dur.
 - Les calques de collision n'ont pas de nom (masques 7, 5, 4).
 - Le groupe `traps` n'est utilisé par aucun script.
@@ -248,7 +248,7 @@ La phase 2 de la roadmap traite ce point.
 
 **F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L75-L102) et [slime.gd:54](../enemies/slime/slime.gd#L54). Changer `physics_ticks_per_second` changerait donc le comportement du jeu.
 
-**F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`). L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`). Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).
+**F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`). L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`) ; l'étape 4.3 l'a centralisé dans `levels/level_sequence.tres`. Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`).
 
 **F9. L'état de la partie est dispersé.**
 - Les lasers ramassés sont dans `Global`.

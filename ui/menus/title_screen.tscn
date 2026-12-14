@@ -5,6 +5,8 @@
 [ext_resource type="StyleBox" uid="uid://biscevddpcbgq" path="res://ui/themes/button_normal.tres" id="3"]
 [ext_resource type="StyleBox" uid="uid://co767mpotfipk" path="res://ui/themes/button_hover.tres" id="4"]
 [ext_resource type="FontFile" uid="uid://1u0xoe811kwg" path="res://assets/fonts/FFFFORWA.TTF" id="5"]
+[ext_resource type="PackedScene" uid="uid://ccdanj27g3kal" path="res://ui/menus/settings.tscn" id="6"]
+[ext_resource type="PackedScene" uid="uid://db5m7j4hrs4ec" path="res://ui/menus/credits.tscn" id="7"]
 
 [sub_resource type="Theme" id="Theme_2"]
 default_font = ExtResource("5")
@@ -14,6 +16,8 @@ default_font_size = 72
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
+settings_menu = ExtResource("6")
+credits_menu = ExtResource("7")
 
 [node name="ColorRect" type="ColorRect" parent="."]
 anchor_right = 1.0

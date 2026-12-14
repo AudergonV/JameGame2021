@@ -204,7 +204,6 @@ color = 2
 
 [node name="Teleporter" parent="." instance=ExtResource("10")]
 position = Vector2(816, -144)
-teleport_to = "End"
 
 [node name="Slime" parent="." instance=ExtResource("11")]
 position = Vector2(592, 24)

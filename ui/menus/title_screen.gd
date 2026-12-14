@@ -1,8 +1,7 @@
 extends Control
 
-
-func _ready() -> void:
-	SceneRouter.back_menu = SceneRouter.TITLE_MENU
+@export var settings_menu: PackedScene
+@export var credits_menu: PackedScene
 
 
 func _on_play_button_pressed() -> void:
@@ -10,11 +9,11 @@ func _on_play_button_pressed() -> void:
 
 
 func _on_settings_button_pressed() -> void:
-	SceneRouter.load_menu("Settings")
+	SceneRouter.load_menu(settings_menu)
 
 
 func _on_credits_button_pressed() -> void:
-	SceneRouter.load_menu("Credits")
+	SceneRouter.load_menu(credits_menu)
 
 
 func _on_exit_button_pressed() -> void:
