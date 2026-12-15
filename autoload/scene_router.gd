@@ -12,6 +12,7 @@ signal level_changed(level: Node)
 
 const LEVEL_SEQUENCE_PATH := LevelSequence.PATH
 
+## The levels of the game. tools/play_rooms.tscn puts other ones here.
 var level_sequence: LevelSequence
 
 var _levels: Node
@@ -55,9 +56,10 @@ func attach(
 func load_level(id: StringName) -> void:
 	var level := level_sequence.instantiate(id)
 	if level == null:
-		push_error("Cannot load the level %s, see %s" % [id, LEVEL_SEQUENCE_PATH])
+		push_error("Cannot load the level %s, see %s" % [id, level_sequence.resource_path])
 		return
 	level.set_meta(LevelSequence.LEVEL_ID_META, id)
+	GameState.give_lasers(level_sequence.get_lasers(id))
 	if _levels == null:
 		get_tree().change_scene_to_node(level)
 		return
@@ -71,7 +73,7 @@ func load_level(id: StringName) -> void:
 func next_level() -> void:
 	var id := current_level_id()
 	if id.is_empty():
-		push_error("The current level is not in %s" % LEVEL_SEQUENCE_PATH)
+		push_error("The current level is not in %s" % level_sequence.resource_path)
 		return
 	var next := level_sequence.next_id(id)
 	if next.is_empty():

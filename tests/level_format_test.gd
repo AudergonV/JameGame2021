@@ -1,7 +1,7 @@
 extends Node
 ## Tests of the level format (docs/LEVEL_FORMAT.md), started by tests/smoke_test_steps.gd.
 
-## The types of entities of the format, version 2.
+## The types of entities of the format, version 3.
 const TYPES: Array[StringName] = [
 	&"slime",
 	&"blotter",
@@ -10,8 +10,13 @@ const TYPES: Array[StringName] = [
 	&"floor_switch",
 	&"wall_switch",
 	&"laser_barrier",
-	&"teleporter"
+	&"teleporter",
+	&"mirror",
+	&"glass",
+	&"mural"
 ]
+## The puzzle rooms, which are not in the levels of the game.
+const ROOMS := preload("res://levels/room_sequence.tres")
 ## A level that uses every part of the format.
 const FIXTURE_PATH := "res://tests/fixtures/test_level.json"
 ## The entities of the fixture, in order.
@@ -24,7 +29,10 @@ const FIXTURE_ENTITIES: Array[StringName] = [
 	&"Spike",
 	&"Slime",
 	&"Teleporter",
-	&"Blotter"
+	&"Blotter",
+	&"Mirror",
+	&"Glass",
+	&"Mural"
 ]
 
 var _test: Node
@@ -35,7 +43,7 @@ func run(test: Node) -> void:
 	_test = test
 	var catalog: EntityCatalog = load(EntityCatalog.PATH)
 	_check_catalog(catalog)
-	for entry in SceneRouter.level_sequence.levels:
+	for entry: LevelEntry in SceneRouter.level_sequence.levels + ROOMS.levels:
 		if not entry.data_file.is_empty():
 			_check_level_file(entry.data_file, entry.id)
 	_check_level_file(FIXTURE_PATH, &"test_level")
@@ -116,7 +124,8 @@ func _check_validator() -> void:
 			[
 				(
 					'entities[0] (Stand).type: unknown type "lever" (known: slime, blotter, spike, '
-					+ "stand, floor_switch, wall_switch, laser_barrier, teleporter)"
+					+ "stand, floor_switch, wall_switch, laser_barrier, teleporter, mirror, glass, "
+					+ "mural)"
 				)
 			]
 		],
@@ -128,7 +137,10 @@ func _check_validator() -> void:
 		[
 			func(data: Dictionary) -> void: data.entities[1].properties.colour = 1,
 			[
-				"entities[1] (Button).properties.colour: unknown property of floor_switch (known: time)"
+				(
+					"entities[1] (Button).properties.colour: unknown property of floor_switch "
+					+ "(known: time, hold)"
+				)
 			]
 		],
 		[
@@ -155,15 +167,15 @@ func _check_validator() -> void:
 		],
 		[
 			func(data: Dictionary) -> void: data.links.append({"from": "Slime", "to": "Barrier"}),
-			["links[3]: a slime cannot command a laser_barrier"]
+			["links[4]: a slime cannot command a laser_barrier"]
 		],
 		[
 			func(data: Dictionary) -> void: data.links.append({"from": "Button", "to": "Barrier"}),
-			["links[3]: the link from Button to Barrier is repeated"]
+			["links[4]: the link from Button to Barrier is repeated"]
 		],
 		[
-			func(data: Dictionary) -> void: data.format_version = 3,
-			["format_version: version 3 is newer than this game, which reads up to version 2"]
+			func(data: Dictionary) -> void: data.format_version = 4,
+			["format_version: version 4 is newer than this game, which reads up to version 3"]
 		],
 		[
 			func(data: Dictionary) -> void: data.id = "Level 1",
@@ -194,6 +206,23 @@ func _check_validator() -> void:
 			func(data: Dictionary) -> void: data.entities[6].position = ["a", 0],
 			['entities[6] (Slime).position: ["a", 0]: expected [x, y]']
 		],
+		[
+			func(data: Dictionary) -> void: data.entities[11].properties.pattern = [],
+			["entities[11] (Mural).properties.pattern: 0 items is out of bounds: at least 1"]
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[11].properties.pattern = "red",
+			['entities[11] (Mural).properties.pattern: "red": expected a list']
+		],
+		[
+			func(data: Dictionary) -> void: data.entities[11].properties.pattern[1] = "pink",
+			[
+				(
+					'entities[11] (Mural).properties.pattern[1]: "pink" is not one of the choices '
+					+ "(neutral, blue, green, purple, red)"
+				)
+			]
+		],
 	]
 	var fixture := LevelFile.read(FIXTURE_PATH)
 	var wrong := []
@@ -217,7 +246,7 @@ func _check_migrations() -> void:
 		),
 		"no migration of a file of the current version"
 	)
-	# Version 2 added the Blotter: a file of version 1 only changes its version.
+	# Versions 2 and 3 added objects: an older file only changes its version.
 	var version_1 := fixture.duplicate(true)
 	version_1.format_version = 1
 	_test.check(
@@ -226,7 +255,7 @@ func _check_migrations() -> void:
 			and LevelFile.to_text(migrations.migrate(version_1)) == LevelFile.to_text(fixture)
 			and version_1.format_version == 1
 		),
-		"migration from version 1: same level, in version 2"
+		"migration from version 1: same level, in the current version"
 	)
 	# A format at version 3, whose version 2 renamed "name" to "title" and whose version 3 added
 	# "meta".
@@ -334,12 +363,16 @@ func _check_builder() -> void:
 	var tilted: LaserBarrier = level.get_node("TiltedBarrier")
 	var slime: Slime = level.get_node("Slime")
 	var blotter: Blotter = level.get_node("Blotter")
+	var mirror: Mirror = level.get_node("Mirror")
+	var glass: TintedGlass = level.get_node("Glass")
+	var mural: Mural = level.get_node("Mural")
 	_test.check(
 		(
 			level.get_node("Stand").color == PaintTiles.PaintColor.GREEN
 			and button.time == 2.5
-			and button.scale == Vector2(-1, 1)
+			and button.hold == 0.5
 			and wall_button.time == 1.0
+			and button.scale == Vector2(-1, 1)
 			and barrier.direction == LaserBarrier.Direction.VERTICAL
 			and barrier.length == 64.0
 			and tilted.direction == LaserBarrier.Direction.HORIZONTAL
@@ -353,13 +386,22 @@ func _check_builder() -> void:
 			and blotter.capacity == 2
 			and blotter.digest_time == 4.0
 			and is_equal_approx(blotter.rotation, PI)
+			and mirror.length == 80.0
+			and is_equal_approx(mirror.rotation_degrees, 45.0)
+			and glass.color == PaintTiles.PaintColor.PURPLE
+			and glass.length == 48.0
+			and mural.pattern == [0, 4, 1]
 			and level.get_node("Teleporter").target_level == &"level_3"
 			and entities.all(func(node: Node) -> bool: return node.owner == level)
 		),
 		"built level: entity properties, others left at their default"
 	)
 	_test.check(
-		button.targets == [barrier, tilted] and wall_button.targets == [barrier],
+		(
+			button.targets == [barrier, tilted]
+			and wall_button.targets == [barrier]
+			and mural.targets == [tilted]
+		),
 		"built level: switches linked to their barriers"
 	)
 

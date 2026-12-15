@@ -268,19 +268,28 @@ func _check_property(
 			else:
 				_check_number(value, where, property.minimum, property.maximum)
 		EntityProperty.Kind.CHOICE:
-			if not (value is String and property.choices.has(value)):
-				_add(
-					where,
-					(
-						"%s is not one of the choices (%s)"
-						% [_show(value), ", ".join(PackedStringArray(property.choices.keys()))]
-					)
-				)
+			_check_choice(value, property, where)
+		EntityProperty.Kind.CHOICES:
+			if value is not Array:
+				_add(where, "%s: expected a list" % _show(value))
+				return
+			if not property.is_in_bounds(value):
+				var bounds := _get_bounds(property.minimum, property.maximum)
+				_add(where, "%d items is out of bounds: %s" % [value.size(), bounds])
+			for i in value.size():
+				_check_choice(value[i], property, "%s[%d]" % [where, i])
 		EntityProperty.Kind.LEVEL:
 			if value is not String:
 				_add(where, "%s: expected a level identifier" % _show(value))
 			elif not value.is_empty() and sequence and not sequence.has_level(value):
 				_add(where, "unknown level %s, see %s" % [_show(value), LevelSequence.PATH])
+
+
+func _check_choice(value: Variant, property: EntityProperty, where: String) -> void:
+	if value is String and property.choices.has(value):
+		return
+	var names := ", ".join(PackedStringArray(property.choices.keys()))
+	_add(where, "%s is not one of the choices (%s)" % [_show(value), names])
 
 
 func _check_link(link: Variant, where: String, types: Dictionary, seen: Dictionary) -> void:
@@ -327,12 +336,15 @@ func _check_number(value: Variant, where: String, minimum := -INF, maximum := IN
 	if not _is_number(value):
 		_add(where, "%s: expected a number" % _show(value))
 	elif value < minimum or value > maximum:
-		var bounds := "from %s to %s" % [_show(minimum), _show(maximum)]
-		if maximum == INF:
-			bounds = "at least %s" % _show(minimum)
-		elif minimum == -INF:
-			bounds = "at most %s" % _show(maximum)
-		_add(where, "%s is out of bounds: %s" % [_show(value), bounds])
+		_add(where, "%s is out of bounds: %s" % [_show(value), _get_bounds(minimum, maximum)])
+
+
+static func _get_bounds(minimum: float, maximum: float) -> String:
+	if maximum == INF:
+		return "at least %s" % _show(minimum)
+	if minimum == -INF:
+		return "at most %s" % _show(maximum)
+	return "from %s to %s" % [_show(minimum), _show(maximum)]
 
 
 func _is_object(object: Dictionary, field: String, where: String) -> bool:

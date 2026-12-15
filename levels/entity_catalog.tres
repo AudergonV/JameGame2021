@@ -14,6 +14,9 @@
 [ext_resource type="PackedScene" uid="uid://b07em8tgxn8xa" path="res://level_objects/laser_barrier/laser_barrier.tscn" id="12_5p06v"]
 [ext_resource type="PackedScene" uid="uid://cwv533o6mpqdi" path="res://level_objects/teleporter/teleporter.tscn" id="13_ctgu8"]
 [ext_resource type="PackedScene" uid="uid://dx5s4f2gct8p0" path="res://enemies/blotter/blotter.tscn" id="14_blotter"]
+[ext_resource type="PackedScene" uid="uid://c3wkksfhbfcr" path="res://level_objects/mirror/mirror.tscn" id="15_mirror"]
+[ext_resource type="PackedScene" uid="uid://r5ojsbbvdelb" path="res://level_objects/glass/tinted_glass.tscn" id="16_glass"]
+[ext_resource type="PackedScene" uid="uid://bg7cegc4cjgo7" path="res://level_objects/switches/mural.tscn" id="17_mural"]
 
 [sub_resource type="Resource" id="Resource_y8hec"]
 script = ExtResource("6_02win")
@@ -127,12 +130,18 @@ name = &"time"
 description = "Seconds the switch stays on after what turned it on left it."
 minimum = 0.05
 
+[sub_resource type="Resource" id="Resource_floor_switch_hold"]
+script = ExtResource("6_02win")
+name = &"hold"
+description = "Seconds someone must stand on it before it turns on. With 0, it turns on at once."
+minimum = 0.0
+
 [sub_resource type="Resource" id="Resource_8iqs4"]
 script = ExtResource("5_osq5i")
 id = &"floor_switch"
 scene = ExtResource("10_0es5m")
 description = "Floor switch, on while the player or a slime stands on it."
-properties = Array[ExtResource("6_02win")]([SubResource("Resource_dcjqj")])
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_dcjqj"), SubResource("Resource_floor_switch_hold")])
 link_property = &"targets"
 link_types = Array[StringName]([&"laser_barrier"])
 
@@ -187,9 +196,70 @@ scene = ExtResource("13_ctgu8")
 description = "Teleporter: sends the player to another level."
 properties = Array[ExtResource("6_02win")]([SubResource("Resource_hk2yb")])
 
+[sub_resource type="Resource" id="Resource_mirror_length"]
+script = ExtResource("6_02win")
+name = &"length"
+description = "Length, in pixels."
+minimum = 8.0
+
+[sub_resource type="Resource" id="Resource_mirror"]
+script = ExtResource("5_osq5i")
+id = &"mirror"
+scene = ExtResource("15_mirror")
+description = "Mirror: the player's laser bounces on both its sides, and can go as far as from the gun again. Its position is its middle, and it is horizontal when not rotated."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_mirror_length")])
+
+[sub_resource type="Resource" id="Resource_glass_color"]
+script = ExtResource("6_02win")
+name = &"color"
+kind = 2
+description = "Color that the laser takes."
+choices = {
+"blue": 1,
+"green": 2,
+"purple": 3,
+"red": 4
+}
+
+[sub_resource type="Resource" id="Resource_glass_length"]
+script = ExtResource("6_02win")
+name = &"length"
+description = "Length, in pixels."
+minimum = 8.0
+
+[sub_resource type="Resource" id="Resource_glass"]
+script = ExtResource("5_osq5i")
+id = &"glass"
+scene = ExtResource("16_glass")
+description = "Pane of tinted glass: the player's laser goes through it and takes its color, even one that the player does not have. The player and the slimes do not go through. Its position is its middle, and it is horizontal when not rotated."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_glass_color"), SubResource("Resource_glass_length")])
+
+[sub_resource type="Resource" id="Resource_mural_pattern"]
+script = ExtResource("6_02win")
+name = &"pattern"
+kind = 4
+description = "Colors that the tiles must have, from left to right."
+minimum = 1.0
+choices = {
+"neutral": 0,
+"blue": 1,
+"green": 2,
+"purple": 3,
+"red": 4
+}
+
+[sub_resource type="Resource" id="Resource_mural"]
+script = ExtResource("5_osq5i")
+id = &"mural"
+scene = ExtResource("17_mural")
+description = "Mural: a switch that is on while the paint tiles below it have the colors of its pattern. Its position is the middle of the cell of its first color, above the first tile."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_mural_pattern")])
+link_property = &"targets"
+link_types = Array[StringName]([&"laser_barrier"])
+
 [resource]
 script = ExtResource("3_h473y")
-types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_blotter"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf")])
+types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_blotter"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf"), SubResource("Resource_mirror"), SubResource("Resource_glass"), SubResource("Resource_mural")])
 tilesets = Dictionary[StringName, TileSet]({
 &"cave": ExtResource("4_aseid")
 })

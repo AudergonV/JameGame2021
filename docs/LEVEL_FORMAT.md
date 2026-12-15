@@ -1,4 +1,4 @@
-# Format des niveaux, version 2
+# Format des niveaux, version 3
 
 Ce document décrit le fichier de données d'un niveau de Paint Runner. Le jeu construit un niveau à partir de ce fichier. Un éditeur de niveaux, intégré au jeu ou externe, n'a besoin que de lire et d'écrire ce format.
 
@@ -22,7 +22,7 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 
 ```json
 {
-  "format_version": 2,
+  "format_version": 3,
   "id": "example",
   "name": "Example",
   "settings": {
@@ -62,7 +62,7 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `format_version` | entier | oui | Version du format. Cette page décrit la version `2`. |
+| `format_version` | entier | oui | Version du format. Cette page décrit la version `3`. |
 | `id` | texte | oui | Identifiant du niveau : lettres minuscules, chiffres et `_`. C'est l'identifiant de la séquence des niveaux (`levels/level_sequence.tres`) et celui que nomme un téléporteur. |
 | `name` | texte | non | Nom affichable du niveau. Par défaut, l'identifiant. |
 | `settings` | objet | oui | Réglages du niveau, voir [Réglages](#réglages). |
@@ -80,8 +80,8 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 | `camera.limit_top` | entier | non | `-200` | Bord haut de la zone que la caméra peut montrer. |
 | `camera.limit_bottom` | entier | non | `150` | Bord bas de cette zone. |
 | `camera.drag_left_margin` | nombre de 0 à 1 | non | `0.4` | Distance dont le joueur peut aller à gauche de la caméra avant qu'elle le suive, en part de la demi-largeur de l'écran. |
-| `background` | identifiant | oui | | Fond du niveau, parmi les fonds du catalogue. La version 2 n'en a qu'un : `cave`. |
-| `environment` | identifiant | oui | | Environnement de rendu (lueur), parmi les environnements du catalogue. La version 2 n'en a qu'un : `cave`. |
+| `background` | identifiant | oui | | Fond du niveau, parmi les fonds du catalogue. La version 3 n'en a qu'un : `cave`. |
+| `environment` | identifiant | oui | | Environnement de rendu (lueur), parmi les environnements du catalogue. La version 3 n'en a qu'un : `cave`. |
 
 L'objet `camera` est facultatif. Le zoom de la caméra et ses autres marges ne sont pas réglables : ils sont communs à tous les niveaux.
 
@@ -98,7 +98,7 @@ Un niveau a au plus une couche par rôle. Une couche absente est vide.
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `role` | texte | oui | `paint`, `terrain` ou `decor`. |
-| `tileset` | identifiant | oui | Tileset de la couche, parmi les tilesets du catalogue. La version 2 n'en a qu'un : `cave`, dont les tuiles font 16 × 16 pixels. |
+| `tileset` | identifiant | oui | Tileset de la couche, parmi les tilesets du catalogue. La version 3 n'en a qu'un : `cave`, dont les tuiles font 16 × 16 pixels. |
 | `cells` | tableau | oui | Les cellules occupées, dans n'importe quel ordre. |
 
 Chaque cellule est un tableau de six entiers `[x, y, source, atlas_x, atlas_y, alternative]` :
@@ -127,12 +127,13 @@ Les identifiants des éléments communs à tous les niveaux sont réservés : `P
 
 L'ordre des entités compte peu, mais le jeu le respecte : à hauteur égale, une entité est dessinée par-dessus celles qui la précèdent.
 
-### Types d'entités de la version 2
+### Types d'entités de la version 3
 
 Les valeurs d'une propriété sont de l'un de ces types :
 
 - **nombre** ou **entier**, éventuellement borné ;
 - **choix**, un texte parmi une liste ;
+- **liste de choix**, un tableau de textes pris dans une liste ;
 - **niveau**, l'identifiant d'un niveau de la séquence, ou un texte vide.
 
 | Type | Objet | Propriétés |
@@ -141,20 +142,23 @@ Les valeurs d'une propriété sont de l'un de ces types :
 | `blotter` | Buvard : roule sur la rangée de tuiles peignables où il est posé et boit leur peinture. Sa position est le milieu de la case devant la rangée. Avec une rotation de 180°, il vit au plafond. | `speed` : nombre ≥ 0, défaut `24`, vitesse en px/s.<br>`drink_time` : nombre ≥ 0,05, défaut `0.6`, secondes pour boire une tuile.<br>`capacity` : entier ≥ 1, défaut `3`, tuiles bues avant d'être repu.<br>`digest_time` : nombre ≥ 0, défaut `4`, secondes de digestion.<br>`wake_distance` : nombre ≥ 1, défaut `160`, distance en pixels au-delà de laquelle il dort.<br>`laser_damage` : comme `slime`, sauf pour le laser de la dernière couleur bue, qui ne lui retire rien. |
 | `spike` | Pic : tue le joueur, les slimes et les buvards au contact. Pointe vers le haut sans rotation. | aucune |
 | `stand` | Socle portant un laser, que le joueur ramasse en le touchant. | `color` : choix `blue`, `green`, `purple` ou `red`, défaut `blue`, couleur du laser. |
-| `floor_switch` | Bouton au sol, enfoncé par le joueur ou par un slime. | `time` : nombre ≥ 0,05, défaut `1`, secondes pendant lesquelles il reste enfoncé une fois libéré. |
+| `floor_switch` | Bouton au sol, enfoncé par le joueur ou par un slime. | `time` : nombre ≥ 0,05, défaut `1`, secondes pendant lesquelles il reste enfoncé une fois libéré.<br>`hold` : nombre ≥ 0, défaut `0`, secondes pendant lesquelles il faut rester dessus avant qu'il s'enfonce. |
 | `wall_switch` | Bouton mural, activé par le laser du joueur. | `time` : comme `floor_switch`. |
 | `laser_barrier` | Barrière laser : tue le joueur, les slimes et les buvards, coupée tant qu'un de ses boutons est enfoncé. | `direction` : choix `horizontal` (vers la droite) ou `vertical` (vers le bas), défaut `horizontal`.<br>`length` : nombre ≥ 1, défaut `48`, longueur du rayon en pixels. |
 | `teleporter` | Téléporteur de fin de niveau. | `target_level` : niveau, défaut vide. Vide, le téléporteur mène au niveau suivant de la séquence. |
+| `mirror` | Miroir : renvoie le laser du joueur, des deux côtés, et sa portée repart de zéro. Sa position est son milieu. Il est horizontal sans rotation. | `length` : nombre ≥ 8, défaut `48`, longueur en pixels. |
+| `glass` | Vitre teintée : le laser du joueur la traverse et prend sa couleur. Le joueur et les slimes ne passent pas. Sa position est son milieu. Elle est horizontale sans rotation. | `color` : choix `blue`, `green`, `purple` ou `red`, défaut `red`, couleur que prend le laser.<br>`length` : comme `mirror`. |
+| `mural` | Fresque : un bouton enfoncé tant que les tuiles peignables placées dessous ont ses couleurs. Elle regarde la première rangée de tuiles peignables sous elle, à dix cases au plus. Sa position est le milieu de la case de sa première couleur, à la verticale de la première tuile. | `pattern` : liste d'au moins un choix parmi `neutral`, `blue`, `green`, `purple` et `red`, défaut `["blue"]`, couleurs attendues de gauche à droite. |
 
 Le catalogue du jeu, [entity_catalog.tres](../levels/entity_catalog.tres), fait foi pour ces types et leurs propriétés. Un éditeur de niveaux peut y lire la description de chaque propriété, et la valeur par défaut est celle de la scène de l'objet.
 
 ## Liens
 
-Un lien fait commander une entité par une autre. En version 2, un bouton (`floor_switch` ou `wall_switch`) commande des barrières laser (`laser_barrier`) : il les coupe tant qu'il est enfoncé.
+Un lien fait commander une entité par une autre. En version 3, un bouton (`floor_switch` ou `wall_switch`) ou une fresque (`mural`) commande des barrières laser (`laser_barrier`) : il les coupe tant qu'il est enfoncé, et la fresque tant que ses tuiles sont justes.
 
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `from` | identifiant d'entité | oui | L'entité qui commande : un bouton. |
+| `from` | identifiant d'entité | oui | L'entité qui commande : un bouton ou une fresque. |
 | `to` | identifiant d'entité | oui | L'entité commandée : une barrière. |
 
 Un bouton peut commander plusieurs barrières, et une barrière peut être commandée par plusieurs boutons. Un même lien ne peut pas apparaître deux fois.
@@ -168,7 +172,7 @@ Tout ce qui est commun aux niveaux vient de la scène de base `levels/level_base
 - la zone hors-jeu, qui fait réapparaître le joueur tombé ;
 - l'ordre d'affichage des trois couches de tuiles et leur réglage.
 
-L'ordre des niveaux n'est pas non plus dans le fichier : c'est la séquence des niveaux qui associe chaque identifiant à son fichier.
+L'ordre des niveaux n'est pas non plus dans le fichier : c'est la séquence des niveaux qui associe chaque identifiant à son fichier. Elle peut aussi donner des lasers au joueur dès le début d'un niveau (`lasers` de `LevelEntry`).
 
 ## Validation
 
@@ -180,7 +184,7 @@ Le jeu valide un fichier avant de construire le niveau, et refuse un fichier qui
 - les identifiants du catalogue : fond, environnement, tileset et type d'entité ;
 - les rôles des couches, chacun au plus une fois ;
 - les cellules : position déjà occupée, source, tuile et variante présentes dans le tileset ;
-- les propriétés de chaque entité : propriété connue de son type, bornes, choix possibles, et niveau existant dans la séquence pour un téléporteur ;
+- les propriétés de chaque entité : propriété connue de son type, bornes, choix possibles, taille des listes, et niveau existant dans la séquence pour un téléporteur ;
 - les liens : entités existantes, types compatibles, lien répété.
 
 Exemples de messages :
@@ -190,20 +194,22 @@ entities[1] (Button).properties.time: 0 is out of bounds: at least 0.05
 entities[0] (Stand).properties.color: "pink" is not one of the choices (blue, green, purple, red)
 entities[7] (Teleporter).properties.target_level: unknown level "level_9", see res://levels/level_sequence.tres
 links[3]: a slime cannot command a laser_barrier
+entities[11] (Mural).properties.pattern: 0 items is out of bounds: at least 1
 layers[0].cells[0]: the source 0 has no tile (99, 0)
-format_version: version 3 is newer than this game, which reads up to version 2
+format_version: version 4 is newer than this game, which reads up to version 3
 ```
 
 Un éditeur de niveaux peut appeler `LevelValidator.validate()` sur ce qu'il s'apprête à écrire.
 
 ## Versions
 
-Cette page décrit la version 2 :
+Cette page décrit la version 3 :
 
 | Version | Changement | Migration depuis la version précédente |
 | --- | --- | --- |
 | 1 | Première version | |
 | 2 | Type d'entité `blotter` | Aucune donnée ne change |
+| 3 | Types d'entités `mirror`, `glass` et `mural`, propriété `hold` de `floor_switch` | Aucune donnée ne change |
 
 Quand le format change, sa version augmente, et une migration fait passer les fichiers de la version précédente à la nouvelle :
 

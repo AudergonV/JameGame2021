@@ -1,5 +1,5 @@
 {
-  "format_version": 2,
+  "format_version": 3,
   "id": "test_level",
   "name": "Test level",
   "settings": {
@@ -79,7 +79,7 @@
       "type": "floor_switch",
       "position": [160, 0],
       "scale": [-1, 1],
-      "properties": {"time": 2.5}
+      "properties": {"time": 2.5, "hold": 0.5}
     },
     {
       "id": "Barrier",
@@ -108,11 +108,32 @@
       "position": [216, 24],
       "rotation": 180,
       "properties": {"drink_time": 1.5, "capacity": 2}
+    },
+    {
+      "id": "Mirror",
+      "type": "mirror",
+      "position": [120, -120],
+      "rotation": 45,
+      "properties": {"length": 80}
+    },
+    {
+      "id": "Glass",
+      "type": "glass",
+      "position": [150, -100],
+      "rotation": 90,
+      "properties": {"color": "purple"}
+    },
+    {
+      "id": "Mural",
+      "type": "mural",
+      "position": [200, -72],
+      "properties": {"pattern": ["neutral", "red", "blue"]}
     }
   ],
   "links": [
     {"from": "Button", "to": "Barrier"},
     {"from": "Button", "to": "TiltedBarrier"},
-    {"from": "WallButton", "to": "Barrier"}
+    {"from": "WallButton", "to": "Barrier"},
+    {"from": "Mural", "to": "TiltedBarrier"}
   ]
 }

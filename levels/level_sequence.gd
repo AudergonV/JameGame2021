@@ -27,6 +27,12 @@ func instantiate(id: StringName) -> Node:
 	return levels[index].instantiate() if index >= 0 else null
 
 
+## The lasers that the level [param id] gives from its start.
+func get_lasers(id: StringName) -> Array[PaintTiles.PaintColor]:
+	var index := _index_of(id)
+	return levels[index].lasers if index >= 0 else []
+
+
 ## The identifier of the level after [param id], or an empty one after the last level.
 func next_id(id: StringName) -> StringName:
 	var index := _index_of(id)

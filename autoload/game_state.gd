@@ -25,6 +25,17 @@ func unlock_laser(color: PaintTiles.PaintColor) -> void:
 	laser_unlocked.emit(color)
 
 
+## Gives the player the lasers of [param colors], which a level starts with. Nothing is picked up,
+## so [signal laser_unlocked] is not emitted.
+func give_lasers(colors: Array[PaintTiles.PaintColor]) -> void:
+	if colors.is_empty():
+		return
+	for color in colors:
+		if color not in _unlocked:
+			_unlocked.append(color)
+	select_laser(selected_laser if is_laser_unlocked(selected_laser) else colors[0])
+
+
 func is_laser_unlocked(color: PaintTiles.PaintColor) -> bool:
 	return color in _unlocked
 

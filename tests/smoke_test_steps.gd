@@ -172,6 +172,12 @@ func _run() -> void:
 	await switches.run(self)
 	switches.queue_free()
 
+	# The puzzle rooms, played by their solutions.
+	var rooms: Node = load("res://tests/rooms_test.gd").new()
+	add_child(rooms)
+	await rooms.run(self)
+	rooms.queue_free()
+
 	# The lights of the levels, of the paint and of the objects.
 	var lighting: Node2D = load("res://tests/lighting_test.gd").new()
 	add_child(lighting)

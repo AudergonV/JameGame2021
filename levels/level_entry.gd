@@ -8,6 +8,8 @@ extends Resource
 @export_file("*.json") var data_file: String
 ## Scene of a level that is not built from a level file, such as the end screen.
 @export var scene: PackedScene
+## Lasers the player has from the start of the level, on top of the ones picked up before.
+@export var lasers: Array[PaintTiles.PaintColor] = []
 
 
 ## A new instance of the level: built from its [member data_file], or from its [member scene].

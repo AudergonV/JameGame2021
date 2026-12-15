@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="LevelSequence" format=3 uid="uid://d0u781er0rj0b"]
+
+[ext_resource type="Script" uid="uid://css1s6d8bm02n" path="res://levels/level_entry.gd" id="1"]
+[ext_resource type="Script" uid="uid://dauoaj2i21cqp" path="res://levels/level_sequence.gd" id="2"]
+
+[sub_resource type="Resource" id="room_1"]
+script = ExtResource("1")
+id = &"room_1"
+data_file = "res://levels/data/room_1.json"
+lasers = Array[int]([1])
+
+[sub_resource type="Resource" id="room_2"]
+script = ExtResource("1")
+id = &"room_2"
+data_file = "res://levels/data/room_2.json"
+lasers = Array[int]([1, 2])
+
+[sub_resource type="Resource" id="room_3"]
+script = ExtResource("1")
+id = &"room_3"
+data_file = "res://levels/data/room_3.json"
+lasers = Array[int]([1, 2, 4])
+
+[sub_resource type="Resource" id="room_4"]
+script = ExtResource("1")
+id = &"room_4"
+data_file = "res://levels/data/room_4.json"
+lasers = Array[int]([1, 2, 3, 4])
+
+[resource]
+script = ExtResource("2")
+levels = Array[ExtResource("1")]([SubResource("room_1"), SubResource("room_2"), SubResource("room_3"), SubResource("room_4")])

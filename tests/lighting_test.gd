@@ -8,6 +8,7 @@ const STAND_SCENE := preload("res://level_objects/stand/stand.tscn")
 const PLAYER_SCENE := preload("res://player/player.tscn")
 const BARRIER_SCENE := preload("res://level_objects/laser_barrier/laser_barrier.tscn")
 const SWITCH_SCENE := preload("res://level_objects/switches/wall_switch.tscn")
+const ROOMS := preload("res://levels/room_sequence.tres")
 const TILE := 16.0
 ## Lights that the engine draws at most on a 2D item, such as a square of tiles.
 const MAX_LIGHTS := 16
@@ -23,7 +24,7 @@ var _layer: PaintLayer
 ## Runs the tests. [param test] is the smoke test: its [code]check()[/code] reports each one.
 func run(test: Node) -> void:
 	_test = test
-	for entry: LevelEntry in SceneRouter.level_sequence.levels:
+	for entry: LevelEntry in SceneRouter.level_sequence.levels + ROOMS.levels:
 		await _check_level(entry)
 	await _check_paint()
 	_check_shadows()
@@ -59,13 +60,7 @@ func _check_level(entry: LevelEntry) -> void:
 			expected += int(glow != Color.BLACK)
 	var decor := lighting.find_children("*", "Glow", false, false)
 	var lights := level.find_children("*", "Glow", true, false)
-	var crowd := 0
-	var size := paint.rendering_quadrant_size
-	var area := paint.get_used_rect().merge(lighting.solid_layers[0].get_used_rect())
-	for x in range(floori(area.position.x / float(size)), ceili(area.end.x / float(size))):
-		for y in range(floori(area.position.y / float(size)), ceili(area.end.y / float(size))):
-			var square := Rect2(Vector2(x, y) * size * TILE, Vector2.ONE * size * TILE)
-			crowd = maxi(crowd, lights.filter(_touches.bind(square)).size())
+	var crowd := measure_crowd(level)
 	_test.check(
 		decor.size() == expected and expected > 0 and crowd <= MAX_LIGHTS,
 		(
@@ -77,7 +72,27 @@ func _check_level(entry: LevelEntry) -> void:
 	await _frames(1)
 
 
-func _touches(glow: Glow, square: Rect2) -> bool:
+## The most lights on a square of tiles of [param level], where the engine draws
+## [constant MAX_LIGHTS] at most. The legs that the laser does not use have none.
+static func measure_crowd(level: Node) -> int:
+	var lights := level.find_children("*", "Glow", true, false).filter(
+		func(glow: Glow) -> bool:
+			var leg := glow.get_parent() as LaserLeg
+			return leg == null or leg.visible
+	)
+	var lighting: LevelLighting = level.get_node(^"Lighting")
+	var paint := lighting.paint_layer
+	var size := paint.rendering_quadrant_size
+	var area := paint.get_used_rect().merge(lighting.solid_layers[0].get_used_rect())
+	var crowd := 0
+	for x in range(floori(area.position.x / float(size)), ceili(area.end.x / float(size))):
+		for y in range(floori(area.position.y / float(size)), ceili(area.end.y / float(size))):
+			var square := Rect2(Vector2(x, y) * size * TILE, Vector2.ONE * size * TILE)
+			crowd = maxi(crowd, lights.filter(_touches.bind(square)).size())
+	return crowd
+
+
+static func _touches(glow: Glow, square: Rect2) -> bool:
 	var reach := glow.global_scale.abs() * glow.radius
 	return Rect2(glow.global_position - reach, reach * 2.0).intersects(square)
 
