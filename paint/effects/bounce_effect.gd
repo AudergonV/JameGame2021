@@ -1,7 +1,7 @@
 class_name BounceEffect
 extends PaintEffect
-## Green: the player bounces, higher after a longer fall. A slime bounces on the spot, high enough
-## for the player to run under it.
+## Green: the player bounces, higher after a longer fall. A walker, such as a slime, bounces on the
+## spot, high enough for the player to run under it.
 
 ## Jump strength gained per pixel of the fall.
 @export var fall_factor := 5.0
@@ -10,8 +10,8 @@ extends PaintEffect
 ## Jump strength gained per 100 px/s of horizontal speed when the player walks onto the paint.
 @export var run_gain := 50.0
 @export var sound: PackedScene = preload("res://effects/bounce_sound.tscn")
-## Vertical speed of a slime that bounces, in px/s.
-@export var slime_speed := 280.0
+## Vertical speed of a walker that bounces, in px/s.
+@export var walker_speed := 280.0
 
 
 func on_floor(player: Player) -> void:
@@ -33,6 +33,6 @@ func reset(player: Player) -> void:
 		player.jump_strength = Player.MIN_JUMP_FORCE
 
 
-func on_slime(slime: Slime) -> void:
-	OneShotEffect.spawn(sound, slime.global_position)
-	slime.bounce(slime_speed)
+func on_walker(walker: Walker) -> void:
+	OneShotEffect.spawn(sound, walker.global_position)
+	walker.bounce(walker_speed)

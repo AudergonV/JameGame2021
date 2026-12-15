@@ -2,8 +2,8 @@ class_name SpeedEffect
 extends PaintEffect
 ## Blue: the player runs faster and slides. Elsewhere on the floor, its speed falls back to normal.
 ##
-## A slime walks faster too, so fast that it falls from the edge of its floor instead of turning
-## back, see [constant Slime.CARELESS_FACTOR].
+## A walker goes faster too. A slime goes so fast that it falls from the edge of its floor instead
+## of turning back, see [constant Slime.CARELESS_FACTOR].
 
 ## Top running speed, times [member Player.speed].
 @export var max_speed := 250.0
@@ -15,13 +15,13 @@ extends PaintEffect
 ## 1/60 s.
 @export_range(0.0, 1.0) var slide_friction := 0.05
 
-@export_group("Slime", "slime_")
-## Top speed of a slime, times its normal speed.
-@export var slime_max_factor := 3.0
+@export_group("Walker", "walker_")
+## Top speed of a walker, times its normal speed.
+@export var walker_max_factor := 3.0
 ## Share of the gap to the top speed made up in 1/60 s on the paint.
-@export_range(0.0, 1.0) var slime_acceleration := 0.1
+@export_range(0.0, 1.0) var walker_acceleration := 0.1
 ## Share of the gap to the normal speed made up in 1/60 s on another floor.
-@export_range(0.0, 1.0) var slime_deceleration := 0.05
+@export_range(0.0, 1.0) var walker_deceleration := 0.05
 
 
 func on_floor(player: Player) -> void:
@@ -37,12 +37,12 @@ func reset(player: Player) -> void:
 		_approach(player, player.speed * Player.MIN_SPEED, deceleration)
 
 
-func on_slime(slime: Slime) -> void:
-	_approach_factor(slime, slime_max_factor, slime_acceleration)
+func on_walker(walker: Walker) -> void:
+	_approach_factor(walker, walker_max_factor, walker_acceleration)
 
 
-func reset_slime(slime: Slime) -> void:
-	_approach_factor(slime, 1.0, slime_deceleration)
+func reset_walker(walker: Walker) -> void:
+	_approach_factor(walker, 1.0, walker_deceleration)
 
 
 ## Brings the running speed closer to [param target], by [param share] of the gap in 1/60 s.
@@ -51,8 +51,8 @@ func _approach(player: Player, target: float, share: float) -> void:
 	player.run_speed = lerpf(player.run_speed, target, weight)
 
 
-## Brings the speed factor of the slime closer to [param target], by [param share] of the gap in
+## Brings the speed factor of the walker closer to [param target], by [param share] of the gap in
 ## 1/60 s.
-func _approach_factor(slime: Slime, target: float, share: float) -> void:
-	var weight := GamePhysics.lerp_weight(share, slime.get_physics_process_delta_time())
-	slime.speed_factor = lerpf(slime.speed_factor, target, weight)
+func _approach_factor(walker: Walker, target: float, share: float) -> void:
+	var weight := GamePhysics.lerp_weight(share, walker.get_physics_process_delta_time())
+	walker.speed_factor = lerpf(walker.speed_factor, target, weight)

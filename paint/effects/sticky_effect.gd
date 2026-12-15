@@ -1,6 +1,6 @@
 class_name StickyEffect
 extends PaintEffect
-## Red: the player sticks to the paint above it, until it jumps or presses down. A slime sticks to
+## Red: the player sticks to the paint above it, until it jumps or presses down. A walker sticks to
 ## the paint it walks on, until the paint changes.
 
 @export var sound: PackedScene = preload("res://effects/splat_sound.tscn")
@@ -17,11 +17,11 @@ func reset(player: Player) -> void:
 		player.sticky = false
 
 
-func on_slime(slime: Slime) -> void:
-	if not slime.stuck:
-		OneShotEffect.spawn(sound, slime.global_position)
-	slime.stuck = true
+func on_walker(walker: Walker) -> void:
+	if not walker.stuck:
+		OneShotEffect.spawn(sound, walker.global_position)
+	walker.stuck = true
 
 
-func reset_slime(slime: Slime) -> void:
-	slime.stuck = false
+func reset_walker(walker: Walker) -> void:
+	walker.stuck = false
