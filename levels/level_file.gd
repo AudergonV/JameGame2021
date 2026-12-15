@@ -6,7 +6,7 @@ class_name LevelFile
 ## characters, as each cell does.
 
 ## Version of the format this game writes and reads.
-const FORMAT_VERSION := 3
+const FORMAT_VERSION := 4
 const LINE_WIDTH := 100
 
 

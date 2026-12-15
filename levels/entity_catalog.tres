@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://c3wkksfhbfcr" path="res://level_objects/mirror/mirror.tscn" id="15_mirror"]
 [ext_resource type="PackedScene" uid="uid://r5ojsbbvdelb" path="res://level_objects/glass/tinted_glass.tscn" id="16_glass"]
 [ext_resource type="PackedScene" uid="uid://bg7cegc4cjgo7" path="res://level_objects/switches/mural.tscn" id="17_mural"]
+[ext_resource type="PackedScene" uid="uid://bqnlp5jupxig2" path="res://enemies/facet/facet.tscn" id="18_facet"]
 
 [sub_resource type="Resource" id="Resource_y8hec"]
 script = ExtResource("6_02win")
@@ -257,9 +258,38 @@ properties = Array[ExtResource("6_02win")]([SubResource("Resource_mural_pattern"
 link_property = &"targets"
 link_types = Array[StringName]([&"laser_barrier"])
 
+[sub_resource type="Resource" id="Resource_facet_direction"]
+script = ExtResource("6_02win")
+name = &"direction"
+kind = 2
+description = "Direction it starts walking in."
+choices = {
+"left": Vector2(-1, 0),
+"right": Vector2(1, 0)
+}
+
+[sub_resource type="Resource" id="Resource_facet_speed"]
+script = ExtResource("6_02win")
+name = &"speed"
+description = "Walking speed, in px/s."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_facet_dazzle_time"]
+script = ExtResource("6_02win")
+name = &"dazzle_time"
+description = "Seconds it stays dazzled, without walking, after the laser left it."
+minimum = 0.05
+
+[sub_resource type="Resource" id="Resource_facet"]
+script = ExtResource("5_osq5i")
+id = &"facet"
+scene = ExtResource("18_facet")
+description = "Facet: a crystal hedgehog that sends the player's laser along the quill of its color, wherever it comes from. A shot stops it. The paint it walks on changes how it moves, and nothing kills it. Its position is the middle of the cell above its floor."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_facet_direction"), SubResource("Resource_facet_speed"), SubResource("Resource_facet_dazzle_time")])
+
 [resource]
 script = ExtResource("3_h473y")
-types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_blotter"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf"), SubResource("Resource_mirror"), SubResource("Resource_glass"), SubResource("Resource_mural")])
+types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_blotter"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf"), SubResource("Resource_mirror"), SubResource("Resource_glass"), SubResource("Resource_mural"), SubResource("Resource_facet")])
 tilesets = Dictionary[StringName, TileSet]({
 &"cave": ExtResource("4_aseid")
 })

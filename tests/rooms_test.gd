@@ -2,8 +2,8 @@ extends Node
 ## Tests of the puzzle rooms of levels/room_sequence.tres, started by tests/smoke_test_steps.gd.
 ##
 ## Each room is played to its teleporter by its solution, with the keys of the game. In the rooms
-## with a mirror, shots in every direction, from everywhere the player can be, then look for a way
-## around the solution.
+## with a mirror or a [Facet], shots in every direction, from everywhere the player can be, then
+## look for a way around the solution.
 
 const ROOMS := preload("res://levels/room_sequence.tres")
 const TITLE_MENU := preload("res://ui/menus/title_screen.tscn")
@@ -20,6 +20,8 @@ const JUMP_HEIGHT := 28.0
 ## Where the mirrors of the rooms are.
 const CEILING_MIRROR_Y := 17.0
 const WALL_MIRROR_X := {&"room_1": 366.0, &"room_4": 351.0}
+## The cell of a shot that hits no paint tile.
+const NO_CELL := Vector2i(-1, -1)
 
 const NEUTRAL := PaintTiles.PaintColor.NEUTRAL
 const BLUE := PaintTiles.PaintColor.BLUE
@@ -41,9 +43,13 @@ var _crowd := 0
 class Aim:
 	extends PlayerControls
 	var point := Vector2.ZERO
+	## Followed by the aim, if there is one.
+	var prey: Node2D
 
 	func drive(player: Player) -> void:
 		super(player)
+		if prey:
+			point = prey.global_position
 		player.weapon.rotation = player.weapon.global_position.angle_to_point(point)
 
 
@@ -72,7 +78,9 @@ func run(test: Node) -> void:
 	await _check_restart(menus)
 	await _check_patient_slime()
 	await _check_shots()
+	await _check_shots_without_facet()
 	await _check_walls()
+	await _check_fences()
 	_clear()
 	SceneRouter.attach(null, null)
 	SceneRouter.level_sequence = game_sequence
@@ -82,7 +90,7 @@ func _check_sequence(game_sequence: LevelSequence) -> void:
 	var ids := ROOMS.levels.map(func(entry: LevelEntry) -> StringName: return entry.id)
 	var placed := ids.filter(game_sequence.has_level)
 	_test.check(
-		ROOMS.get_problems().is_empty() and ids.size() == 4 and placed.is_empty(),
+		ROOMS.get_problems().is_empty() and ids.size() == 7 and placed.is_empty(),
 		"rooms %s, none in the levels of the game" % [ids]
 	)
 
@@ -91,7 +99,16 @@ func _check_sequence(game_sequence: LevelSequence) -> void:
 func _check_solutions(menus: CanvasLayer) -> void:
 	GameState.reset()
 	SceneRouter.load_level(ROOMS.first_id())
-	for solution: Callable in [_solve_room_1, _solve_room_2, _solve_room_3, _solve_room_4]:
+	var solutions: Array[Callable] = [
+		_solve_room_1,
+		_solve_room_2,
+		_solve_room_3,
+		_solve_room_4,
+		_solve_room_5,
+		_solve_room_6,
+		_solve_room_7,
+	]
+	for solution in solutions:
 		await _enter()
 		var id := SceneRouter.current_level_id()
 		var lasers := PaintTiles.PaintColor.values().filter(GameState.is_laser_unlocked)
@@ -156,6 +173,45 @@ func _solve_room_4() -> bool:
 		await _go_to(124.0)
 		and await _wait(func() -> bool: return slime.position.x < 260.0)
 		and await _paint(18, RED, target)
+		and await _wait(_is_open)
+		and await _leave(36.0)
+	)
+
+
+## Green up to the button, when the Facet is under it.
+func _solve_room_5() -> bool:
+	return (
+		await _go_to(190.0)
+		and await _await_facet(Vector2.RIGHT, 268.0, 276.0)
+		and await _shoot_facet(GREEN, _is_open)
+		and await _leave(400.0)
+	)
+
+
+## Each laser through the glass of the other color: green on the right, then blue on the left.
+func _solve_room_6() -> bool:
+	return (
+		await _go_to(120.0)
+		and await _await_facet(Vector2.RIGHT, 280.0, 290.0)
+		and await _paint_by_facet(Vector2i(19, 5), GREEN, BLUE)
+		and await _await_facet(Vector2.RIGHT, 168.0, 178.0)
+		and await _paint_by_facet(Vector2i(20, 5), BLUE, GREEN)
+		and await _wait(_is_open)
+		and await _leave(36.0)
+	)
+
+
+## Purple in front of the Facet. Once it walks on the ceiling, it shoots down behind the rock.
+func _solve_room_7() -> bool:
+	var facet: Facet = _level.get_node("Facet")
+	return (
+		await _paint(11, PURPLE, _tile(11))
+		and await _wait(func() -> bool: return facet.gravity < 0.0 and facet.is_on_floor())
+		and await _go_to(119.0)
+		and await _await_facet(Vector2.RIGHT, 258.0, 270.0)
+		and await _paint_by_facet(Vector2i(20, ROW), GREEN)
+		and await _await_facet(Vector2.LEFT, 275.0, 287.0)
+		and await _paint_by_facet(Vector2i(21, ROW), PURPLE)
 		and await _wait(_is_open)
 		and await _leave(36.0)
 	)
@@ -286,6 +342,31 @@ func _is_clear_on_button(shot: Dictionary) -> bool:
 	return shot.tile == 18 and not shot.glass
 
 
+## Without the Facet, no shot of rooms 5 to 7 reaches the button or the tiles of the mural, with
+## any laser.
+func _check_shots_without_facet() -> void:
+	for room: Array in [
+		[&"room_5", 24.0, 202.0], [&"room_6", 80.0, 130.0], [&"room_7", 72.0, 130.0]
+	]:
+		var count := 0
+		var hits := []
+		for color: PaintTiles.PaintColor in [BLUE, GREEN, PURPLE, RED]:
+			var shots := await _sweep(room[0], room[1], room[2], color)
+			count += shots.size()
+			var mural: Mural = _level.get_node_or_null("Mural")
+			var watched := []
+			if mural:
+				for i in mural.pattern.size():
+					watched.append(mural._first + Vector2i(i, 0))
+			for shot in shots:
+				if shot.name == "Button" or shot.cell in watched:
+					hits.append([shot.color, shot.cell])
+		_test.check(
+			count > 0 and hits.is_empty(),
+			"%s: none of %d shots gets there without the Facet %s" % [room[0], count, hits]
+		)
+
+
 ## The tiles hit by [param shots] directly, by mirrors only, and through a glass, with its color.
 func _sort_by_color(shots: Array[Dictionary]) -> Dictionary:
 	var tiles := {"direct": [], "mirrors": [], "glass": [], "glass_color": NEUTRAL}
@@ -306,16 +387,17 @@ func _has_all(tiles: Array, expected: Array) -> bool:
 	return expected.all(func(tile: int) -> bool: return tile in tiles)
 
 
-## What the shots of a purple laser hit in the room [param id], from a player between
-## [param from] and [param to], on the floor and in a jump, out of the rock: the name of what they
-## hit, the column of the paint tile or -1, their color, the mirrors and whether they met a glass.
-func _sweep(id: StringName, from: float, to: float) -> Array[Dictionary]:
+## What the shots of the laser [param color] hit in the room [param id] without its enemies, from a
+## player between [param from] and [param to], on the floor and in a jump, out of the rock: the name
+## of what they hit, the cell of the paint tile or [constant NO_CELL], the column of the paint tile
+## of the floor or -1, their color, the mirrors and whether they met a glass.
+func _sweep(id: StringName, from: float, to: float, color := PURPLE) -> Array[Dictionary]:
 	SceneRouter.load_level(id)
 	await _enter()
 	_player.set_physics_process(false)
 	_player.weapon.set_physics_process(false)
 	for enemy: Node2D in _level.find_children("*", "CharacterBody2D", false):
-		if enemy is Slime:
+		if enemy is Walker:
 			enemy.queue_free()
 	await _frames(1)
 	var gun := _player.weapon.global_position - _player.global_position
@@ -329,25 +411,32 @@ func _sweep(id: StringName, from: float, to: float) -> Array[Dictionary]:
 			for side: float in [-1.0, 1.0]:
 				var origin := place + Vector2(gun.x * side, gun.y)
 				for degrees in 360:
-					shots.append(_shoot_once(origin, deg_to_rad(degrees)))
+					shots.append(_shoot_once(origin, deg_to_rad(degrees), color))
 	return shots
 
 
-func _shoot_once(origin: Vector2, angle: float) -> Dictionary:
+func _shoot_once(origin: Vector2, angle: float, laser: PaintTiles.PaintColor) -> Dictionary:
 	var weapon := _player.weapon
 	var way := Vector2.from_angle(angle) * weapon.target_position.length()
-	var ray := Shot.new(origin, way, PaintPalette.get_type(PURPLE))
+	var ray := Shot.new(origin, way, PaintPalette.get_type(laser))
 	var hit := weapon._trace(ray)
 	var color := ray.paint_type.color
 	var shot := {
-		"name": "", "tile": -1, "color": color, "mirrors": ray.mirrors, "glass": color != PURPLE
+		"name": "",
+		"cell": NO_CELL,
+		"tile": -1,
+		"color": color,
+		"mirrors": ray.mirrors,
+		"glass": color != laser
 	}
 	if hit.is_empty():
 		return shot
 	shot.name = String(hit.collider.name)
-	if hit.normal.y < -0.9 and absf(hit.position.y - FLOOR_Y) < 1.0:
-		var cell := Vector2i(floori(hit.position.x / TILE), ROW)
-		if PaintTiles.get_color(_paint_layer(), cell) != PaintTiles.NO_PAINT:
+	# The cell that the laser would paint, whatever the side.
+	var cell := Vector2i(((hit.position - hit.normal * 0.5) / TILE).floor())
+	if PaintTiles.get_color(_paint_layer(), cell) != PaintTiles.NO_PAINT:
+		shot.cell = cell
+		if cell.y == ROW and hit.normal.y < -0.9:
 			shot.tile = cell.x
 	return shot
 
@@ -366,6 +455,24 @@ func _check_walls() -> void:
 		if _player.position.x > glass.position.x:
 			passed.append(id)
 	_test.check(passed.is_empty(), "the player stays behind the glass %s" % [passed])
+
+
+## The fence of rooms 6 and 7 sends the player back to its spawn, running or jumping.
+func _check_fences() -> void:
+	var passed := []
+	for id: StringName in [&"room_6", &"room_7"]:
+		SceneRouter.load_level(id)
+		await _enter()
+		var fence: Node2D = _level.get_node("Fence")
+		Input.action_press(InputActions.RIGHT)
+		Input.action_press(InputActions.JUMP)
+		for i in 600:
+			await _frames(1)
+			if _player.position.x > fence.position.x + 4.0:
+				passed.append([id, _player.position])
+				break
+		_release()
+	_test.check(passed.is_empty(), "the player stays behind the fence %s" % [passed])
 
 
 ## Waits for the room loaded last, and takes the controls of its player.
@@ -419,6 +526,30 @@ func _paint(column: int, color: PaintTiles.PaintColor, point: Vector2, expected 
 	return await _shoot(color, point, func() -> bool: return _get_paint(column) == paint)
 
 
+## Waits for the Facet to walk to [param side] between [param from] and [param to].
+func _await_facet(side: Vector2, from: float, to: float) -> bool:
+	var facet: Facet = _level.get_node("Facet")
+	return await _wait(
+		func() -> bool:
+			return facet.direction == side and facet.position.x > from and facet.position.x < to
+	)
+
+
+## Shoots the laser [param color] at the Facet until [param done].
+func _shoot_facet(color: PaintTiles.PaintColor, done: Callable) -> bool:
+	_aim.prey = _level.get_node("Facet")
+	var hit := await _shoot(color, _aim.prey.global_position, done)
+	_aim.prey = null
+	return hit
+
+
+## Shoots the laser [param color] at the Facet until the tile [param cell] has the color
+## [param expected], the same one without a glass.
+func _paint_by_facet(cell: Vector2i, color: PaintTiles.PaintColor, expected := NEUTRAL) -> bool:
+	var paint := expected if expected != NEUTRAL else color
+	return await _shoot_facet(color, func() -> bool: return _get_paint(cell.x, cell.y) == paint)
+
+
 ## Waits until [param done]. False if it takes too long.
 func _wait(done: Callable) -> bool:
 	for i in PATIENCE:
@@ -442,8 +573,8 @@ func _tile(column: int) -> Vector2:
 	return Vector2((column + 0.5) * TILE, FLOOR_Y)
 
 
-func _get_paint(column: int) -> int:
-	return PaintTiles.get_color(_paint_layer(), Vector2i(column, ROW))
+func _get_paint(column: int, row := ROW) -> int:
+	return PaintTiles.get_color(_paint_layer(), Vector2i(column, row))
 
 
 func _paint_layer() -> PaintLayer:

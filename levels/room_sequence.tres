@@ -27,6 +27,24 @@ id = &"room_4"
 data_file = "res://levels/data/room_4.json"
 lasers = Array[int]([1, 2, 3, 4])
 
+[sub_resource type="Resource" id="room_5"]
+script = ExtResource("1")
+id = &"room_5"
+data_file = "res://levels/data/room_5.json"
+lasers = Array[int]([1, 2])
+
+[sub_resource type="Resource" id="room_6"]
+script = ExtResource("1")
+id = &"room_6"
+data_file = "res://levels/data/room_6.json"
+lasers = Array[int]([1, 2])
+
+[sub_resource type="Resource" id="room_7"]
+script = ExtResource("1")
+id = &"room_7"
+data_file = "res://levels/data/room_7.json"
+lasers = Array[int]([2, 3])
+
 [resource]
 script = ExtResource("2")
-levels = Array[ExtResource("1")]([SubResource("room_1"), SubResource("room_2"), SubResource("room_3"), SubResource("room_4")])
+levels = Array[ExtResource("1")]([SubResource("room_1"), SubResource("room_2"), SubResource("room_3"), SubResource("room_4"), SubResource("room_5"), SubResource("room_6"), SubResource("room_7")])

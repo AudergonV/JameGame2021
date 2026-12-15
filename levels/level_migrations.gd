@@ -16,7 +16,7 @@ var version := LevelFile.FORMAT_VERSION
 
 ## The migrations of the game.
 static func get_steps() -> Array[Callable]:
-	return [_to_version_2, _to_version_3]
+	return [_to_version_2, _to_version_3, _to_version_4]
 
 
 ## [param data] brought to [member version], or [param data] itself if it is not older or if
@@ -44,4 +44,10 @@ static func _to_version_2(data: Dictionary) -> Dictionary:
 ## the [code]hold[/code] time of a [code]floor_switch[/code]: the files of version 2 have none, and
 ## nothing in them changes.
 static func _to_version_3(data: Dictionary) -> Dictionary:
+	return data
+
+
+## Version 4 added the type [code]facet[/code]: the files of version 3 have none, and nothing in
+## them changes.
+static func _to_version_4(data: Dictionary) -> Dictionary:
 	return data

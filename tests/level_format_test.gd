@@ -1,7 +1,7 @@
 extends Node
 ## Tests of the level format (docs/LEVEL_FORMAT.md), started by tests/smoke_test_steps.gd.
 
-## The types of entities of the format, version 3.
+## The types of entities of the format, version 4.
 const TYPES: Array[StringName] = [
 	&"slime",
 	&"blotter",
@@ -13,7 +13,8 @@ const TYPES: Array[StringName] = [
 	&"teleporter",
 	&"mirror",
 	&"glass",
-	&"mural"
+	&"mural",
+	&"facet"
 ]
 ## The puzzle rooms, which are not in the levels of the game.
 const ROOMS := preload("res://levels/room_sequence.tres")
@@ -32,7 +33,8 @@ const FIXTURE_ENTITIES: Array[StringName] = [
 	&"Blotter",
 	&"Mirror",
 	&"Glass",
-	&"Mural"
+	&"Mural",
+	&"Facet"
 ]
 
 var _test: Node
@@ -125,7 +127,7 @@ func _check_validator() -> void:
 				(
 					'entities[0] (Stand).type: unknown type "lever" (known: slime, blotter, spike, '
 					+ "stand, floor_switch, wall_switch, laser_barrier, teleporter, mirror, glass, "
-					+ "mural)"
+					+ "mural, facet)"
 				)
 			]
 		],
@@ -174,8 +176,8 @@ func _check_validator() -> void:
 			["links[4]: the link from Button to Barrier is repeated"]
 		],
 		[
-			func(data: Dictionary) -> void: data.format_version = 4,
-			["format_version: version 4 is newer than this game, which reads up to version 3"]
+			func(data: Dictionary) -> void: data.format_version = 5,
+			["format_version: version 5 is newer than this game, which reads up to version 4"]
 		],
 		[
 			func(data: Dictionary) -> void: data.id = "Level 1",
@@ -246,7 +248,7 @@ func _check_migrations() -> void:
 		),
 		"no migration of a file of the current version"
 	)
-	# Versions 2 and 3 added objects: an older file only changes its version.
+	# Versions 2 to 4 added objects: an older file only changes its version.
 	var version_1 := fixture.duplicate(true)
 	version_1.format_version = 1
 	_test.check(
@@ -366,6 +368,7 @@ func _check_builder() -> void:
 	var mirror: Mirror = level.get_node("Mirror")
 	var glass: TintedGlass = level.get_node("Glass")
 	var mural: Mural = level.get_node("Mural")
+	var facet: Facet = level.get_node("Facet")
 	_test.check(
 		(
 			level.get_node("Stand").color == PaintTiles.PaintColor.GREEN
@@ -391,6 +394,9 @@ func _check_builder() -> void:
 			and glass.color == PaintTiles.PaintColor.PURPLE
 			and glass.length == 48.0
 			and mural.pattern == [0, 4, 1]
+			and facet.direction == Vector2.LEFT
+			and facet.speed == 24.0
+			and facet.dazzle_time == 0.75
 			and level.get_node("Teleporter").target_level == &"level_3"
 			and entities.all(func(node: Node) -> bool: return node.owner == level)
 		),

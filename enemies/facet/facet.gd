@@ -28,7 +28,7 @@ const _LIGHT_FADE := 0.15
 
 ## Walking speed, in px/s.
 @export var speed := 24.0
-## Seconds it stays dazzled after the laser left it.
+## Seconds it stays dazzled after the laser left it. Not 0: it would walk between two frames.
 @export var dazzle_time := 0.5
 ## Angle of the quill of each color, in degrees above the floor, for a Facet that walks to the
 ## right. Its picture shows these ones.
