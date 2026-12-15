@@ -10,6 +10,9 @@ extends RayCast2D
 
 ## Method of the laser targets.
 const HIT_METHOD := &"on_laser_hit"
+## Strength of the lights of the laser, along its beam and where it hits.
+const _BEAM_LIGHT := 0.7
+const _IMPACT_LIGHT := 1.6
 
 @export var laser_width := 1.5
 
@@ -20,6 +23,9 @@ var _tween: Tween
 
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _beam: Line2D = $Beam
+@onready var _beam_light: Glow = $BeamLight
+@onready var _impact_light: Glow = $ImpactLight
+@onready var _sparks: GPUParticles2D = $Sparks
 @onready var _arm: Sprite2D = $Arm
 @onready var _arm_flash: HitFlash = $Arm/HitFlash
 @onready var _paint_layer: Node = get_tree().get_first_node_in_group(PaintTiles.GROUP)
@@ -33,6 +39,8 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	var cast_point := target_position
 	force_raycast_update()
+	_sparks.emitting = is_colliding()
+	_impact_light.visible = is_colliding()
 	if is_colliding():
 		var point := get_collision_point()
 		cast_point = to_local(point)
@@ -42,7 +50,11 @@ func _physics_process(_delta: float) -> void:
 		if target:
 			var paint_type := PaintPalette.get_type(GameState.selected_laser)
 			target.call(HIT_METHOD, paint_type, point, get_collision_normal())
+		_sparks.position = cast_point
+		_sparks.global_rotation = get_collision_normal().angle()
 	_beam.set_point_position(1, cast_point)
+	_beam_light.stretch(Vector2.ZERO, cast_point)
+	_impact_light.position = cast_point
 
 
 func flip(left: bool, upside_down: bool) -> void:
@@ -95,6 +107,8 @@ func flash() -> void:
 func _appear() -> void:
 	_restart_tween()
 	_tween.tween_property(_beam, "width", laser_width, 0.2).from(0.0)
+	_beam_light.fade_to(_BEAM_LIGHT, 0.2)
+	_impact_light.fade_to(_IMPACT_LIGHT, 0.2)
 	_tween.tween_property(_audio, "volume_db", 1.0, 0.2).from(-40.0)
 	_audio.play()
 
@@ -102,6 +116,9 @@ func _appear() -> void:
 func _disappear() -> void:
 	_restart_tween()
 	_tween.tween_property(_beam, "width", 0.0, 0.2).from(laser_width)
+	_beam_light.fade_to(0.0, 0.2)
+	_impact_light.fade_to(0.0, 0.2)
+	_sparks.emitting = false
 	_tween.tween_property(_audio, "volume_db", -40.0, 0.2).from(1.0)
 	_tween.chain().tween_callback(_audio.stop)
 
@@ -116,4 +133,7 @@ func _restart_tween() -> void:
 func _show_laser(color: PaintTiles.PaintColor) -> void:
 	var paint_type := PaintPalette.get_type(color)
 	_beam.default_color = paint_type.beam_color
+	_beam_light.color = paint_type.glow_color
+	_impact_light.color = paint_type.glow_color
+	_sparks.modulate = paint_type.beam_color
 	_arm.texture = paint_type.arm_texture

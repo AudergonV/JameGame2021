@@ -153,6 +153,12 @@ func _run() -> void:
 	await slime_paint.run(self)
 	slime_paint.queue_free()
 
+	# The lights of the levels, of the paint and of the objects.
+	var lighting: Node2D = load("res://tests/lighting_test.gd").new()
+	add_child(lighting)
+	await lighting.run(self)
+	lighting.queue_free()
+
 	# The level format: its catalog describes the objects of the levels, which can be built from
 	# level files.
 	var level_format: Node = load("res://tests/level_format_test.gd").new()

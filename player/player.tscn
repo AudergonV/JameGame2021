@@ -44,6 +44,7 @@
 [ext_resource type="Script" uid="uid://csyk7ex620o5f" path="res://components/health.gd" id="42"]
 [ext_resource type="Script" uid="uid://b2e0g13tnmjxx" path="res://player/player_animator.gd" id="43"]
 [ext_resource type="Script" uid="uid://o6stipfduuk1" path="res://player/player_controls.gd" id="44"]
+[ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_1"]
 animations = [{
@@ -217,6 +218,17 @@ pattern = PackedFloat32Array(0.1, 0.1, 0.2)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_2")
+
+[node name="Light" parent="." instance=ExtResource("glow")]
+color = Color(1, 0.88, 0.72, 1)
+range_layer_min = -100
+shadow_enabled = true
+shadow_filter = 1
+shadow_filter_smooth = 3.0
+height = 24.0
+strength = 0.75
+radius = 150.0
+halo = 0.02
 
 [node name="Weapon" parent="." instance=ExtResource("2")]
 position = Vector2(-3.7081, -5.36359)

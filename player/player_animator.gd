@@ -14,7 +14,7 @@ const _ANIM_JUMPING := &"Jumping"
 const _ANIM_JUMPING_LEFT := &"JumpingLeft"
 
 ## Tint of the player vanishing in a teleporter. Channels above 1 make it glow.
-const _VANISH_COLOR := Color(2.0, 2.4, 3.2)
+const _VANISH_COLOR := Color(1.1, 1.3, 1.7)
 ## Scale of the sprite once it vanished: a thin vertical line.
 const _VANISH_SCALE := Vector2(0.0, 1.8)
 ## How far the sprite rises while it vanishes, in pixels, against the gravity.

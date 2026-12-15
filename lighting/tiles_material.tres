@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://ccy8e18k5b38h"]
+
+[ext_resource type="Shader" uid="uid://dvd5t68g7t337" path="res://assets/shaders/tiles.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")

@@ -11,6 +11,9 @@ extends Resource
 ## How the paint changes the way the player moves.
 @export var effect: PaintEffect
 
+## Color of the light that the paint gives to the cave.
+@export var glow_color := Color.WHITE
+
 @export_group("HUD")
 ## Name of the laser in the HUD, after its effect.
 @export var display_name := ""

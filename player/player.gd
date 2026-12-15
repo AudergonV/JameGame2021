@@ -68,6 +68,7 @@ var _floor_paint: PaintType
 @onready var health: Health = $Health
 @onready var _controls: PlayerControls = $Controls
 @onready var _animator: PlayerAnimator = $Sprite
+@onready var _light: Glow = $Light
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _gravity_audio: AudioStreamPlayer2D = $Gravity
 @onready var _platforms: TileMapLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
@@ -179,6 +180,7 @@ func teleport_from(point: Vector2) -> void:
 	var slide := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	slide.tween_property(self, "global_position:x", point.x, TELEPORT_SLIDE_TIME)
 	_animator.vanish(TELEPORT_TIME, up_direction)
+	_light.fade_to(0.0, TELEPORT_TIME)
 
 
 ## Whether the player is leaving the level through a teleporter.

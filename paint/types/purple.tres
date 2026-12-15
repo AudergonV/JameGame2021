@@ -15,6 +15,7 @@ script = ExtResource("7")
 script = ExtResource("1")
 color = 3
 effect = SubResource("Resource_effect")
+glow_color = Color(0.7, 0.4, 1, 1)
 display_name = "Gravity"
 icon = ExtResource("2")
 pickup_message = "You picked up the purple laser. Color the platforms in purple and jump to reverse gravity!"

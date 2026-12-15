@@ -15,6 +15,7 @@ script = ExtResource("7")
 script = ExtResource("1")
 color = 2
 effect = SubResource("Resource_effect")
+glow_color = Color(0.15, 1, 0.65, 1)
 display_name = "Jump"
 icon = ExtResource("2")
 pickup_message = "You picked up the green laser. Color the platforms in green to jump higher!"

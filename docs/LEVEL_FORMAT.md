@@ -123,7 +123,7 @@ Une entité est un objet placé dans le niveau : un ennemi, un piège, un bouton
 | `scale` | `[x, y]` | non | `[1, 1]` | Échelle. `[-1, 1]` retourne l'objet horizontalement. |
 | `properties` | objet | non | `{}` | Réglages propres au type. Une propriété absente prend sa valeur par défaut. |
 
-Les identifiants des éléments communs à tous les niveaux sont réservés : `Player`, `Platforms`, `Landscape`, `BackLandscape`, `WorldEnvironment`, `ParallaxBackground`, `OutOfZone` et `Spawn`.
+Les identifiants des éléments communs à tous les niveaux sont réservés : `Player`, `Platforms`, `Landscape`, `BackLandscape`, `WorldEnvironment`, `ParallaxBackground`, `OutOfZone`, `Spawn`, `Lighting` et `PostProcess`.
 
 L'ordre des entités compte peu, mais le jeu le respecte : à hauteur égale, une entité est dessinée par-dessus celles qui la précèdent.
 

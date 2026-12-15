@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dk8fg7ewqhb7j"]
+
+[ext_resource type="Script" uid="uid://blmcs5flk7x7b" path="res://lighting/level_lighting.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ceflaunpnwhsl" path="res://lighting/light_texture.tres" id="2"]
+[ext_resource type="Material" uid="uid://clof0ibhkgwv2" path="res://lighting/halo_material.tres" id="3"]
+
+[sub_resource type="Gradient" id="Gradient_life"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_life"]
+gradient = SubResource("Gradient_life")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(400, 220, 1)
+direction = Vector3(1, -0.4, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 9.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.006
+scale_max = 0.018
+color = Color(0.55, 0.7, 1, 0.6)
+color_ramp = SubResource("GradientTexture1D_life")
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_noise_scale = 4.0
+turbulence_influence_min = 0.02
+turbulence_influence_max = 0.06
+
+[node name="Lighting" type="Node2D" node_paths=PackedStringArray("dust")]
+script = ExtResource("1")
+dust = NodePath("Dust")
+
+[node name="Dust" type="GPUParticles2D" parent="."]
+material = ExtResource("3")
+amount = 90
+texture = ExtResource("2")
+lifetime = 9.0
+preprocess = 9.0
+visibility_rect = Rect2(-500, -300, 1000, 600)
+process_material = SubResource("ParticleProcessMaterial_dust")

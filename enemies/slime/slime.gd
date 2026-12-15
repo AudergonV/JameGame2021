@@ -34,6 +34,10 @@ const _ANIM_FALLING: Array[StringName] = [&"falling", &"falling_triggered"]
 const _ANIM_JUMPING: Array[StringName] = [&"jumping", &"jumping_triggered"]
 ## Animation of the [AnimationPlayer].
 const _ANIM_DEATH := &"death"
+## Color of its light, calm then chasing the player.
+const _LIGHT_COLOR: Array[Color] = [Color(0.2, 1.0, 0.7), Color(1.0, 0.25, 0.2)]
+## Share of the gap to its color that the light makes up in 1/60 s.
+const _LIGHT_FADE := 0.1
 
 ## Walking speed while patrolling, in px/s.
 @export var patrol_speed := 40.0
@@ -63,6 +67,7 @@ var _target: Player
 @onready var health: Health = $Health
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _hit_flash: HitFlash = $Sprite/HitFlash
+@onready var _light: Glow = $Sprite/Light
 @onready var _wall_cast: RayCast2D = $WallCast
 @onready var _floor_cast: RayCast2D = $FloorCast
 @onready var _jump_cast: RayCast2D = $JumpCast
@@ -95,6 +100,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = direction.x * speed
 	_animate()
+	var light_color := _LIGHT_COLOR[int(_target != null)]
+	_light.color = _light.color.lerp(light_color, GamePhysics.lerp_weight(_LIGHT_FADE, delta))
 	move_and_slide()
 	if is_on_floor():
 		_fall_time = 0.0
@@ -129,6 +136,7 @@ func reverse_gravity() -> void:
 	_sprite.flip_v = gravity < 0
 	for node: Node2D in [
 		_sprite,
+		_light,
 		_wall_cast,
 		_floor_cast,
 		_jump_cast,

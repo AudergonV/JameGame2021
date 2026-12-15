@@ -51,6 +51,8 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `enemies/`: the slime
 - `level_objects/`: stands, teleporters, spikes, switches (buttons), laser barriers,
   out-of-bounds zone
+- `lighting/`: the lights of the caves: the soft light that objects share (`glow.tscn`), the
+  light of the paint, the shadows of the rock, the ambience of a level and the post-process
 - `effects/`: particles and one-shot sounds
 - `levels/`: the level files (`data/`, format in `docs/LEVEL_FORMAT.md`), the base scene that
   the builder (`level_builder.gd`) fills with them (`level_base.tscn`), the catalog of what a

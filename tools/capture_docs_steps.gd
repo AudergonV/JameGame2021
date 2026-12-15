@@ -9,10 +9,12 @@ const MAP_WIDTH := 1600
 ## Zoom of the captures stitched into a map. Close to the zoom of the game: the parallax
 ## background does not cover the screen when the camera zooms out much further.
 const MAP_CAPTURE_ZOOM := 2.0
-## Color of the rock of the caves, behind the parts of the map with nothing drawn.
-const MAP_BACKGROUND := Color8(19, 0, 36)
+## Color of the rock of the caves in the dark, behind the parts of the map with nothing drawn.
+const MAP_BACKGROUND := Color8(6, 0, 22)
 const MARKER_COLOR := Color8(255, 214, 0)
 const MARKER_TEXT_COLOR := Color8(255, 235, 120)
+## The markers keep their colors in the dark.
+const MARKER_MATERIAL := preload("res://lighting/bright_material.tres")
 const FONT := preload("res://assets/fonts/FFFFORWA.TTF")
 const LASER_NAMES: Dictionary[PaintTiles.PaintColor, String] = {
 	PaintTiles.PaintColor.BLUE: "bleu",
@@ -230,6 +232,9 @@ func _look_at(target: Vector2, zoom := GAME_ZOOM) -> Camera2D:
 func _map(id: String) -> void:
 	_main.get_node("UI").hide()
 	var level := _level()
+	# The vignette and the dust follow the camera: they would show the seams of the map.
+	level.get_node("PostProcess").hide()
+	level.get_node("Lighting/Dust").hide()
 	var bounds := _tiles_rect(level, ["Landscape", "Platforms"])
 	var area := _tiles_rect(level, ["BackLandscape", "Platforms"])
 	var markers: Array[Array] = []
@@ -302,6 +307,7 @@ func _add_marker(
 	ring.width = 2.0 / scale
 	ring.default_color = MARKER_COLOR
 	ring.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	ring.material = MARKER_MATERIAL
 	for i in 32:
 		ring.add_point(where + Vector2.from_angle(TAU * i / 32) * 9.0 / scale)
 	level.add_child(ring)
@@ -332,6 +338,7 @@ func _add_marker(
 	label.label_settings = settings
 	label.position = Vector2(where.x - text_size.x / 2, box.position.y)
 	label.z_index = RenderingServer.CANVAS_ITEM_Z_MAX
+	label.material = MARKER_MATERIAL
 	level.add_child(label)
 
 

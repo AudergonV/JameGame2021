@@ -2,8 +2,11 @@
 
 [ext_resource type="Material" uid="uid://yppro1u2mxht" path="res://effects/paint_particles_red.tres" id="1"]
 [ext_resource type="Script" uid="uid://dfuggdvx5ep6p" path="res://components/one_shot_effect.gd" id="one_shot"]
+[ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
 
 [node name="PaintParticles" type="GPUParticles2D"]
+modulate = Color(1.6, 1.6, 1.6, 1)
+material = ExtResource("bright")
 scale = Vector2(3, 3)
 emitting = false
 amount = 16

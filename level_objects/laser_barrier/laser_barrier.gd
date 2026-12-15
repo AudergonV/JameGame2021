@@ -12,6 +12,8 @@ enum Direction { HORIZONTAL, VERTICAL }
 ## Laser width and sound volume (dB), off and on.
 const _WIDTH := {false: 0.0, true: 2.0}
 const _VOLUME := {false: -40.0, true: -15.0}
+## Strength of the light of the laser, off and on.
+const _LIGHT := {false: 0.0, true: 0.8}
 
 ## Direction of the beam from the barrier's position: right or down.
 @export var direction := Direction.HORIZONTAL
@@ -24,6 +26,7 @@ var _tween: Tween
 @onready var _start: Sprite2D = $Start
 @onready var _end: Sprite2D = $End
 @onready var _laser: Line2D = $Laser
+@onready var _light: Glow = $Light
 @onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _collision_shape: CollisionShape2D = $Area2D/CollisionShape2D
 
@@ -33,6 +36,7 @@ func _ready() -> void:
 	_laser.set_point_position(1, _laser.points[0] + axis * length)
 	_start.position = _laser.points[0]
 	_end.position = _laser.points[1]
+	_light.stretch(_laser.points[0], _laser.points[1])
 	# The shape is shared by every barrier of the scene: give this one its own copy.
 	var segment := _collision_shape.shape.duplicate() as SegmentShape2D
 	segment.a = _laser.points[0]
@@ -51,4 +55,5 @@ func on_switch_changed(switch_on: bool) -> void:
 		_tween.kill()
 	_tween = create_tween().set_parallel()
 	_tween.tween_property(_laser, "width", _WIDTH[on], 0.2).from(_WIDTH[not on])
+	_light.fade_to(_LIGHT[on], 0.2)
 	_tween.tween_property(_audio, "volume_db", _VOLUME[on], 0.2).from(_VOLUME[not on])
