@@ -1,9 +1,16 @@
 extends Node
 ## Tests of the level format (docs/LEVEL_FORMAT.md), started by tests/smoke_test_steps.gd.
 
-## The types of entities of the format, version 1.
+## The types of entities of the format, version 2.
 const TYPES: Array[StringName] = [
-	&"slime", &"spike", &"stand", &"floor_switch", &"wall_switch", &"laser_barrier", &"teleporter"
+	&"slime",
+	&"blotter",
+	&"spike",
+	&"stand",
+	&"floor_switch",
+	&"wall_switch",
+	&"laser_barrier",
+	&"teleporter"
 ]
 ## A level that uses every part of the format.
 const FIXTURE_PATH := "res://tests/fixtures/test_level.json"
@@ -16,7 +23,8 @@ const FIXTURE_ENTITIES: Array[StringName] = [
 	&"WallButton",
 	&"Spike",
 	&"Slime",
-	&"Teleporter"
+	&"Teleporter",
+	&"Blotter"
 ]
 
 var _test: Node
@@ -107,8 +115,8 @@ func _check_validator() -> void:
 			func(data: Dictionary) -> void: data.entities[0].type = "lever",
 			[
 				(
-					'entities[0] (Stand).type: unknown type "lever" (known: slime, spike, stand, '
-					+ "floor_switch, wall_switch, laser_barrier, teleporter)"
+					'entities[0] (Stand).type: unknown type "lever" (known: slime, blotter, spike, '
+					+ "stand, floor_switch, wall_switch, laser_barrier, teleporter)"
 				)
 			]
 		],
@@ -154,8 +162,8 @@ func _check_validator() -> void:
 			["links[3]: the link from Button to Barrier is repeated"]
 		],
 		[
-			func(data: Dictionary) -> void: data.format_version = 2,
-			["format_version: version 2 is newer than this game, which reads up to version 1"]
+			func(data: Dictionary) -> void: data.format_version = 3,
+			["format_version: version 3 is newer than this game, which reads up to version 2"]
 		],
 		[
 			func(data: Dictionary) -> void: data.id = "Level 1",
@@ -209,11 +217,22 @@ func _check_migrations() -> void:
 		),
 		"no migration of a file of the current version"
 	)
+	# Version 2 added the Blotter: a file of version 1 only changes its version.
+	var version_1 := fixture.duplicate(true)
+	version_1.format_version = 1
+	_test.check(
+		(
+			LevelValidator.new().validate(version_1).size() == 1
+			and LevelFile.to_text(migrations.migrate(version_1)) == LevelFile.to_text(fixture)
+			and version_1.format_version == 1
+		),
+		"migration from version 1: same level, in version 2"
+	)
 	# A format at version 3, whose version 2 renamed "name" to "title" and whose version 3 added
 	# "meta".
 	migrations.version = 3
 	migrations.steps.assign([_rename_name, _add_meta])
-	var from_1 := migrations.migrate(fixture)
+	var from_1 := migrations.migrate(version_1)
 	var from_2 := migrations.migrate({"format_version": 2, "title": "T"})
 	var newer := {"format_version": 4}
 	_test.check(
@@ -222,7 +241,7 @@ func _check_migrations() -> void:
 			and from_1.title == "Test level"
 			and not from_1.has("name")
 			and from_1.meta == {"migrated_from": 2}
-			and fixture.name == "Test level"
+			and version_1.name == "Test level"
 			and from_2 == {"format_version": 3, "title": "T", "meta": {"migrated_from": 2}}
 			and migrations.migrate(newer) == newer
 		),
@@ -314,6 +333,7 @@ func _check_builder() -> void:
 	var barrier: LaserBarrier = level.get_node("Barrier")
 	var tilted: LaserBarrier = level.get_node("TiltedBarrier")
 	var slime: Slime = level.get_node("Slime")
+	var blotter: Blotter = level.get_node("Blotter")
 	_test.check(
 		(
 			level.get_node("Stand").color == PaintTiles.PaintColor.GREEN
@@ -329,6 +349,10 @@ func _check_builder() -> void:
 			and slime.direction == Vector2.LEFT
 			and slime.patrol_speed == 25.5
 			and slime.chase_speed == 60.0
+			and blotter.drink_time == 1.5
+			and blotter.capacity == 2
+			and blotter.digest_time == 4.0
+			and is_equal_approx(blotter.rotation, PI)
 			and level.get_node("Teleporter").target_level == &"level_3"
 			and entities.all(func(node: Node) -> bool: return node.owner == level)
 		),

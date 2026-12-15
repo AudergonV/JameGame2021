@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "id": "level_2",
   "name": "Level 2",
   "settings": {
@@ -3708,7 +3708,8 @@
       "type": "slime",
       "position": [1200, -136],
       "properties": {"direction": "left"}
-    }
+    },
+    {"id": "Blotter", "type": "blotter", "position": [568, -40]}
   ],
   "links": [
     {"from": "Button", "to": "HorizontalLaser2"},

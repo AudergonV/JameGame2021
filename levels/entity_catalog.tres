@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://dbgc03tlx1k44" path="res://level_objects/switches/wall_switch.tscn" id="11_gl7l0"]
 [ext_resource type="PackedScene" uid="uid://b07em8tgxn8xa" path="res://level_objects/laser_barrier/laser_barrier.tscn" id="12_5p06v"]
 [ext_resource type="PackedScene" uid="uid://cwv533o6mpqdi" path="res://level_objects/teleporter/teleporter.tscn" id="13_ctgu8"]
+[ext_resource type="PackedScene" uid="uid://dx5s4f2gct8p0" path="res://enemies/blotter/blotter.tscn" id="14_blotter"]
 
 [sub_resource type="Resource" id="Resource_y8hec"]
 script = ExtResource("6_02win")
@@ -50,11 +51,56 @@ scene = ExtResource("7_umw1g")
 description = "Slime: patrols, jumps over the low walls and chases the player who comes close. The paint it walks on changes how it moves."
 properties = Array[ExtResource("6_02win")]([SubResource("Resource_y8hec"), SubResource("Resource_icvsp"), SubResource("Resource_p3uhp"), SubResource("Resource_631s1")])
 
+[sub_resource type="Resource" id="Resource_blotter_speed"]
+script = ExtResource("6_02win")
+name = &"speed"
+description = "Rolling speed, in px/s."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_blotter_drink_time"]
+script = ExtResource("6_02win")
+name = &"drink_time"
+description = "Seconds it takes to drink a tile."
+minimum = 0.05
+
+[sub_resource type="Resource" id="Resource_blotter_capacity"]
+script = ExtResource("6_02win")
+name = &"capacity"
+kind = 1
+description = "Tiles it drinks before it is full."
+minimum = 1.0
+
+[sub_resource type="Resource" id="Resource_blotter_digest_time"]
+script = ExtResource("6_02win")
+name = &"digest_time"
+description = "Seconds it digests once it is full."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_blotter_wake_distance"]
+script = ExtResource("6_02win")
+name = &"wake_distance"
+description = "It sleeps while the player is farther than this, in pixels."
+minimum = 1.0
+
+[sub_resource type="Resource" id="Resource_blotter_laser_damage"]
+script = ExtResource("6_02win")
+name = &"laser_damage"
+kind = 1
+description = "Life lost each physics frame the player's laser hits it, unless the laser slides off it."
+minimum = 0.0
+
+[sub_resource type="Resource" id="Resource_blotter"]
+script = ExtResource("5_osq5i")
+id = &"blotter"
+scene = ExtResource("14_blotter")
+description = "Blotter: rolls along the row of paint tiles under it and drinks their paint. Turned by 180 degrees, it hangs from a ceiling. The laser of the last color it drank does not hurt it."
+properties = Array[ExtResource("6_02win")]([SubResource("Resource_blotter_speed"), SubResource("Resource_blotter_drink_time"), SubResource("Resource_blotter_capacity"), SubResource("Resource_blotter_digest_time"), SubResource("Resource_blotter_wake_distance"), SubResource("Resource_blotter_laser_damage")])
+
 [sub_resource type="Resource" id="Resource_vvgfq"]
 script = ExtResource("5_osq5i")
 id = &"spike"
 scene = ExtResource("8_mw2em")
-description = "Spike: kills the player and the slimes. It points up when not rotated."
+description = "Spike: kills the player, the slimes and the blotters. It points up when not rotated."
 
 [sub_resource type="Resource" id="Resource_ll3gw"]
 script = ExtResource("6_02win")
@@ -125,7 +171,7 @@ minimum = 1.0
 script = ExtResource("5_osq5i")
 id = &"laser_barrier"
 scene = ExtResource("12_5p06v")
-description = "Laser barrier: kills the player and the slimes, off while one of its switches is on."
+description = "Laser barrier: kills the player, the slimes and the blotters, off while one of its switches is on."
 properties = Array[ExtResource("6_02win")]([SubResource("Resource_p23ub"), SubResource("Resource_6jtht")])
 
 [sub_resource type="Resource" id="Resource_hk2yb"]
@@ -143,7 +189,7 @@ properties = Array[ExtResource("6_02win")]([SubResource("Resource_hk2yb")])
 
 [resource]
 script = ExtResource("3_h473y")
-types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf")])
+types = Array[ExtResource("5_osq5i")]([SubResource("Resource_nlvkw"), SubResource("Resource_blotter"), SubResource("Resource_vvgfq"), SubResource("Resource_vcg7u"), SubResource("Resource_8iqs4"), SubResource("Resource_yiwmi"), SubResource("Resource_5pvwv"), SubResource("Resource_xkykf")])
 tilesets = Dictionary[StringName, TileSet]({
 &"cave": ExtResource("4_aseid")
 })

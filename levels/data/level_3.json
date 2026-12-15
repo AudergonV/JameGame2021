@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "id": "level_3",
   "name": "Level 3",
   "settings": {
@@ -4309,7 +4309,9 @@
     {"id": "Spike12", "type": "spike", "position": [2184, 8]},
     {"id": "Stand", "type": "stand", "position": [136, 48], "properties": {"color": "red"}},
     {"id": "Slime", "type": "slime", "position": [1800, -64]},
-    {"id": "Slime2", "type": "slime", "position": [632, 56]}
+    {"id": "Slime2", "type": "slime", "position": [632, 56]},
+    {"id": "Blotter", "type": "blotter", "position": [776, 56]},
+    {"id": "Blotter2", "type": "blotter", "position": [1000, -40], "rotation": 180}
   ],
   "links": [
     {"from": "Button", "to": "HorizontalLaser"},

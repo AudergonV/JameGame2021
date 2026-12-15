@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "id": "test_level",
   "name": "Test level",
   "settings": {
@@ -101,6 +101,13 @@
       "type": "teleporter",
       "position": [360, -16],
       "properties": {"target_level": "level_3"}
+    },
+    {
+      "id": "Blotter",
+      "type": "blotter",
+      "position": [216, 24],
+      "rotation": 180,
+      "properties": {"drink_time": 1.5, "capacity": 2}
     }
   ],
   "links": [

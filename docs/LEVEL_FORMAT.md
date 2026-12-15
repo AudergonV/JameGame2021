@@ -1,4 +1,4 @@
-# Format des niveaux, version 1
+# Format des niveaux, version 2
 
 Ce document décrit le fichier de données d'un niveau de Paint Runner. Le jeu construit un niveau à partir de ce fichier. Un éditeur de niveaux, intégré au jeu ou externe, n'a besoin que de lire et d'écrire ce format.
 
@@ -22,7 +22,7 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 
 ```json
 {
-  "format_version": 1,
+  "format_version": 2,
   "id": "example",
   "name": "Example",
   "settings": {
@@ -62,7 +62,7 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `format_version` | entier | oui | Version du format. Cette page décrit la version `1`. |
+| `format_version` | entier | oui | Version du format. Cette page décrit la version `2`. |
 | `id` | texte | oui | Identifiant du niveau : lettres minuscules, chiffres et `_`. C'est l'identifiant de la séquence des niveaux (`levels/level_sequence.tres`) et celui que nomme un téléporteur. |
 | `name` | texte | non | Nom affichable du niveau. Par défaut, l'identifiant. |
 | `settings` | objet | oui | Réglages du niveau, voir [Réglages](#réglages). |
@@ -80,8 +80,8 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 | `camera.limit_top` | entier | non | `-200` | Bord haut de la zone que la caméra peut montrer. |
 | `camera.limit_bottom` | entier | non | `150` | Bord bas de cette zone. |
 | `camera.drag_left_margin` | nombre de 0 à 1 | non | `0.4` | Distance dont le joueur peut aller à gauche de la caméra avant qu'elle le suive, en part de la demi-largeur de l'écran. |
-| `background` | identifiant | oui | | Fond du niveau, parmi les fonds du catalogue. La version 1 n'en a qu'un : `cave`. |
-| `environment` | identifiant | oui | | Environnement de rendu (lueur), parmi les environnements du catalogue. La version 1 n'en a qu'un : `cave`. |
+| `background` | identifiant | oui | | Fond du niveau, parmi les fonds du catalogue. La version 2 n'en a qu'un : `cave`. |
+| `environment` | identifiant | oui | | Environnement de rendu (lueur), parmi les environnements du catalogue. La version 2 n'en a qu'un : `cave`. |
 
 L'objet `camera` est facultatif. Le zoom de la caméra et ses autres marges ne sont pas réglables : ils sont communs à tous les niveaux.
 
@@ -98,7 +98,7 @@ Un niveau a au plus une couche par rôle. Une couche absente est vide.
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `role` | texte | oui | `paint`, `terrain` ou `decor`. |
-| `tileset` | identifiant | oui | Tileset de la couche, parmi les tilesets du catalogue. La version 1 n'en a qu'un : `cave`, dont les tuiles font 16 × 16 pixels. |
+| `tileset` | identifiant | oui | Tileset de la couche, parmi les tilesets du catalogue. La version 2 n'en a qu'un : `cave`, dont les tuiles font 16 × 16 pixels. |
 | `cells` | tableau | oui | Les cellules occupées, dans n'importe quel ordre. |
 
 Chaque cellule est un tableau de six entiers `[x, y, source, atlas_x, atlas_y, alternative]` :
@@ -127,7 +127,7 @@ Les identifiants des éléments communs à tous les niveaux sont réservés : `P
 
 L'ordre des entités compte peu, mais le jeu le respecte : à hauteur égale, une entité est dessinée par-dessus celles qui la précèdent.
 
-### Types d'entités de la version 1
+### Types d'entités de la version 2
 
 Les valeurs d'une propriété sont de l'un de ces types :
 
@@ -138,18 +138,19 @@ Les valeurs d'une propriété sont de l'un de ces types :
 | Type | Objet | Propriétés |
 | --- | --- | --- |
 | `slime` | Slime : patrouille, saute les murs bas et poursuit le joueur proche. La peinture sur laquelle il marche change ses déplacements. | `direction` : choix `left` ou `right`, défaut `right`, sens de départ.<br>`patrol_speed` : nombre ≥ 0, défaut `40`, vitesse de patrouille en px/s.<br>`chase_speed` : nombre ≥ 0, défaut `60`, vitesse de poursuite en px/s.<br>`laser_damage` : entier ≥ 0, défaut `10`, vie perdue à chaque image où le laser le touche. |
-| `spike` | Pic : tue le joueur et les slimes au contact. Pointe vers le haut sans rotation. | aucune |
+| `blotter` | Buvard : roule sur la rangée de tuiles peignables où il est posé et boit leur peinture. Sa position est le milieu de la case devant la rangée. Avec une rotation de 180°, il vit au plafond. | `speed` : nombre ≥ 0, défaut `24`, vitesse en px/s.<br>`drink_time` : nombre ≥ 0,05, défaut `0.6`, secondes pour boire une tuile.<br>`capacity` : entier ≥ 1, défaut `3`, tuiles bues avant d'être repu.<br>`digest_time` : nombre ≥ 0, défaut `4`, secondes de digestion.<br>`wake_distance` : nombre ≥ 1, défaut `160`, distance en pixels au-delà de laquelle il dort.<br>`laser_damage` : comme `slime`, sauf pour le laser de la dernière couleur bue, qui ne lui retire rien. |
+| `spike` | Pic : tue le joueur, les slimes et les buvards au contact. Pointe vers le haut sans rotation. | aucune |
 | `stand` | Socle portant un laser, que le joueur ramasse en le touchant. | `color` : choix `blue`, `green`, `purple` ou `red`, défaut `blue`, couleur du laser. |
 | `floor_switch` | Bouton au sol, enfoncé par le joueur ou par un slime. | `time` : nombre ≥ 0,05, défaut `1`, secondes pendant lesquelles il reste enfoncé une fois libéré. |
 | `wall_switch` | Bouton mural, activé par le laser du joueur. | `time` : comme `floor_switch`. |
-| `laser_barrier` | Barrière laser : tue le joueur et les slimes, coupée tant qu'un de ses boutons est enfoncé. | `direction` : choix `horizontal` (vers la droite) ou `vertical` (vers le bas), défaut `horizontal`.<br>`length` : nombre ≥ 1, défaut `48`, longueur du rayon en pixels. |
+| `laser_barrier` | Barrière laser : tue le joueur, les slimes et les buvards, coupée tant qu'un de ses boutons est enfoncé. | `direction` : choix `horizontal` (vers la droite) ou `vertical` (vers le bas), défaut `horizontal`.<br>`length` : nombre ≥ 1, défaut `48`, longueur du rayon en pixels. |
 | `teleporter` | Téléporteur de fin de niveau. | `target_level` : niveau, défaut vide. Vide, le téléporteur mène au niveau suivant de la séquence. |
 
 Le catalogue du jeu, [entity_catalog.tres](../levels/entity_catalog.tres), fait foi pour ces types et leurs propriétés. Un éditeur de niveaux peut y lire la description de chaque propriété, et la valeur par défaut est celle de la scène de l'objet.
 
 ## Liens
 
-Un lien fait commander une entité par une autre. En version 1, un bouton (`floor_switch` ou `wall_switch`) commande des barrières laser (`laser_barrier`) : il les coupe tant qu'il est enfoncé.
+Un lien fait commander une entité par une autre. En version 2, un bouton (`floor_switch` ou `wall_switch`) commande des barrières laser (`laser_barrier`) : il les coupe tant qu'il est enfoncé.
 
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
@@ -190,14 +191,21 @@ entities[0] (Stand).properties.color: "pink" is not one of the choices (blue, gr
 entities[7] (Teleporter).properties.target_level: unknown level "level_9", see res://levels/level_sequence.tres
 links[3]: a slime cannot command a laser_barrier
 layers[0].cells[0]: the source 0 has no tile (99, 0)
-format_version: version 2 is newer than this game, which reads up to version 1
+format_version: version 3 is newer than this game, which reads up to version 2
 ```
 
 Un éditeur de niveaux peut appeler `LevelValidator.validate()` sur ce qu'il s'apprête à écrire.
 
 ## Versions
 
-Cette page décrit la version 1, la première. Quand le format change, sa version augmente, et une migration fait passer les fichiers de la version précédente à la nouvelle :
+Cette page décrit la version 2 :
+
+| Version | Changement | Migration depuis la version précédente |
+| --- | --- | --- |
+| 1 | Première version | |
+| 2 | Type d'entité `blotter` | Aucune donnée ne change |
+
+Quand le format change, sa version augmente, et une migration fait passer les fichiers de la version précédente à la nouvelle :
 
 - `LevelFile.FORMAT_VERSION` donne la version que le jeu écrit et lit ;
 - `LevelMigrations` applique les migrations une version après l'autre, à la lecture, avant la validation ;
@@ -210,7 +218,7 @@ Pour changer le format :
 3. décrire la nouvelle version dans cette page ;
 4. réécrire les niveaux du jeu dans la nouvelle version, avec `tools/import_level.gd` puis `tools/export_level.gd`.
 
-Tout changement du format demande une nouvelle version, même l'ajout d'un champ facultatif : une version plus ancienne du jeu refuserait ce champ, qu'elle ne connaît pas.
+Tout changement du format demande une nouvelle version, même l'ajout d'un champ facultatif ou d'un type d'entité : une version plus ancienne du jeu les refuserait, car elle ne les connaît pas.
 
 ## Écriture par le jeu
 

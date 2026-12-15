@@ -14,9 +14,9 @@ var steps := get_steps()
 var version := LevelFile.FORMAT_VERSION
 
 
-## The migrations of the game. Version 1 is the first version of the format: there are none yet.
+## The migrations of the game.
 static func get_steps() -> Array[Callable]:
-	return []
+	return [_to_version_2]
 
 
 ## [param data] brought to [member version], or [param data] itself if it is not older or if
@@ -32,3 +32,9 @@ func migrate(data: Dictionary) -> Dictionary:
 		migrated = steps[step - 1].call(migrated)
 		migrated.format_version = step + 1
 	return migrated
+
+
+## Version 2 added the type of entity [code]blotter[/code]: the files of version 1 have none, and
+## nothing in them changes.
+static func _to_version_2(data: Dictionary) -> Dictionary:
+	return data

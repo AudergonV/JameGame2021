@@ -45,6 +45,8 @@ func run(test: Node) -> void:
 	await _check_contact()
 	await _check_traps()
 	await _check_released()
+	for entry: LevelEntry in SceneRouter.level_sequence.levels:
+		await _check_level(entry)
 
 
 ## It sleeps while the player is far, and wakes up when the player comes close.
@@ -321,6 +323,33 @@ func _check_released() -> void:
 		"blotter: a slime stuck on the red it drank walks again"
 	)
 	_clear()
+
+
+## Each Blotter of a level is on a row of paint tiles, and has something to drink there or some
+## room to roll.
+func _check_level(entry: LevelEntry) -> void:
+	var level := entry.instantiate()
+	var blotters := level.find_children("*", "Blotter", false)
+	if blotters.is_empty():
+		level.free()
+		return
+	add_child(level)
+	await _frames(3)
+	var rows := []
+	for blotter: Blotter in blotters:
+		var x := blotter.position.x
+		var on_row := blotter._measure_row()
+		rows.append([blotter._first, blotter._last])
+		on_row = on_row and blotter._last.x - blotter._first.x >= 4
+		if not on_row or not is_equal_approx(x, blotter._tile_x(blotter._cell())):
+			rows.append("%s is misplaced" % blotter.name)
+	_test.check(
+		rows.size() == blotters.size(),
+		"%s: %d blotters, on the rows %s" % [entry.id, blotters.size(), rows]
+	)
+	# Out of the group at once, as in _clear().
+	level.get_node(^"Platforms").remove_from_group(PaintTiles.GROUP)
+	level.queue_free()
 
 
 ## Hits the Blotter once with the laser of [param color], from the front.

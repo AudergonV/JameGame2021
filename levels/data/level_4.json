@@ -1,5 +1,5 @@
 {
-  "format_version": 1,
+  "format_version": 2,
   "id": "level_4",
   "name": "Level 4",
   "settings": {
@@ -3071,6 +3071,7 @@
     {"id": "Slime", "type": "slime", "position": [592, 24]},
     {"id": "Slime2", "type": "slime", "position": [1080, 8]},
     {"id": "Slime3", "type": "slime", "position": [1232, 8]},
+    {"id": "Blotter", "type": "blotter", "position": [1288, 8]},
     {"id": "Spike", "type": "spike", "position": [-128, -200], "rotation": -179.99985},
     {"id": "Spike2", "type": "spike", "position": [-112, -200], "rotation": -179.99985},
     {"id": "Spike3", "type": "spike", "position": [-96, -200], "rotation": -179.99985},
