@@ -47,14 +47,14 @@ minimum = 0.0
 script = ExtResource("5_osq5i")
 id = &"slime"
 scene = ExtResource("7_umw1g")
-description = "Slime: patrols, jumps over the low walls and chases the player who comes close."
+description = "Slime: patrols, jumps over the low walls and chases the player who comes close. The paint it walks on changes how it moves."
 properties = Array[ExtResource("6_02win")]([SubResource("Resource_y8hec"), SubResource("Resource_icvsp"), SubResource("Resource_p3uhp"), SubResource("Resource_631s1")])
 
 [sub_resource type="Resource" id="Resource_vvgfq"]
 script = ExtResource("5_osq5i")
 id = &"spike"
 scene = ExtResource("8_mw2em")
-description = "Spike: kills the player. It points up when not rotated."
+description = "Spike: kills the player and the slimes. It points up when not rotated."
 
 [sub_resource type="Resource" id="Resource_ll3gw"]
 script = ExtResource("6_02win")
@@ -85,7 +85,7 @@ minimum = 0.05
 script = ExtResource("5_osq5i")
 id = &"floor_switch"
 scene = ExtResource("10_0es5m")
-description = "Floor switch, on while the player stands on it."
+description = "Floor switch, on while the player or a slime stands on it."
 properties = Array[ExtResource("6_02win")]([SubResource("Resource_dcjqj")])
 link_property = &"targets"
 link_types = Array[StringName]([&"laser_barrier"])
@@ -125,7 +125,7 @@ minimum = 1.0
 script = ExtResource("5_osq5i")
 id = &"laser_barrier"
 scene = ExtResource("12_5p06v")
-description = "Laser barrier: kills the player, off while one of its switches is on."
+description = "Laser barrier: kills the player and the slimes, off while one of its switches is on."
 properties = Array[ExtResource("6_02win")]([SubResource("Resource_p23ub"), SubResource("Resource_6jtht")])
 
 [sub_resource type="Resource" id="Resource_hk2yb"]

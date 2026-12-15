@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://ckn6a6ac6f2t8"]
+
+[ext_resource type="AudioStream" uid="uid://dl17yr6h1g3kl" path="res://assets/sounds/gravity.wav" id="1"]
+[ext_resource type="Script" uid="uid://dhokinywmbruu" path="res://effects/random_pitch.gd" id="2"]
+[ext_resource type="Script" uid="uid://dfuggdvx5ep6p" path="res://components/one_shot_effect.gd" id="one_shot"]
+
+[node name="GravitySound" type="AudioStreamPlayer2D"]
+stream = ExtResource("1")
+bus = "SFX"
+script = ExtResource("2")
+
+[node name="OneShotEffect" type="Node" parent="."]
+script = ExtResource("one_shot")

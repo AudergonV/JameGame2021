@@ -141,6 +141,12 @@ func _run() -> void:
 	await paint_effects.run(self)
 	paint_effects.queue_free()
 
+	# The same paint on the slimes, which the traps kill and which press the floor switches.
+	var slime_paint: Node2D = load("res://tests/slime_paint_test.gd").new()
+	add_child(slime_paint)
+	await slime_paint.run(self)
+	slime_paint.queue_free()
+
 	# The level format: its catalog describes the objects of the levels, which can be built from
 	# level files.
 	var level_format: Node = load("res://tests/level_format_test.gd").new()
@@ -211,7 +217,7 @@ func _run() -> void:
 	await get_tree().create_timer(1.1).timeout
 	check(
 		(
-			effects.size() == 5
+			effects.size() == 6
 			and started
 			and not effects.any(func(effect) -> bool: return is_instance_valid(effect))
 		),

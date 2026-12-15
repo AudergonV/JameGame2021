@@ -1,7 +1,7 @@
 class_name LaserBarrier
 extends Node2D
-## Laser barrier that kills the player, with its [ContactDamage] area. A [Switch] turns it off
-## while the switch is on: the barrier is one of its [member Switch.targets].
+## Laser barrier that kills the player and the slimes, with its [ContactDamage] area. A [Switch]
+## turns it off while the switch is on: the barrier is one of its [member Switch.targets].
 ##
 ## The beam starts at the barrier's position and goes right or down, see [member direction]. A
 ## rotation of the barrier tilts it.

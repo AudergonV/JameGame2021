@@ -137,12 +137,12 @@ Les valeurs d'une propriété sont de l'un de ces types :
 
 | Type | Objet | Propriétés |
 | --- | --- | --- |
-| `slime` | Slime : patrouille, saute les murs bas et poursuit le joueur proche. | `direction` : choix `left` ou `right`, défaut `right`, sens de départ.<br>`patrol_speed` : nombre ≥ 0, défaut `40`, vitesse de patrouille en px/s.<br>`chase_speed` : nombre ≥ 0, défaut `60`, vitesse de poursuite en px/s.<br>`laser_damage` : entier ≥ 0, défaut `10`, vie perdue à chaque image où le laser le touche. |
-| `spike` | Pic : tue le joueur au contact. Pointe vers le haut sans rotation. | aucune |
+| `slime` | Slime : patrouille, saute les murs bas et poursuit le joueur proche. La peinture sur laquelle il marche change ses déplacements. | `direction` : choix `left` ou `right`, défaut `right`, sens de départ.<br>`patrol_speed` : nombre ≥ 0, défaut `40`, vitesse de patrouille en px/s.<br>`chase_speed` : nombre ≥ 0, défaut `60`, vitesse de poursuite en px/s.<br>`laser_damage` : entier ≥ 0, défaut `10`, vie perdue à chaque image où le laser le touche. |
+| `spike` | Pic : tue le joueur et les slimes au contact. Pointe vers le haut sans rotation. | aucune |
 | `stand` | Socle portant un laser, que le joueur ramasse en le touchant. | `color` : choix `blue`, `green`, `purple` ou `red`, défaut `blue`, couleur du laser. |
-| `floor_switch` | Bouton au sol, enfoncé par le joueur. | `time` : nombre ≥ 0,05, défaut `1`, secondes pendant lesquelles il reste enfoncé une fois libéré. |
+| `floor_switch` | Bouton au sol, enfoncé par le joueur ou par un slime. | `time` : nombre ≥ 0,05, défaut `1`, secondes pendant lesquelles il reste enfoncé une fois libéré. |
 | `wall_switch` | Bouton mural, activé par le laser du joueur. | `time` : comme `floor_switch`. |
-| `laser_barrier` | Barrière laser : tue le joueur, coupée tant qu'un de ses boutons est enfoncé. | `direction` : choix `horizontal` (vers la droite) ou `vertical` (vers le bas), défaut `horizontal`.<br>`length` : nombre ≥ 1, défaut `48`, longueur du rayon en pixels. |
+| `laser_barrier` | Barrière laser : tue le joueur et les slimes, coupée tant qu'un de ses boutons est enfoncé. | `direction` : choix `horizontal` (vers la droite) ou `vertical` (vers le bas), défaut `horizontal`.<br>`length` : nombre ≥ 1, défaut `48`, longueur du rayon en pixels. |
 | `teleporter` | Téléporteur de fin de niveau. | `target_level` : niveau, défaut vide. Vide, le téléporteur mène au niveau suivant de la séquence. |
 
 Le catalogue du jeu, [entity_catalog.tres](../levels/entity_catalog.tres), fait foi pour ces types et leurs propriétés. Un éditeur de niveaux peut y lire la description de chaque propriété, et la valeur par défaut est celle de la scène de l'objet.

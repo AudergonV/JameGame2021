@@ -13,6 +13,12 @@ const TYPES: Array[PaintType] = [
 ]
 
 
+## Returns [constant TYPES]. The player and the slimes use this method: the constant loads the
+## effects, which need their classes, so reading it from these classes is a cyclic reference.
+static func get_types() -> Array[PaintType]:
+	return TYPES
+
+
 ## Returns the paint type of [param color], or [code]null[/code] for
 ## [constant PaintTiles.PaintColor.NEUTRAL].
 static func get_type(color: PaintTiles.PaintColor) -> PaintType:

@@ -171,7 +171,7 @@ func _apply_paint(delta: float) -> void:
 			paint.effect.on_floor(self)
 		else:
 			paint.effect.on_ceiling(self)
-	for other in PaintPalette.TYPES:
+	for other in PaintPalette.get_types():
 		if other != paint:
 			other.effect.reset(self)
 	velocity.x = lerpf(velocity.x, 0.0, GamePhysics.lerp_weight(friction, delta))

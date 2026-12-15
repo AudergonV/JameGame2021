@@ -17,6 +17,7 @@ shape = SubResource("RectangleShape2D_1")
 
 [node name="Area" type="Area2D" parent="."]
 script = ExtResource("2")
+kills_enemies = true
 
 [node name="CollisionShape2D" type="CollisionPolygon2D" parent="Area"]
 position = Vector2(0, 1)

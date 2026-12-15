@@ -9,6 +9,7 @@ size = Vector2(16448, 128)
 script = ExtResource("1")
 damage = 30
 respawn = true
+kills_enemies = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(520, 256)

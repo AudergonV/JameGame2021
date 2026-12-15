@@ -28,6 +28,7 @@ default_color = Color(1, 0.776471, 0.819608, 1)
 
 [node name="Area2D" type="Area2D" parent="."]
 script = ExtResource("4")
+kills_enemies = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
 shape = SubResource("SegmentShape2D_1")
