@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://bqnlp5jupxig2"]
+
+[ext_resource type="Script" uid="uid://bbxmn7yfgrqax" path="res://enemies/facet/facet.gd" id="script"]
+[ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
+[ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
+[ext_resource type="Texture2D" uid="uid://b88snk32apscs" path="res://assets/sprites/mobs/facet/facet_quills.png" id="quills"]
+[ext_resource type="Texture2D" uid="uid://cc6wyejduu5tq" path="res://assets/sprites/mobs/facet/facet_walk_1.png" id="walk_1"]
+[ext_resource type="Texture2D" uid="uid://btx6qivaxh6qn" path="res://assets/sprites/mobs/facet/facet_walk_2.png" id="walk_2"]
+[ext_resource type="Texture2D" uid="uid://d0fwnqsklxupm" path="res://assets/sprites/mobs/facet/facet_walk_3.png" id="walk_3"]
+[ext_resource type="Texture2D" uid="uid://b1pwxoi0v2fpm" path="res://assets/sprites/mobs/facet/facet_dazzled.png" id="dazzled"]
+[ext_resource type="Texture2D" uid="uid://ynvh704bj2xx" path="res://assets/sprites/mobs/facet/facet_stuck.png" id="stuck"]
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_facet"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("dazzled")
+}],
+"loop": true,
+"name": &"dazzled",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("walk_2")
+}],
+"loop": true,
+"name": &"jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("stuck")
+}],
+"loop": true,
+"name": &"stuck",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("walk_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("walk_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("walk_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("walk_3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(18, 15)
+
+[node name="Facet" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 8
+floor_stop_on_slope = false
+script = ExtResource("script")
+
+[node name="Quills" type="Sprite2D" parent="."]
+material = ExtResource("bright")
+position = Vector2(0, -2)
+texture = ExtResource("quills")
+hframes = 5
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -2)
+sprite_frames = SubResource("SpriteFrames_facet")
+animation = &"walk"
+autoplay = "walk"
+
+[node name="Light" parent="." instance=ExtResource("glow")]
+color = Color(0.85, 0.95, 1, 1)
+strength = 0.5
+radius = 40.0
+halo = 0.2
+pulse = 0.2
+pulse_time = 2.6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0.5)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="WallCast" type="RayCast2D" parent="."]
+enabled = false
+target_position = Vector2(9.5, 0)
+collision_mask = 8
+
+[node name="FloorCast" type="RayCast2D" parent="."]
+position = Vector2(6, 0)
+enabled = false
+target_position = Vector2(0, 14)
+collision_mask = 8

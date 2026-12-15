@@ -8,9 +8,9 @@ extends RayCast2D
 ## normal of the hit. Hits on anything else go to the level's [PaintLayer], found by its group
 ## [constant PaintTiles.GROUP]: the paint tiles lie over terrain tiles that collide too.
 ##
-## A relay, such as a [Mirror] or a [TintedGlass], sends the ray on its way again, in another
-## direction or with the paint type of another color: see [LaserRay]. Each part of the way is a
-## [LaserLeg]. The aim line follows the same way, so the player sees where the laser would go.
+## A relay, such as a [Mirror], a [TintedGlass] or a [Facet], sends the ray on its way again, in
+## another direction or with the paint type of another color: see [LaserRay]. Each part of the way
+## is a [LaserLeg]. The aim line follows the same way, so the player sees where the laser would go.
 ##
 ## This node only gives the ray its length and its collision mask: the weapon casts the ray of
 ## each leg itself.
@@ -57,6 +57,7 @@ func _physics_process(_delta: float) -> void:
 		to_global(target_position) - global_position,
 		PaintPalette.get_type(GameState.selected_laser)
 	)
+	ray.firing = _is_casting
 	var hit := _trace(ray)
 	if not _is_casting:
 		return
@@ -141,17 +142,22 @@ func _trace(ray: LaserRay) -> Dictionary:
 			ray.origin, ray.get_end(), collision_mask, ignored
 		)
 		hit = space.intersect_ray(query)
-		var point: Vector2 = ray.get_end() if hit.is_empty() else hit.position
-		_get_leg(count).stretch(
-			to_local(ray.origin), to_local(point), ray.paint_type if armed else null
-		)
+		var leg := _get_leg(count)
+		var start := ray.origin
+		var paint := ray.paint_type if armed else null
 		count += 1
-		if hit.is_empty() or not hit.collider.has_method(RELAY_METHOD) or count > MAX_RELAYS:
+		ray.advance(ray.get_end() if hit.is_empty() else hit.position)
+		var relayed: bool = (
+			not hit.is_empty() and hit.collider.has_method(RELAY_METHOD) and count <= MAX_RELAYS
+		)
+		if relayed:
+			ignored.resize(own)
+			ignored.append(hit.rid)
+			hit.collider.call(RELAY_METHOD, ray, hit.normal)
+		# A relay may take the ray a little further, into itself.
+		leg.stretch(to_local(start), to_local(ray.origin), paint)
+		if not relayed:
 			break
-		ignored.resize(own)
-		ignored.append(hit.rid)
-		ray.advance(point)
-		hit.collider.call(RELAY_METHOD, ray, hit.normal)
 	for i in _legs.size():
 		_legs[i].visible = i < count
 	return hit

@@ -57,6 +57,7 @@ func _run() -> void:
 	_check_animations("res://player/player.tscn", "Sprite")
 	_check_animations("res://enemies/slime/slime.tscn")
 	_check_animations("res://enemies/blotter/blotter.tscn")
+	_check_animations("res://enemies/facet/facet.tscn")
 	_check_animations("res://level_objects/stand/stand.tscn")
 	_check_animations("res://level_objects/teleporter/teleporter.tscn")
 	_check_animations("res://ui/hud/game_ui.tscn", "TextBox")
@@ -165,6 +166,12 @@ func _run() -> void:
 	add_child(relays)
 	await relays.run(self)
 	relays.queue_free()
+
+	# The Facet, which sends the laser along its quills.
+	var facet: Node2D = load("res://tests/facet_test.gd").new()
+	add_child(facet)
+	await facet.run(self)
+	facet.queue_free()
 
 	# The mural, and the floor switches that must be held.
 	var switches: Node2D = load("res://tests/switches_test.gd").new()
@@ -507,15 +514,15 @@ func _run() -> void:
 	player = level().get_node("Player")
 	var wall_button: WallSwitch = level().get_node("Button")
 	var tiles: TileSet = level().get_node("Platforms").tile_set
-	var all_layers := (
-		CollisionLayers.WORLD | CollisionLayers.PAINTABLE | CollisionLayers.LASER_TARGET
+	var terrain_layers := (
+		CollisionLayers.WORLD | CollisionLayers.LASER_TARGET | CollisionLayers.SOLID
 	)
+	var all_layers := terrain_layers | CollisionLayers.PAINTABLE
 	check(player.collision_mask == CollisionLayers.WORLD, "player mask")
 	check(player.weapon.collision_mask == CollisionLayers.LASER_MASK, "laser mask")
 	var wall_body := wall_button as Node as StaticBody2D
 	check(wall_body.collision_layer == CollisionLayers.LASER_TARGET, "wall button layer")
 	check(tiles.get_physics_layer_collision_layer(0) == all_layers, "paint tile layers")
-	var terrain_layers := CollisionLayers.WORLD | CollisionLayers.LASER_TARGET
 	check(tiles.get_physics_layer_collision_layer(1) == terrain_layers, "terrain tile layers")
 	var button_point: Vector2 = wall_button.get_node("CollisionShape2D").global_position
 	player.set_physics_process(false)

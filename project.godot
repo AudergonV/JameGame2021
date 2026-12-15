@@ -222,6 +222,7 @@ restart={
 2d_physics/layer_1="World"
 2d_physics/layer_2="Paintable"
 2d_physics/layer_3="Laser target"
+2d_physics/layer_4="Solid"
 
 [rendering]
 

@@ -1,7 +1,7 @@
 class_name Walker
 extends CharacterBody2D
 ## Something that walks on the floor, and that the paint it walks on changes, see
-## [method PaintEffect.on_walker]. The [Slime] is one.
+## [method PaintEffect.on_walker]: a [Slime] or a [Facet].
 ##
 ## Its position is the middle of the tile-sized space in front of its floor. At each physics
 ## frame, it calls [method _steer] then [method _walk], and it decides for itself where to turn

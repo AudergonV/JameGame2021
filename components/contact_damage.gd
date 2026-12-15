@@ -4,9 +4,9 @@ extends Area2D
 ## collision shape, without a script of its own.
 ##
 ## With [member kills_enemies], it also kills the enemies that touch it: the bodies with a method
-## [code]on_trap_hit()[/code], named by [constant TRAP_METHOD].
+## [code]on_trap_hit()[/code], named by [constant TRAP_METHOD]. A [Facet] only turns back.
 
-## Method of the enemies that the traps kill.
+## Method of the bodies that the traps act on.
 const TRAP_METHOD := &"on_trap_hit"
 
 ## Life points the player loses on contact.
