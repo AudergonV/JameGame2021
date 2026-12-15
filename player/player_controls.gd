@@ -23,15 +23,18 @@ func drive(player: Player) -> void:
 	if Input.is_action_pressed(InputActions.RIGHT):
 		direction = 1
 	player.run(direction)
+	var jump_key := InputActions.JUMP if player.gravity > 0 else InputActions.DOWN
+	if not Input.is_action_pressed(jump_key):
+		player.shorten_jump()
 	# The jump key jumps and the down key leaves the ceiling, the other way round while the
 	# gravity is reversed. A jump can reverse the gravity before the second test.
 	if Input.is_action_just_pressed(InputActions.DOWN):
 		if player.gravity > 0:
 			player.sticky = false
 		else:
-			player.jump()
+			player.jump(true)
 	if Input.is_action_pressed(InputActions.JUMP):
 		if player.gravity > 0:
-			player.jump()
+			player.jump(true)
 		else:
 			player.sticky = false

@@ -141,6 +141,12 @@ func _run() -> void:
 	await paint_effects.run(self)
 	paint_effects.queue_free()
 
+	# The run-up of the player, and its jump that follows the key.
+	var movement: Node2D = load("res://tests/player_movement_test.gd").new()
+	add_child(movement)
+	await movement.run(self)
+	movement.queue_free()
+
 	# The same paint on the slimes, which the traps kill and which press the floor switches.
 	var slime_paint: Node2D = load("res://tests/slime_paint_test.gd").new()
 	add_child(slime_paint)

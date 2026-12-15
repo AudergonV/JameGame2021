@@ -30,7 +30,7 @@ Keys are read by physical position, so they also work on AZERTY keyboards (Q/Z/S
 | Action | Key |
 | --- | --- |
 | Move | A / D |
-| Jump | Space or W |
+| Jump, higher when held longer | Space or W |
 | Drop / jump when gravity is reversed | S |
 | Shoot paint | Left mouse button |
 | Change paint colour | Right mouse button |

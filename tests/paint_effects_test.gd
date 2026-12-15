@@ -85,7 +85,7 @@ func _check_red() -> void:
 	for color: PaintTiles.PaintColor in [PaintTiles.PaintColor.NEUTRAL, PaintTiles.PaintColor.RED]:
 		_build(PaintTiles.PaintColor.NEUTRAL, color, -4)
 		await _frames(20)
-		await _press(InputActions.JUMP, 3)
+		await _press(InputActions.JUMP, 20)
 		await _frames(30)
 		var y := _player.position.y
 		var on_floor := _player.is_on_floor()
