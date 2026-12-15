@@ -1,4 +1,4 @@
-# Format des niveaux, version 3
+# Format des niveaux, version 4
 
 Ce document décrit le fichier de données d'un niveau de Paint Runner. Le jeu construit un niveau à partir de ce fichier. Un éditeur de niveaux, intégré au jeu ou externe, n'a besoin que de lire et d'écrire ce format.
 
@@ -22,7 +22,7 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 
 ```json
 {
-  "format_version": 3,
+  "format_version": 4,
   "id": "example",
   "name": "Example",
   "settings": {
@@ -62,7 +62,7 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
-| `format_version` | entier | oui | Version du format. Cette page décrit la version `3`. |
+| `format_version` | entier | oui | Version du format. Cette page décrit la version `4`. |
 | `id` | texte | oui | Identifiant du niveau : lettres minuscules, chiffres et `_`. C'est l'identifiant de la séquence des niveaux (`levels/level_sequence.tres`) et celui que nomme un téléporteur. |
 | `name` | texte | non | Nom affichable du niveau. Par défaut, l'identifiant. |
 | `settings` | objet | oui | Réglages du niveau, voir [Réglages](#réglages). |
@@ -80,8 +80,8 @@ Un niveau minuscule, valide mais sans intérêt de jeu : un bout de sol, un socl
 | `camera.limit_top` | entier | non | `-200` | Bord haut de la zone que la caméra peut montrer. |
 | `camera.limit_bottom` | entier | non | `150` | Bord bas de cette zone. |
 | `camera.drag_left_margin` | nombre de 0 à 1 | non | `0.4` | Distance dont le joueur peut aller à gauche de la caméra avant qu'elle le suive, en part de la demi-largeur de l'écran. |
-| `background` | identifiant | oui | | Fond du niveau, parmi les fonds du catalogue. La version 3 n'en a qu'un : `cave`. |
-| `environment` | identifiant | oui | | Environnement de rendu (lueur), parmi les environnements du catalogue. La version 3 n'en a qu'un : `cave`. |
+| `background` | identifiant | oui | | Fond du niveau, parmi les fonds du catalogue. La version 4 n'en a qu'un : `cave`. |
+| `environment` | identifiant | oui | | Environnement de rendu (lueur), parmi les environnements du catalogue. La version 4 n'en a qu'un : `cave`. |
 
 L'objet `camera` est facultatif. Le zoom de la caméra et ses autres marges ne sont pas réglables : ils sont communs à tous les niveaux.
 
@@ -98,7 +98,7 @@ Un niveau a au plus une couche par rôle. Une couche absente est vide.
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
 | `role` | texte | oui | `paint`, `terrain` ou `decor`. |
-| `tileset` | identifiant | oui | Tileset de la couche, parmi les tilesets du catalogue. La version 3 n'en a qu'un : `cave`, dont les tuiles font 16 × 16 pixels. |
+| `tileset` | identifiant | oui | Tileset de la couche, parmi les tilesets du catalogue. La version 4 n'en a qu'un : `cave`, dont les tuiles font 16 × 16 pixels. |
 | `cells` | tableau | oui | Les cellules occupées, dans n'importe quel ordre. |
 
 Chaque cellule est un tableau de six entiers `[x, y, source, atlas_x, atlas_y, alternative]` :
@@ -127,7 +127,7 @@ Les identifiants des éléments communs à tous les niveaux sont réservés : `P
 
 L'ordre des entités compte peu, mais le jeu le respecte : à hauteur égale, une entité est dessinée par-dessus celles qui la précèdent.
 
-### Types d'entités de la version 3
+### Types d'entités de la version 4
 
 Les valeurs d'une propriété sont de l'un de ces types :
 
@@ -149,12 +149,13 @@ Les valeurs d'une propriété sont de l'un de ces types :
 | `mirror` | Miroir : renvoie le laser du joueur, des deux côtés, et sa portée repart de zéro. Sa position est son milieu. Il est horizontal sans rotation. | `length` : nombre ≥ 8, défaut `48`, longueur en pixels. |
 | `glass` | Vitre teintée : le laser du joueur la traverse et prend sa couleur. Le joueur et les slimes ne passent pas. Sa position est son milieu. Elle est horizontale sans rotation. | `color` : choix `blue`, `green`, `purple` ou `red`, défaut `red`, couleur que prend le laser.<br>`length` : comme `mirror`. |
 | `mural` | Fresque : un bouton enfoncé tant que les tuiles peignables placées dessous ont ses couleurs. Elle regarde la première rangée de tuiles peignables sous elle, à dix cases au plus. Sa position est le milieu de la case de sa première couleur, à la verticale de la première tuile. | `pattern` : liste d'au moins un choix parmi `neutral`, `blue`, `green`, `purple` et `red`, défaut `["blue"]`, couleurs attendues de gauche à droite. |
+| `facet` | Facette : un hérisson de cristal qui renvoie le laser du joueur le long du piquant de sa couleur, d'où qu'il arrive. Un tir l'arrête. La peinture sur laquelle elle marche change ses déplacements, et rien ne la tue. Sa position est le milieu de la case au-dessus de son sol. | `direction` : comme `slime`.<br>`speed` : nombre ≥ 0, défaut `24`, vitesse en px/s.<br>`dazzle_time` : nombre ≥ 0,05, défaut `0.5`, secondes pendant lesquelles elle reste éblouie, sans marcher, après la fin du tir. |
 
 Le catalogue du jeu, [entity_catalog.tres](../levels/entity_catalog.tres), fait foi pour ces types et leurs propriétés. Un éditeur de niveaux peut y lire la description de chaque propriété, et la valeur par défaut est celle de la scène de l'objet.
 
 ## Liens
 
-Un lien fait commander une entité par une autre. En version 3, un bouton (`floor_switch` ou `wall_switch`) ou une fresque (`mural`) commande des barrières laser (`laser_barrier`) : il les coupe tant qu'il est enfoncé, et la fresque tant que ses tuiles sont justes.
+Un lien fait commander une entité par une autre. En version 4, un bouton (`floor_switch` ou `wall_switch`) ou une fresque (`mural`) commande des barrières laser (`laser_barrier`) : il les coupe tant qu'il est enfoncé, et la fresque tant que ses tuiles sont justes.
 
 | Champ | Type | Obligatoire | Description |
 | --- | --- | --- | --- |
@@ -196,20 +197,21 @@ entities[7] (Teleporter).properties.target_level: unknown level "level_9", see r
 links[3]: a slime cannot command a laser_barrier
 entities[11] (Mural).properties.pattern: 0 items is out of bounds: at least 1
 layers[0].cells[0]: the source 0 has no tile (99, 0)
-format_version: version 4 is newer than this game, which reads up to version 3
+format_version: version 5 is newer than this game, which reads up to version 4
 ```
 
 Un éditeur de niveaux peut appeler `LevelValidator.validate()` sur ce qu'il s'apprête à écrire.
 
 ## Versions
 
-Cette page décrit la version 3 :
+Cette page décrit la version 4 :
 
 | Version | Changement | Migration depuis la version précédente |
 | --- | --- | --- |
 | 1 | Première version | |
 | 2 | Type d'entité `blotter` | Aucune donnée ne change |
 | 3 | Types d'entités `mirror`, `glass` et `mural`, propriété `hold` de `floor_switch` | Aucune donnée ne change |
+| 4 | Type d'entité `facet` | Aucune donnée ne change |
 
 Quand le format change, sa version augmente, et une migration fait passer les fichiers de la version précédente à la nouvelle :
 

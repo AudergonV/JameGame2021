@@ -16,9 +16,13 @@ The **Blotter** drinks the paint of its platform, tile by tile, on a floor or un
 laser of the last colour it drank slides off it, so switch to another one. Burst it before it
 digests and it gives the paint back.
 
-Four **puzzle rooms** use the laser to think: mirrors send it back, tinted glass changes its colour
+Seven **puzzle rooms** use the laser to think: mirrors send it back, tinted glass changes its colour
 and a mural opens the way once the platform below shows its colours. They are not part of the levels
 yet, see [Development](#development) to play them.
+
+Three of them are home to the **Facet**, a small crystal hedgehog, neither friend nor foe. It has one
+quill for each colour, and your laser always leaves through the quill of its colour, wherever it
+comes from. A shot dazzles it and stops it, and the paint moves it like a slime.
 
 ## Running the game
 
@@ -56,8 +60,8 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `components/`: nodes that scenes share, such as `HitFlash`, `Health`, `ContactDamage` and `OneShotEffect`
 - `player/`: the player (movement, controls, animation) and its paint laser
 - `paint/`: the paint tiles, the paintable layer of the levels, the paint types (one resource per
-  colour in `paint/types/`) and their effects on the player and the slimes (`paint/effects/`)
-- `enemies/`: the slime and the Blotter
+  colour in `paint/types/`) and their effects on those who walk on them (`paint/effects/`)
+- `enemies/`: the slime, the Blotter and the Facet
 - `level_objects/`: stands, teleporters, spikes, switches (buttons and murals), laser barriers,
   mirrors, tinted glass, out-of-bounds zone
 - `lighting/`: the lights of the caves: the soft light that objects share (`glow.tscn`), the
@@ -110,7 +114,7 @@ godot --headless --path . --script tools/export_level.gd -- \
     levels/editing/level_1.tscn levels/data/level_1.json
 ```
 
-The puzzle rooms are level files too, `room_1.json` to `room_4.json`. No level leads to them. To
+The puzzle rooms are level files too, `room_1.json` to `room_7.json`. No level leads to them. To
 play them one after the other, run `tools/play_rooms.tscn` with F6 in the editor, or:
 
 ```sh

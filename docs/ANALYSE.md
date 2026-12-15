@@ -53,7 +53,7 @@ Depuis un ajout fait après la phase 8, la peinture agit aussi sur les slimes qu
 | Rouge | Il reste collé au milieu de sa tuile tant qu'elle est rouge. Le toucher blesse toujours. |
 | Violet | Sa gravité s'inverse dès qu'il marche dessus, et il part marcher au plafond. Un slime qui patrouille fait demi-tour devant le violet, comme au bord du vide : il faut l'attirer, ou peindre sous lui. |
 
-Les slimes deviennent donc des outils : un slime collé sur un bouton au sol le garde enfoncé, et les pics et les barrières laser tuent ceux qu'on y attire. Dans les quatre niveaux, aucun bouton au sol n'a été placé pour cela. Une des [salles d'énigmes](#les-salles-dénigmes) repose dessus.
+Les slimes deviennent donc des outils : un slime collé sur un bouton au sol le garde enfoncé, et les pics et les barrières laser tuent ceux qu'on y attire. Dans les quatre niveaux, aucun bouton au sol n'a été placé pour cela. Une des [salles d'énigmes](#les-salles-dénigmes) repose dessus. [La Facette](#la-facette) marche comme le slime, et la peinture a les mêmes effets sur elle, sauf que le bleu ne la fait pas tomber et qu'elle ne se méfie pas du violet.
 
 Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes complètes sont dans le [README](../README.md#controls).
 
@@ -64,8 +64,9 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 | Socle (*Stand*) | Donne un laser et affiche un message de tutoriel | [stand.gd](../level_objects/stand/stand.gd) |
 | Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../enemies/slime/slime.gd) |
 | Buvard (*Blotter*) | Ajouté après la phase 8. Il roule sur une rangée de tuiles peignables, au sol ou au plafond, et boit leur peinture (voir [plus bas](#le-buvard)). Au contact, il inflige 10 dégâts. Il a 180 PV, soit 0,3 s de tir continu. | [blotter.gd](../enemies/blotter/blotter.gd) |
-| Pics (*Spike*) | Mort immédiate (100 dégâts), y compris pour les slimes depuis qu'ils réagissent à la peinture, et pour les buvards | [spike.tscn](../level_objects/spike/spike.tscn), avec une zone [ContactDamage](../components/contact_damage.gd) depuis l'étape 6.5 (`death_object.gd` avant) |
-| Barrière laser | Mort immédiate, y compris pour les slimes et les buvards. Elle est coupée tant que le bouton ou la fresque qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
+| Facette (*Facet*) | Ajoutée pour les énigmes. Un hérisson de cristal, neutre et indestructible, qui renvoie le laser le long du piquant de sa couleur (voir [plus bas](#la-facette)). | [facet.gd](../enemies/facet/facet.gd) |
+| Pics (*Spike*) | Mort immédiate (100 dégâts), y compris pour les slimes depuis qu'ils réagissent à la peinture, et pour les buvards. Une Facette fait demi-tour. | [spike.tscn](../level_objects/spike/spike.tscn), avec une zone [ContactDamage](../components/contact_damage.gd) depuis l'étape 6.5 (`death_object.gd` avant) |
+| Barrière laser | Mort immédiate, y compris pour les slimes et les buvards. Une Facette fait demi-tour. Elle est coupée tant que le bouton ou la fresque qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
 | Bouton au sol | Actif tant que le joueur ou un slime est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4). Avec `hold`, ajouté pour les énigmes, il faut rester dessus ce nombre de secondes avant qu'il s'active, et une jauge le montre. | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
 | Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_switch.gd](../level_objects/switches/wall_switch.gd) (`wall_button.gd` avant l'étape 6.2) |
 | Miroir (*Mirror*) | Ajouté pour les énigmes. Renvoie le laser, des deux côtés. La portée de 300 px repart de zéro. | [mirror.gd](../level_objects/mirror/mirror.gd) |
@@ -100,6 +101,20 @@ Il oblige à repeindre, et à changer de laser pendant un combat :
 
 Il ne subit aucun effet de la peinture et n'enfonce pas les boutons au sol. Boire le rouge libère ce qui y était collé : le joueur tombe du plafond, et un slime repart.
 
+#### La Facette
+
+| Le laser vert entre de côté et sort par le piquant vert |
+| --- |
+| ![Une Facette éblouie par le laser vert, qui repart vers le haut le long de son piquant vert](images/facet.png) |
+
+Elle transforme la couleur en direction. C'est un relais du laser, comme un miroir, mais qui se promène :
+
+- **Elle a un piquant par couleur.** Le laser sort toujours par celui de sa couleur, d'où qu'il arrive : il suffit de la regarder pour savoir où ira le tir. Quand elle va vers la droite, le bleu sort à 20° au-dessus du sol, le vert à 65°, le violet à 115° et le rouge à 160°. La portée de 300 px repart de zéro.
+- **Ses piquants se tournent avec elle.** Quand elle fait demi-tour, le bleu et le rouge échangent leurs directions, le vert et le violet aussi. Au plafond, les quatre pointent vers le bas.
+- **Un tir l'éblouit.** Elle s'arrête tant que le laser la touche, puis repart 0,5 s après. Elle sonne alors d'une note de cristal, plus ou moins aiguë selon la couleur. La ligne de visée la traverse sans l'éblouir : on peut donc préparer son tir pendant qu'elle marche.
+- **La peinture la déplace.** Sur le bleu, elle va trois fois plus vite. Le vert la fait rebondir sur place, le rouge la colle et le violet l'envoie au plafond.
+- **Rien ne la blesse**, et elle ne blesse personne. Elle marche à 24 px/s et fait demi-tour devant les murs, les bords, les vitres, les pics et les barrières allumées. Le joueur et les slimes passent au travers, et elle n'enfonce pas les boutons au sol.
+
 ### 2.3 Les niveaux
 
 | Niveau | Laser obtenu | Contenu | Suite |
@@ -125,7 +140,7 @@ Il ne subit aucun effet de la peinture et n'enfonce pas les boutons au sol. Boir
 
 #### Les salles d'énigmes
 
-Ajoutées après la phase 8. Quatre salles d'un écran où le laser sert à réfléchir. Elles ne sont pas encore placées dans le jeu : aucun niveau n'y mène. Leur ordre et les lasers que chacune donne au départ sont dans [room_sequence.tres](../levels/room_sequence.tres), et [tools/play_rooms.tscn](../tools/play_rooms.tscn) permet d'y jouer (voir le [README](../README.md#development)).
+Ajoutées après la phase 8. Sept salles d'un écran où le laser sert à réfléchir. Elles ne sont pas encore placées dans le jeu : aucun niveau n'y mène. Leur ordre et les lasers que chacune donne au départ sont dans [room_sequence.tres](../levels/room_sequence.tres), et [tools/play_rooms.tscn](../tools/play_rooms.tscn) permet d'y jouer (voir le [README](../README.md#development)).
 
 | 1. Le miroir (laser bleu) | 2. La vitre (bleu, vert) |
 | --- | --- |
@@ -134,10 +149,16 @@ Ajoutées après la phase 8. Quatre salles d'un écran où le laser sert à réf
 | **3. La fresque effacée (bleu, vert, rouge)** | **4. Le slime captif (les quatre)** |
 | ![Un Buvard repu a vidé trois tuiles et le joueur peint la dernière en vert](images/room_3.png) | ![Le laser rouge rebondit sur deux miroirs jusqu'à la tuile du bouton](images/room_4.png) |
 | Trois tuiles doivent redevenir neutres, et seul le Buvard le peut. Il faut le laisser boire, puis peindre les deux autres pendant qu'il digère. | Le bouton demande un poids pendant une seconde. Par les deux miroirs, le rouge y colle le slime. La vitre, elle, change le rouge en vert. |
+| **5. L'éventail (bleu, vert)** | **6. Le chassé-croisé (bleu, vert)** |
+| ![Le laser vert passe par une Facette et monte jusqu'au bouton du plafond](images/room_5.png) | ![Le laser bleu passe par une Facette, traverse une vitre verte et complète la fresque](images/room_6.png) |
+| Le bouton est au fond d'un puits, au plafond. Il faut tirer en vert quand la Facette passe dessous, dans le bon sens. | La fresque demande bleu, puis vert. Chaque tuile ne reçoit la bonne couleur qu'à travers une vitre, donc avec le laser de l'autre : le vert la peint en bleu, et le bleu en vert. |
+| **7. Tête en bas (vert, violet)** | |
+| ![La Facette marche au plafond et renvoie le laser violet derrière le rocher](images/room_7.png) | |
+| La fresque est derrière un rocher. Peindre du violet devant la Facette l'envoie au plafond. De là-haut, ses piquants visent les deux tuiles, chacune dans un sens de marche. | |
 
 Un slime tué ou un Buvard abattu trop tôt rendent une salle insoluble. La touche R et le bouton *Restart level* du menu pause recommencent donc le niveau en cours. Le joueur garde ses lasers. Cela marche aussi dans les quatre niveaux.
 
-Le test de fumée joue la solution de chaque salle. Dans les trois salles à miroirs, il tire aussi dans toutes les directions depuis les endroits où le joueur peut se tenir, pour vérifier qu'aucun tir direct ne contourne la solution.
+Le test de fumée joue la solution de chaque salle. Dans les trois salles à miroirs et les trois salles à Facette, il tire aussi dans toutes les directions depuis les endroits où le joueur peut se tenir, pour vérifier qu'aucun tir direct ne contourne la solution. Dans les salles 6 et 7, une barrière que rien ne coupe garde le joueur à distance : la toucher le ramène au départ.
 
 ### 2.4 Menus
 
@@ -204,7 +225,7 @@ flowchart LR
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter. Depuis l'étape 6.5, les pièges et le slime passent par [contact_damage.gd](../components/contact_damage.gd). |
 | Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:74](../player/player.gd#L74), [laser.gd:47](../player/laser_weapon.gd#L47) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau. Depuis l'étape 6.2, chaque bouton a la liste `targets` de ses barrières ; depuis l'étape 8.4, ce sont les liens (`links`) des fichiers de niveau. | `[connection]` dans les fichiers `Level*.tscn` ; depuis l'étape 8.4, [levels/data/](../levels/data/level_1.json) |
-| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. Depuis l'ajout des énigmes, il appelle d'abord `relay_laser` des miroirs et des vitres qu'il rencontre. | [laser.gd:68-72](../player/laser_weapon.gd#L68-L72) |
+| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. Depuis l'ajout des énigmes, il appelle d'abord `relay_laser` des miroirs, des vitres et des Facettes qu'il rencontre. | [laser.gd:69-73](../player/laser_weapon.gd#L69-L73) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
 
 ### 3.4 La peinture
@@ -215,9 +236,9 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 
 - **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L26) divise la coordonnée x de la tuile dans l'atlas par 3.
 - **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements. `PaintTiles.set_color` fait de même à partir d'une cellule : le Buvard s'en sert pour vider une tuile, et `PaintLayer.splash` pour en repeindre plusieurs.
-- **Viser :** le laser avance par étapes ([`LaserWeapon._trace`](../player/laser_weapon.gd#L129)). À chaque miroir ou vitre, son [LaserRay](../player/laser_ray.gd) change de direction ou de couleur, pour quatre relais au plus : deux miroirs face à face ne bloquent donc pas le jeu. Chaque étape est dessinée par un [LaserLeg](../player/laser_leg.gd). La ligne de visée suit le même chemin, s'arrête là où le tir arrive et a la couleur du laser. Avant, elle était toujours rouge et traversait la roche.
+- **Viser :** le laser avance par étapes ([`LaserWeapon._trace`](../player/laser_weapon.gd#L130)). À chaque miroir, vitre ou Facette, son [LaserRay](../player/laser_ray.gd) change de direction ou de couleur, pour quatre relais au plus : deux miroirs face à face ne bloquent donc pas le jeu. Chaque étape est dessinée par un [LaserLeg](../player/laser_leg.gd). La ligne de visée suit le même chemin, s'arrête là où le tir arrive et a la couleur du laser. Avant, elle était toujours rouge et traversait la roche.
 - **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L215) appelle l'effet (`PaintEffect`) de la peinture touchée.
-- **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
+- **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`. Depuis l'étape 2.1, ils en ont un, et l'ajout de la Facette en crée un quatrième, `Solid` : les tuiles et les vitres, sans les personnages. Elle ne voit que celui-là, et traverse donc tout le monde.
 
 ### 3.5 Physique du joueur
 
@@ -270,6 +291,7 @@ Les lumières renseignent aussi le joueur :
 
 - un slime calme luit en vert, un slime qui poursuit le joueur en rouge ;
 - un Buvard luit de la couleur qu'il a bue, d'autant plus fort qu'il est plein, et la lumière de la peinture s'éteint sous lui ;
+- une Facette luit en blanc, puis de la couleur du laser qui la traverse ;
 - un bouton ou une fresque passe du turquoise au rouge quand il est actif ;
 - un socle s'éteint quand son laser est ramassé ;
 - une barrière coupée n'éclaire plus.
@@ -337,7 +359,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 
 La phase 2 de la roadmap traite ce point.
 
-**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L83-L97) et [slime.gd:95](../enemies/slime/slime.gd#L95). Changer `physics_ticks_per_second` changerait donc le comportement du jeu. L'étape 7.3 les a exprimés par seconde : à 30 et 120 images par seconde, la course sur le bleu et le rebond sur le vert restent à moins de 8 % de leur valeur à 60, alors que le rebond variait avant du simple au double.
+**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L83-L97) et [walker.gd:61](../enemies/walker.gd#L61). Changer `physics_ticks_per_second` changerait donc le comportement du jeu. L'étape 7.3 les a exprimés par seconde : à 30 et 120 images par seconde, la course sur le bleu et le rebond sur le vert restent à moins de 8 % de leur valeur à 60, alors que le rebond variait avant du simple au double.
 
 **F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. L'étape 7.1 a regroupé ces nœuds dans [level_base.tscn](../levels/level_base.tscn), dont les niveaux héritent. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`) ; depuis l'étape 6.5, la zone hors-jeu reprend celui du joueur, et depuis l'étape 7.1, un marqueur `Spawn` le donne au joueur. L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`) ; l'étape 4.3 l'a centralisé dans `levels/level_sequence.tres`. Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`). Depuis l'étape 8.3, [level_builder.gd](../levels/level_builder.gd) peut remplir cette base à partir d'un fichier de niveau.
 
@@ -398,7 +420,7 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. **Corrigé après l'étape 4.2 :** le laser choisi est gardé dans `GameState`, et le joueur du niveau suivant le reprend. La barre de vie suit aussi le nouveau joueur, et le HUD n'affiche plus de laser après un retour au titre. | [laser.gd](../player/laser_weapon.gd) : le HUD n'est mis à jour que dans `change_weapon` |
 | D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. **Corrigé après l'étape 4.2 :** un nouveau message relance le minuteur de la boîte et se tape depuis le début. | [text_box.gd](../ui/hud/text_box.gd) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
-| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. **Corrigé après l'étape 7.4 :** l'export `speed` est remplacé par `patrol_speed` (40) et `chase_speed` (60), que le slime utilise. Aucun niveau ne réglait la vitesse : les niveaux ne changent pas. | [slime.gd:87-91](../enemies/slime/slime.gd#L87-L91) |
+| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. **Corrigé après l'étape 7.4 :** l'export `speed` est remplacé par `patrol_speed` (40) et `chase_speed` (60), que le slime utilise. Aucun niveau ne réglait la vitesse : les niveaux ne changent pas. | [slime.gd:68-72](../enemies/slime/slime.gd#L68-L72) |
 | D5 | On peut mettre le jeu en pause sur l'écran de fin. **Corrigé après l'étape 4.1 :** la pause n'est possible que pendant un niveau joué. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
 | D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. **Sans objet, erreur d'analyse :** chaque scène d'effet se libérait au bout d'1 s, par une piste de son animation qui appelle `queue_free`, et ce dès le projet de 2021. L'étape 6.6 a remplacé ces animations par le composant `OneShotEffect`, et le test automatique vérifie que les effets sont libérés. | [one_shot_effect.gd](../components/one_shot_effect.gd) ; avant l'étape 6.6, l'`AnimationPlayer` de chaque scène de `effects/` |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. **Corrigé après l'étape 6.4 :** le minuteur du composant `Health` s'arrête à la fin de l'invincibilité. | `Player.tscn` ; depuis l'étape 6.4, [health.gd](../components/health.gd) |

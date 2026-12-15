@@ -8,8 +8,8 @@ extends Walker
 ## [member quill_angles]. Where the laser comes from changes nothing, so its look is enough to know
 ## where a shot goes. The quills turn with it when it turns back, and upside down on a ceiling.
 ##
-## The laser dazzles it: it stops walking while it is lit, and [member dazzle_time] after. The paint
-## it walks on changes how it moves, see [Walker].
+## The laser dazzles it: it rings with the note of the color, and stops walking while it is lit and
+## [member dazzle_time] after. The paint it walks on changes how it moves, see [Walker].
 ##
 ## Nothing hurts it, and it hurts no one. It turns back at the walls, the edges, the panes of glass
 ## and the traps. It is only on [constant CollisionLayers.LASER_TARGET] and only sees
@@ -25,6 +25,13 @@ const _CALM_COLOR := Color(0.85, 0.95, 1.0)
 ## Strength of its light, calm then dazzled, and seconds it takes to change.
 const _LIGHT := {false: 0.5, true: 1.3}
 const _LIGHT_FADE := 0.15
+## Pitch of the note of each color: the four of them make a chord.
+const _PITCHES: Dictionary[PaintTiles.PaintColor, float] = {
+	PaintTiles.PaintColor.BLUE: 1.0,
+	PaintTiles.PaintColor.GREEN: 1.25,
+	PaintTiles.PaintColor.PURPLE: 1.5,
+	PaintTiles.PaintColor.RED: 2.0,
+}
 
 ## Walking speed, in px/s.
 @export var speed := 24.0
@@ -48,8 +55,8 @@ var _dazzle_left := 0.0
 @onready var _quills: Sprite2D = $Quills
 @onready var _sprite: AnimatedSprite2D = $Sprite
 @onready var _light: Glow = $Light
+@onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
-@onready var _wall_cast: RayCast2D = $WallCast
 @onready var _floor_cast: RayCast2D = $FloorCast
 
 
@@ -79,6 +86,8 @@ func relay_laser(ray: LaserRay, _normal: Vector2) -> void:
 	_dazzle_left = dazzle_time
 	if color != dazzled_by:
 		_show_laser(color)
+		_audio.pitch_scale = _PITCHES[color]
+		_audio.play()
 
 
 ## Trap target, see [constant ContactDamage.TRAP_METHOD]: it turns back.
@@ -113,10 +122,9 @@ func _is_grounded() -> bool:
 
 ## Turns back at a wall or a pane of glass, and at the edge of its floor, however fast it goes.
 func _look_ahead() -> void:
-	_wall_cast.force_raycast_update()
 	_floor_cast.force_raycast_update()
 	var blocked := is_on_wall() and get_wall_normal().x * direction.x < 0.0
-	if blocked or _wall_cast.is_colliding() or not _floor_cast.is_colliding():
+	if blocked or not _floor_cast.is_colliding():
 		_turn_back()
 
 
@@ -125,11 +133,10 @@ func _turn_back() -> void:
 	_face()
 
 
-## Turns its picture and its eyes to its direction.
+## Turns its picture, and its eye for the edges, to its direction.
 func _face() -> void:
 	_quills.flip_h = direction.x < 0.0
 	_sprite.flip_h = direction.x < 0.0
-	_wall_cast.target_position.x = absf(_wall_cast.target_position.x) * direction.x
 	_floor_cast.position.x = absf(_floor_cast.position.x) * direction.x
 
 

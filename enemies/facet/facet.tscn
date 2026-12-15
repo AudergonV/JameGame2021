@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bbxmn7yfgrqax" path="res://enemies/facet/facet.gd" id="script"]
 [ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
 [ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
+[ext_resource type="AudioStream" uid="uid://clejjuqnmc6qj" path="res://assets/sounds/facet_note.wav" id="note"]
 [ext_resource type="Texture2D" uid="uid://b88snk32apscs" path="res://assets/sprites/mobs/facet/facet_quills.png" id="quills"]
 [ext_resource type="Texture2D" uid="uid://cc6wyejduu5tq" path="res://assets/sprites/mobs/facet/facet_walk_1.png" id="walk_1"]
 [ext_resource type="Texture2D" uid="uid://btx6qivaxh6qn" path="res://assets/sprites/mobs/facet/facet_walk_2.png" id="walk_2"]
@@ -83,14 +84,14 @@ halo = 0.2
 pulse = 0.2
 pulse_time = 2.6
 
+[node name="Audio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("note")
+volume_db = -6.0
+bus = "SFX"
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, 0.5)
 shape = SubResource("RectangleShape2D_body")
-
-[node name="WallCast" type="RayCast2D" parent="."]
-enabled = false
-target_position = Vector2(9.5, 0)
-collision_mask = 8
 
 [node name="FloorCast" type="RayCast2D" parent="."]
 position = Vector2(6, 0)

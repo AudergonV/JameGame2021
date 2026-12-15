@@ -155,7 +155,7 @@ func _run() -> void:
 	get_tree().quit()
 
 
-## The four puzzle rooms, each with the shot that solves it, or with the last one.
+## The seven puzzle rooms, each with the shot that solves it, or with the last one.
 func _rooms() -> void:
 	var game_sequence := SceneRouter.level_sequence
 	SceneRouter.level_sequence = load("res://levels/room_sequence.tres")
@@ -185,7 +185,40 @@ func _rooms() -> void:
 		await _frames(1)
 	await _room_shot("room_4", 124.0, PaintTiles.PaintColor.RED, Vector2(406.0, -126.0))
 
+	# Green up to the button, then a close-up on the Facet that sends it there.
+	await _load_level(&"room_5")
+	var facet := _place_facet(Vector2(272.0, 152.0), Vector2.RIGHT)
+	await _room_shot("room_5", 190.0, PaintTiles.PaintColor.GREEN, facet.global_position)
+	_look_at(facet.global_position + Vector2(0, -20), 4.0)
+	await _frames(10)
+	await _shot("facet", Rect2i(SCREEN / 4, SCREEN / 2))
+
+	# Blue through the green glass, once the other tile is right.
+	await _load_level(&"room_6")
+	_paint(_row(5, 19, 19), PaintTiles.PaintColor.BLUE)
+	facet = _place_facet(Vector2(173.0, 152.0), Vector2.RIGHT)
+	await _room_shot("room_6", 120.0, PaintTiles.PaintColor.BLUE, facet.global_position)
+
+	# Purple behind the rock, from the ceiling, once the other tile is right.
+	await _load_level(&"room_7")
+	_paint(_row(10, 11, 11), PaintTiles.PaintColor.PURPLE)
+	_paint(_row(10, 20, 20), PaintTiles.PaintColor.GREEN)
+	facet = _place_facet(Vector2(280.0, 24.0), Vector2.LEFT)
+	await _room_shot("room_7", 119.0, PaintTiles.PaintColor.PURPLE, facet.global_position)
+
 	SceneRouter.level_sequence = game_sequence
+
+
+## Puts the Facet of the room at [param where], on its ceiling if it is high, looking to
+## [param side].
+func _place_facet(where: Vector2, side: Vector2) -> Facet:
+	var facet: Facet = _level().get_node("Facet")
+	facet.global_position = where
+	if where.y < 88.0:
+		facet.reverse_gravity()
+	if facet.direction != side:
+		facet.on_trap_hit()
+	return facet
 
 
 ## Saves the room with the player at [param x], who shoots the laser [param color] toward

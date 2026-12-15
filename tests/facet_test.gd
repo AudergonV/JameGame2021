@@ -43,6 +43,7 @@ func run(test: Node) -> void:
 	await _check_quills()
 	await _check_dazzle()
 	await _check_light()
+	await _check_notes()
 	await _check_glass()
 	await _check_two_facets()
 	await _check_paint()
@@ -143,6 +144,33 @@ func _check_light() -> void:
 	_test.check(
 		light.color == PaintPalette.get_type(RED).glow_color and light.strength > calm,
 		"Facet: its light takes the color of the laser"
+	)
+	_clear()
+
+
+## A shot makes it ring once, with the note of its color. The aim line does not.
+func _check_notes() -> void:
+	_build()
+	_player.position = Vector2(-100.0, -16.0)
+	var audio: AudioStreamPlayer2D = _facet.get_node(^"Audio")
+	await _frames(20)
+	await _aim_at_facet(false)
+	var silent := not audio.playing
+	var pitches := []
+	for color: PaintTiles.PaintColor in ANGLES:
+		GameState.select_laser(color)
+		for i in 3:
+			await _aim_at_facet(true)
+		if audio.playing and audio.pitch_scale not in pitches:
+			pitches.append(audio.pitch_scale)
+		# The same shot goes on: no other note.
+		audio.stop()
+		for i in 3:
+			await _aim_at_facet(true)
+		silent = silent and not audio.playing
+	_test.check(
+		silent and pitches.size() == ANGLES.size() and audio.bus == &"SFX",
+		"Facet: one note for each color %s, and only one for each shot" % [pitches]
 	)
 	_clear()
 
