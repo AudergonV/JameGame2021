@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://bg7cegc4cjgo7"]
+
+[ext_resource type="Script" uid="uid://iwbg7h80dy6n" path="res://level_objects/switches/mural.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b33ttpy5nt43q" path="res://assets/sprites/obj/Mural.png" id="2"]
+[ext_resource type="AudioStream" uid="uid://c8jfuuihfaqi4" path="res://assets/sounds/220166__gameaudio__button-confirm-spacey(1).wav" id="3"]
+[ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
+[ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
+
+[node name="Mural" type="Node2D"]
+z_index = -1
+material = ExtResource("bright")
+script = ExtResource("1")
+time = 0.05
+color_off = Color(0.8, 0.8, 0.8, 1)
+color_on = Color(1.15, 1.15, 1.15, 1)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+show_behind_parent = true
+material = ExtResource("bright")
+position = Vector2(0, -1.5)
+texture = ExtResource("2")
+
+[node name="Light" parent="." instance=ExtResource("glow")]
+strength = 0.6
+radius = 40.0
+halo = 0.2
+
+[node name="Timer" type="Timer" parent="."]
+one_shot = true
+
+[node name="Audio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3")
+bus = "SFX"
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

@@ -3,7 +3,7 @@ extends Node
 ## through the levels and menus.
 
 ## Seconds of the game after which the test gives up.
-const TIMEOUT := 300.0
+const TIMEOUT := 900.0
 const LEVEL_BASE_PATH := "res://levels/level_base.tscn"
 
 var main: Node
@@ -165,6 +165,12 @@ func _run() -> void:
 	add_child(relays)
 	await relays.run(self)
 	relays.queue_free()
+
+	# The mural, and the floor switches that must be held.
+	var switches: Node2D = load("res://tests/switches_test.gd").new()
+	add_child(switches)
+	await switches.run(self)
+	switches.queue_free()
 
 	# The lights of the levels, of the paint and of the objects.
 	var lighting: Node2D = load("res://tests/lighting_test.gd").new()

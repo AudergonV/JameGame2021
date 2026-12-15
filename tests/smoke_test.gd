@@ -6,7 +6,7 @@ extends SceneTree
 ## godot --headless --fixed-fps 60 --path . --script tests/smoke_test.gd
 ## [/codeblock]
 ## With [code]--fixed-fps 60[/code], the frames follow each other without waiting: the test takes
-## a few seconds. Without it, the test runs in real time, for more than two minutes.
+## a few seconds. Without it, the test runs in real time, for several minutes.
 ## Prints one "CHECK ok" or "CHECK FAIL" line per check and exits with code 1 if any check
 ## fails (or if the test does not finish in time).
 ##

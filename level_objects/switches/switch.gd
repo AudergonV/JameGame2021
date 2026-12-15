@@ -3,7 +3,8 @@ extends Node2D
 ## Switch of a level: commands its [member targets], such as laser barriers. It stays on for
 ## [member time] seconds after what turned it on left it.
 ##
-## [FloorSwitch] and [WallSwitch] only add what turns them on, and call [method _turn_on].
+## [FloorSwitch], [WallSwitch] and [Mural] only add what turns them on, and call
+## [method _turn_on].
 ## The scene of a switch has a [code]Sprite[/code], a [code]Timer[/code] whose
 ## [code]timeout[/code] is connected to [method _on_timer_timeout], an [code]Audio[/code] player
 ## and a [Glow] named [code]Light[/code].
