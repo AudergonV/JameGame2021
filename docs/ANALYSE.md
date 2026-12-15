@@ -63,14 +63,15 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 | --- | --- | --- |
 | Socle (*Stand*) | Donne un laser et affiche un message de tutoriel | [stand.gd](../level_objects/stand/stand.gd) |
 | Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../enemies/slime/slime.gd) |
-| Pics (*Spike*) | Mort immédiate (100 dégâts), y compris pour les slimes depuis qu'ils réagissent à la peinture | [spike.tscn](../level_objects/spike/spike.tscn), avec une zone [ContactDamage](../components/contact_damage.gd) depuis l'étape 6.5 (`death_object.gd` avant) |
-| Barrière laser | Mort immédiate, y compris pour les slimes. Elle est coupée tant que le bouton qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
+| Buvard (*Blotter*) | Ajouté après la phase 8. Il roule sur une rangée de tuiles peignables, au sol ou au plafond, et boit leur peinture (voir [plus bas](#le-buvard)). Au contact, il inflige 10 dégâts. Il a 180 PV, soit 0,3 s de tir continu. | [blotter.gd](../enemies/blotter/blotter.gd) |
+| Pics (*Spike*) | Mort immédiate (100 dégâts), y compris pour les slimes depuis qu'ils réagissent à la peinture, et pour les buvards | [spike.tscn](../level_objects/spike/spike.tscn), avec une zone [ContactDamage](../components/contact_damage.gd) depuis l'étape 6.5 (`death_object.gd` avant) |
+| Barrière laser | Mort immédiate, y compris pour les slimes et les buvards. Elle est coupée tant que le bouton qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
 | Bouton au sol | Actif tant que le joueur ou un slime est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
 | Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_switch.gd](../level_objects/switches/wall_switch.gd) (`wall_button.gd` avant l'étape 6.2) |
 | Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.tscn](../level_objects/out_of_zone/out_of_zone.tscn), une zone `ContactDamage` depuis l'étape 6.5 (`out_of_zone.gd` avant) |
 | Téléporteur | Joue une animation, puis charge le niveau suivant. Depuis l'animation de téléportation ajoutée après la phase 8, le joueur s'arrête et glisse au centre du socle. Une colonne de lumière monte avec des étincelles, et le joueur s'y efface en 0,75 s : il brille, puis s'amincit en un trait. Pendant ce temps, il n'obéit plus aux commandes et ne subit aucun dégât. | [teleporter.gd](../level_objects/teleporter/teleporter.gd), [Player.teleport_from](../player/player.gd#L171) |
 
-Le joueur a 100 PV, affichés en haut à gauche. À 0, il clignote puis réapparaît au point de départ du niveau avec 100 PV. Il n'y a pas de *game over*, et la peinture posée reste en place.
+Le joueur a 100 PV, affichés en haut à gauche. À 0, il clignote puis réapparaît au point de départ du niveau avec 100 PV. Il n'y a pas de *game over*, et la peinture posée reste en place, sauf celle que boit un Buvard.
 
 | Ramassage du laser bleu : HUD et message | Slimes et leur barre de vie |
 | --- | --- |
@@ -80,14 +81,30 @@ Le joueur a 100 PV, affichés en haut à gauche. À 0, il clignote puis réappar
 | --- | --- |
 | ![Barrières laser et pics du niveau 4](images/traps.png) | ![Puits barré par trois lasers horizontaux](images/wall_button.png) |
 
+#### Le Buvard
+
+| Un Buvard du niveau 2 boit sa troisième tuile |
+| --- |
+| ![Un Buvard presque plein de peinture bleue sur une plateforme dont trois tuiles sont redevenues neutres](images/blotter.png) |
+
+Il oblige à repeindre, et à changer de laser pendant un combat :
+
+- **Il dort** tant que le joueur est à plus de 160 px. Il ne peut donc pas vider un niveau avant l'arrivée du joueur.
+- **Il boit** la tuile peinte la plus proche en 0,6 s, et elle redevient neutre. Il roule à 24 px/s d'une tuile à l'autre, sans jamais quitter sa rangée. Il laisse les couleurs dont le joueur n'a pas encore le laser : tout ce qu'il efface peut être repeint.
+- **Il est repu** après trois tuiles, et s'arrête 4 s pour digérer. Cette peinture est alors perdue.
+- **Le laser de la dernière couleur bue glisse sur lui.** Les autres le blessent. Blanc, il les craint tous.
+- **En éclatant**, il rend les tuiles qu'il n'a pas digérées, dans la dernière couleur bue. Il repeint les plus proches qui n'ont pas déjà cette couleur.
+
+Il ne subit aucun effet de la peinture et n'enfonce pas les boutons au sol. Boire le rouge libère ce qui y était collé : le joueur tombe du plafond, et un slime repart.
+
 ### 2.3 Les niveaux
 
 | Niveau | Laser obtenu | Contenu | Suite |
 | --- | --- | --- | --- |
 | 1 | Bleu | 5 slimes, 1 pic, 1 barrière verticale et son bouton au sol | Niveau 2 |
-| 2 | Vert | 4 slimes, 3 barrières horizontales et un bouton mural | Niveau 3 |
-| 3 | Rouge | 2 slimes, 12 pics, 2 barrières horizontales et 2 boutons muraux | Niveau 4 |
-| 4 | Violet | 3 slimes, 34 pics, 3 barrières (2 verticales, 1 inclinée) et 2 boutons au sol | Écran de fin |
+| 2 | Vert | 4 slimes, 1 buvard, 3 barrières horizontales et un bouton mural | Niveau 3 |
+| 3 | Rouge | 2 slimes, 2 buvards (dont 1 au plafond), 12 pics, 2 barrières horizontales et 2 boutons muraux | Niveau 4 |
+| 4 | Violet | 3 slimes, 1 buvard, 34 pics, 3 barrières (2 verticales, 1 inclinée) et 2 boutons au sol | Écran de fin |
 | 5 | aucun | Prototype : 29 pics, pas de téléporteur. Aucun niveau n'y mène. | aucune |
 | 6 | aucun | Prototype presque vide. Aucun niveau n'y mène. | Écran de fin |
 
@@ -177,7 +194,7 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 ![Atlas des tuiles peignables : neutre, bleu, vert, violet, rouge](images/paint_atlas.png)
 
 - **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L26) divise la coordonnée x de la tuile dans l'atlas par 3.
-- **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
+- **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements. `PaintTiles.set_color` fait de même à partir d'une cellule : le Buvard s'en sert pour vider une tuile, et `PaintLayer.splash` pour en repeindre plusieurs.
 - **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L215) appelle l'effet (`PaintEffect`) de la peinture touchée.
 - **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
 
@@ -225,11 +242,13 @@ Les shaders sont dans `assets/shaders/` :
 - [tiles.gdshader](../assets/shaders/tiles.gdshader) donne du relief à la roche et fait briller la peinture, les cristaux et les champignons malgré la pénombre ;
 - [background.gdshader](../assets/shaders/background.gdshader), [mist.gdshader](../assets/shaders/mist.gdshader) et [light_shafts.gdshader](../assets/shaders/light_shafts.gdshader) habillent le fond : brume selon la profondeur, nappes qui dérivent, rayons de lumière ;
 - [beam.gdshader](../assets/shaders/beam.gdshader) dessine le laser du joueur et les barrières : cœur blanc, bords colorés, pulsations ;
+- [blotter.gdshader](../assets/shaders/blotter.gdshader) remplit le papier du Buvard, de bas en haut, avec la couleur qu'il a bue. Ses onze images servent ainsi aux quatre couleurs ;
 - [post_process.gdshader](../assets/shaders/post_process.gdshader) applique la retouche finale.
 
 Les lumières renseignent aussi le joueur :
 
 - un slime calme luit en vert, un slime qui poursuit le joueur en rouge ;
+- un Buvard luit de la couleur qu'il a bue, d'autant plus fort qu'il est plein, et la lumière de la peinture s'éteint sous lui ;
 - un bouton passe du turquoise au rouge quand il est actif ;
 - un socle s'éteint quand son laser est ramassé ;
 - une barrière coupée n'éclaire plus.

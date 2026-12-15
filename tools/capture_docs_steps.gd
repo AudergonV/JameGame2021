@@ -112,8 +112,17 @@ func _run() -> void:
 	await _frames(10)
 	await _shot("traps")
 
-	# Laser barriers of level 2 and their wall button.
+	# Close-up on the Blotter of level 2, which drinks its third tile.
 	await _load_level(&"level_2")
+	var blotter: Blotter = _level().get_node("Blotter")
+	_player().global_position = _cell_top(Vector2i(30, -2)) - Vector2(0, 16)
+	_look_at(blotter.global_position + Vector2(-24, -16), 4.0)
+	while blotter.drunk < 2:
+		await _frames(1)
+	await _frames(60)
+	await _shot("blotter", Rect2i(SCREEN / 4, SCREEN / 2))
+
+	# Laser barriers of level 2 and their wall button.
 	_look_at(Vector2(1300, -80))
 	await _frames(10)
 	await _shot("wall_button")

@@ -57,12 +57,21 @@ func _check_sleep() -> void:
 	await _frames(60)
 	var asleep := _blotter._state == Blotter.State.SLEEP and _painted().size() == 2 * PLATFORM
 	_player.position.x = 150.0
-	await _frames(DRINK_FRAMES + 5)
+	await _frames(10)
+	var audio: AudioStreamPlayer2D = _blotter.get_node("Audio")
+	var heard := audio.playing
+	await _frames(DRINK_FRAMES - 5)
 	var awake := _blotter.drunk == 1
 	_player.position.x = 220.0
 	await _frames(DRINK_FRAMES + 60)
 	_test.check(
-		asleep and awake and _blotter._state == Blotter.State.SLEEP and _blotter.drunk <= 2,
+		(
+			asleep
+			and heard
+			and awake
+			and _blotter._state == Blotter.State.SLEEP
+			and _blotter.drunk <= 2
+		),
 		"blotter: sleeps while the player is far"
 	)
 	_clear()

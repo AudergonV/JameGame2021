@@ -78,6 +78,7 @@ var _slipping := false
 @onready var _slip: GPUParticles2D = $Slip
 @onready var _snore: GPUParticles2D = $Snore
 @onready var _life_bar: TextureProgressBar = $LifeBar
+@onready var _audio: AudioStreamPlayer2D = $Audio
 @onready var _layer: PaintLayer = get_tree().get_first_node_in_group(PaintTiles.GROUP)
 
 
@@ -140,6 +141,8 @@ func _enter(state: State) -> void:
 	_snore.emitting = state == State.SLEEP
 	if state == State.DRINK:
 		_time_left = drink_time
+		_audio.pitch_scale = randf_range(0.85, 1.2)
+		_audio.play()
 	elif state == State.FULL:
 		_time_left = digest_time
 	_update_light()

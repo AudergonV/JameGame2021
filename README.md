@@ -12,6 +12,10 @@ The paint also works on the slimes that walk on it. Blue sends them off the edge
 bounce on the spot, red sticks them to the floor and purple sends them to the ceiling. Spikes and
 laser barriers kill them, and a slime stuck on a floor button keeps it pressed.
 
+The **Blotter** drinks the paint of its platform, tile by tile, on a floor or under a ceiling. The
+laser of the last colour it drank slides off it, so switch to another one. Burst it before it
+digests and it gives the paint back.
+
 ## Running the game
 
 The game was first made with Godot 3.3 Mono (C#). It now runs on **Godot 4.8 (standard build, no .NET)** with GDScript only.
@@ -48,7 +52,7 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `player/`: the player (movement, controls, animation) and its paint laser
 - `paint/`: the paint tiles, the paintable layer of the levels, the paint types (one resource per
   colour in `paint/types/`) and their effects on the player and the slimes (`paint/effects/`)
-- `enemies/`: the slime
+- `enemies/`: the slime and the Blotter
 - `level_objects/`: stands, teleporters, spikes, switches (buttons), laser barriers,
   out-of-bounds zone
 - `lighting/`: the lights of the caves: the soft light that objects share (`glow.tscn`), the

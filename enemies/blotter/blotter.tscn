@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://dy3f01tt5rn07" path="res://components/contact_damage.gd" id="contact_damage"]
 [ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
 [ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
+[ext_resource type="AudioStream" uid="uid://d0ddacngnom1j" path="res://assets/sounds/blotter_drink.wav" id="drink_sound"]
 [ext_resource type="Texture2D" uid="uid://dt6rqw8pcynhc" path="res://assets/sprites/ui/LifeBarProgress.png" id="bar_progress"]
 [ext_resource type="Texture2D" uid="uid://c4uhegn24lt3a" path="res://assets/sprites/ui/LifeBarUnder.png" id="bar_under"]
 [ext_resource type="Texture2D" uid="uid://3k3kx47343o8" path="res://assets/sprites/mobs/blotter/blotter_sleep_1.png" id="sleep_1"]
@@ -181,6 +182,11 @@ offset_bottom = -9.0
 texture_under = ExtResource("bar_under")
 texture_progress = ExtResource("bar_progress")
 tint_progress = Color(0, 1, 0.623529, 1)
+
+[node name="Audio" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("drink_sound")
+volume_db = -9.0
+bus = "SFX"
 
 [node name="ContactArea" type="Area2D" parent="."]
 script = ExtResource("contact_damage")
