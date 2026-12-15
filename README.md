@@ -65,10 +65,10 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 ## Development
 
 Run the smoke test, which loads every scene and plays through the levels and menus. It exits
-with code 1 if a check fails:
+with code 1 if a check fails. With `--fixed-fps 60`, it takes a few seconds instead of minutes:
 
 ```sh
-godot --headless --path . --script tests/smoke_test.gd
+godot --headless --fixed-fps 60 --path . --script tests/smoke_test.gd
 ```
 
 Check the GDScript style with [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) 4.x

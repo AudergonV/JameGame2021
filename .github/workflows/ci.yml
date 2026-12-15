@@ -51,5 +51,5 @@ jobs:
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/import.log"
       - name: Run the smoke test
         run: |
-          "$GODOT" --headless --path . --script tests/smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+          "$GODOT" --headless --fixed-fps 60 --path . --script tests/smoke_test.gd 2>&1 | tee "$RUNNER_TEMP/smoke.log"
           ! grep -q "SCRIPT ERROR" "$RUNNER_TEMP/smoke.log"

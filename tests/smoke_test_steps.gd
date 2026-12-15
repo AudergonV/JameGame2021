@@ -2,8 +2,8 @@ extends Node
 ## Steps of the smoke test, started by tests/smoke_test.gd: loads every scene, then plays
 ## through the levels and menus.
 
-## Seconds after which the test gives up.
-const TIMEOUT := 120.0
+## Seconds of the game after which the test gives up.
+const TIMEOUT := 300.0
 const LEVEL_BASE_PATH := "res://levels/level_base.tscn"
 
 var main: Node
