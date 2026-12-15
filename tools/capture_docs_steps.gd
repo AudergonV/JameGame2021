@@ -60,7 +60,12 @@ func _run() -> void:
 	# Picking up the blue laser: HUD and tutorial message.
 	_player().global_position = _level().get_node("Stand").global_position + Vector2(0, -8)
 	await _frames(100)
+	# The player aims at the mouse, wherever it is: aim at the right instead.
+	_player().set_physics_process(false)
+	_player().weapon.rotation = -0.26
+	await _frames(2)
 	await _shot("pickup")
+	_player().set_physics_process(true)
 
 	# The four paints on the floor of level 1, the red one being painted by the laser.
 	_unlock_all_lasers()
@@ -144,8 +149,58 @@ func _run() -> void:
 	await _frames(60)
 	await _shot("level_end")
 
+	await _rooms()
+
 	await _paint_atlas()
 	get_tree().quit()
+
+
+## The four puzzle rooms, each with the shot that solves it, or with the last one.
+func _rooms() -> void:
+	var game_sequence := SceneRouter.level_sequence
+	SceneRouter.level_sequence = load("res://levels/room_sequence.tres")
+
+	# Under the pillar to the mirror, then back up to the button.
+	await _load_level(&"room_1")
+	await _room_shot("room_1", 110.0, PaintTiles.PaintColor.BLUE, Vector2(505.5, 60.0))
+
+	# Green by the ceiling, once the two other tiles are right.
+	await _load_level(&"room_2")
+	_paint(_row(10, 16, 16), PaintTiles.PaintColor.BLUE)
+	_paint(_row(10, 17, 17), PaintTiles.PaintColor.RED)
+	await _room_shot("room_2", 140.0, PaintTiles.PaintColor.GREEN, Vector2(296.0, -126.0))
+
+	# Green beside the Blotter, which digests.
+	await _load_level(&"room_3")
+	_player().global_position.x = 126.0
+	var blotter: Blotter = _level().get_node("Blotter")
+	while blotter.drunk < blotter.capacity:
+		await _frames(1)
+	await _room_shot("room_3", 126.0, PaintTiles.PaintColor.GREEN, Vector2(296.0, 160.0))
+
+	# Red by both mirrors, while the slime is away.
+	await _load_level(&"room_4")
+	var slime: Slime = _level().get_node("Slime")
+	while slime.global_position.x > 240.0:
+		await _frames(1)
+	await _room_shot("room_4", 124.0, PaintTiles.PaintColor.RED, Vector2(406.0, -126.0))
+
+	SceneRouter.level_sequence = game_sequence
+
+
+## Saves the room with the player at [param x], who shoots the laser [param color] toward
+## [param aim].
+func _room_shot(file_name: String, x: float, color: PaintTiles.PaintColor, aim: Vector2) -> void:
+	var player := _player()
+	player.set_physics_process(false)
+	player.global_position.x = x
+	player.weapon.change_weapon(color)
+	_look_at(Vector2(224.0, 88.0))
+	await _frames(2)
+	player.weapon.rotation = player.weapon.global_position.angle_to_point(aim)
+	player.weapon.toggle_casting(true)
+	await _frames(20)
+	await _shot(file_name, Rect2i(160, 120, 960, 480))
 
 
 func _frames(count: int) -> void:

@@ -1,11 +1,13 @@
 extends Node
 ## Tests of the puzzle rooms of levels/room_sequence.tres, started by tests/smoke_test_steps.gd.
 ##
-## Each room is played to its teleporter by its solution, with the keys of the game. Then shots in
-## every direction, from everywhere the player can be, look for a way around the solution.
+## Each room is played to its teleporter by its solution, with the keys of the game. In the rooms
+## with a mirror, shots in every direction, from everywhere the player can be, then look for a way
+## around the solution.
 
 const ROOMS := preload("res://levels/room_sequence.tres")
 const TITLE_MENU := preload("res://ui/menus/title_screen.tscn")
+const PAUSE_MENU := preload("res://ui/menus/pause.tscn")
 const LightingTest := preload("res://tests/lighting_test.gd")
 const TILE := 16.0
 ## Row of the paint tiles of the rooms, and height of their floor.
@@ -64,9 +66,10 @@ func run(test: Node) -> void:
 	add_child(menus)
 	var game_sequence := SceneRouter.level_sequence
 	SceneRouter.level_sequence = ROOMS
-	SceneRouter.attach(_levels, menus, TITLE_MENU)
+	SceneRouter.attach(_levels, menus, TITLE_MENU, PAUSE_MENU)
 	_check_sequence(game_sequence)
 	await _check_solutions(menus)
+	await _check_restart(menus)
 	await _check_patient_slime()
 	await _check_shots()
 	await _check_walls()
@@ -156,6 +159,55 @@ func _solve_room_4() -> bool:
 		and await _wait(_is_open)
 		and await _leave(36.0)
 	)
+
+
+## The restart key, or the button of the pause menu, gives back a room that cannot be solved
+## anymore. The player keeps its lasers.
+func _check_restart(menus: CanvasLayer) -> void:
+	await _press(InputActions.RESTART)
+	_test.check(
+		SceneRouter.current_level() == null and menus.get_child_count() == 1,
+		"no restart on the title screen"
+	)
+	SceneRouter.clear_menu()
+	SceneRouter.load_level(&"room_3")
+	GameState.unlock_laser(PURPLE)
+	for by_key: bool in [true, false]:
+		await _enter()
+		var spoiled := _level
+		_player.weapon.change_weapon(PURPLE)
+		_player.health.take_damage(20)
+		(_level.get_node("Blotter") as Blotter).on_trap_hit()
+		PaintTiles.set_color(_paint_layer(), Vector2i(14, ROW), BLUE)
+		await _go_to(130.0)
+		if by_key:
+			await _press(InputActions.RESTART)
+		else:
+			SceneRouter.set_paused(true)
+			await get_tree().process_frame
+			await _press(InputActions.RESTART)
+			_test.check(SceneRouter.current_level() == spoiled, "no restart key in the pause menu")
+			menus.get_node("Pause/VBoxContainer/RestartButton").pressed.emit()
+			await get_tree().process_frame
+		_level = SceneRouter.current_level()
+		_player = _level.get_node("Player")
+		var paint := range(14, 19).map(_get_paint)
+		_test.check(
+			(
+				not is_instance_valid(spoiled)
+				and SceneRouter.current_level_id() == &"room_3"
+				and _level.has_node("Blotter")
+				and paint == [RED, RED, RED, RED, RED]
+				and _player.position.distance_to(_level.get_node("Spawn").position) < 1.0
+				and _player.health.life == 100
+				and GameState.player_life == 100
+				and GameState.is_laser_unlocked(PURPLE)
+				and GameState.selected_laser == PURPLE
+				and menus.get_child_count() == 0
+				and not get_tree().paused
+			),
+			"room started again by the %s, with the lasers kept" % ("key" if by_key else "menu")
+		)
 
 
 ## Room 4 is solved wherever the slime is when the player comes. It stays closed without paint, and
@@ -405,6 +457,16 @@ func _is_open() -> bool:
 ## Whether the player left the room [param id] for the next one.
 func _left(id: StringName) -> bool:
 	return SceneRouter.current_level_id() == ROOMS.next_id(id)
+
+
+## Presses the key of [param action] at the start of a frame, before SceneRouter reads it.
+func _press(action: StringName) -> void:
+	await get_tree().process_frame
+	Input.action_press(action)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release(action)
+	await get_tree().process_frame
 
 
 func _release() -> void:

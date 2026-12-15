@@ -12,6 +12,10 @@ func _on_resume_button_pressed() -> void:
 	SceneRouter.set_paused(false)
 
 
+func _on_restart_button_pressed() -> void:
+	SceneRouter.restart_level()
+
+
 func _on_settings_button_pressed() -> void:
 	SceneRouter.load_menu(settings_menu)
 

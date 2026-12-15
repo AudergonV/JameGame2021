@@ -15,3 +15,5 @@ const FIRE := &"fire"
 const SECONDARY := &"secondary"
 ## Opens and closes the pause menu.
 const PAUSE := &"pause"
+## Starts the current level again.
+const RESTART := &"restart"

@@ -16,6 +16,10 @@ The **Blotter** drinks the paint of its platform, tile by tile, on a floor or un
 laser of the last colour it drank slides off it, so switch to another one. Burst it before it
 digests and it gives the paint back.
 
+Four **puzzle rooms** use the laser to think: mirrors send it back, tinted glass changes its colour
+and a mural opens the way once the platform below shows its colours. They are not part of the levels
+yet, see [Development](#development) to play them.
+
 ## Running the game
 
 The game was first made with Godot 3.3 Mono (C#). It now runs on **Godot 4.8 (standard build, no .NET)** with GDScript only.
@@ -38,6 +42,7 @@ Keys are read by physical position, so they also work on AZERTY keyboards (Q/Z/S
 | Drop / jump when gravity is reversed | S |
 | Shoot paint | Left mouse button |
 | Change paint colour | Right mouse button |
+| Restart the level, with the lasers kept | R |
 | Pause | Esc |
 
 ## Project layout
@@ -53,15 +58,15 @@ Each scene sits next to its script, grouped by feature. File names are in snake_
 - `paint/`: the paint tiles, the paintable layer of the levels, the paint types (one resource per
   colour in `paint/types/`) and their effects on the player and the slimes (`paint/effects/`)
 - `enemies/`: the slime and the Blotter
-- `level_objects/`: stands, teleporters, spikes, switches (buttons), laser barriers,
-  out-of-bounds zone
+- `level_objects/`: stands, teleporters, spikes, switches (buttons and murals), laser barriers,
+  mirrors, tinted glass, out-of-bounds zone
 - `lighting/`: the lights of the caves: the soft light that objects share (`glow.tscn`), the
   light of the paint, the shadows of the rock, the ambience of a level and the post-process
 - `effects/`: particles and one-shot sounds
 - `levels/`: the level files (`data/`, format in `docs/LEVEL_FORMAT.md`), the base scene that
   the builder (`level_builder.gd`) fills with them (`level_base.tscn`), the catalog of what a
   level file can hold (`entity_catalog.tres`), the order of the levels (`level_sequence.tres`),
-  the end screen and the shared background
+  the puzzle rooms (`room_sequence.tres`), the end screen and the shared background
 - `ui/`: HUD, menus and themes
 - `assets/`: sprites, sounds, music, fonts, tile set and shaders, sorted by type
 - `tests/`: automated tests
@@ -104,6 +109,17 @@ godot --headless --path . --script tools/import_level.gd -- \
 godot --headless --path . --script tools/export_level.gd -- \
     levels/editing/level_1.tscn levels/data/level_1.json
 ```
+
+The puzzle rooms are level files too, `room_1.json` to `room_4.json`. No level leads to them. To
+play them one after the other, run `tools/play_rooms.tscn` with F6 in the editor, or:
+
+```sh
+godot --path . tools/play_rooms.tscn            # from the first room
+godot --path . tools/play_rooms.tscn -- room_3  # from another one
+```
+
+To put one in the game, add it to `levels/level_sequence.tres`. The `lasers` of its entry are the
+ones the player has from its start.
 
 Scenes and resources refer to their dependencies by uid. The editor adds these uids itself. For
 files created or edited outside the editor, add the missing ones with:

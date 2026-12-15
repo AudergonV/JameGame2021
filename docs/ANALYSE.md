@@ -53,7 +53,7 @@ Depuis un ajout fait après la phase 8, la peinture agit aussi sur les slimes qu
 | Rouge | Il reste collé au milieu de sa tuile tant qu'elle est rouge. Le toucher blesse toujours. |
 | Violet | Sa gravité s'inverse dès qu'il marche dessus, et il part marcher au plafond. Un slime qui patrouille fait demi-tour devant le violet, comme au bord du vide : il faut l'attirer, ou peindre sous lui. |
 
-Les slimes deviennent donc des outils : un slime collé sur un bouton au sol le garde enfoncé, et les pics et les barrières laser tuent ceux qu'on y attire. Dans les quatre niveaux, aucun bouton au sol n'a été placé pour cela.
+Les slimes deviennent donc des outils : un slime collé sur un bouton au sol le garde enfoncé, et les pics et les barrières laser tuent ceux qu'on y attire. Dans les quatre niveaux, aucun bouton au sol n'a été placé pour cela. Une des [salles d'énigmes](#les-salles-dénigmes) repose dessus.
 
 Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes complètes sont dans le [README](../README.md#controls).
 
@@ -65,9 +65,12 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 | Slime | Patrouille, saute par-dessus les murs et fonce sur le joueur quand il entre dans sa zone de détection (vitesse 40 puis 60). Au contact, il inflige 20 dégâts, suivis d'une seconde d'invincibilité. Il a 300 PV ; le laser lui en retire 10 par image de physique, soit environ 0,5 s de tir continu pour le tuer. | [slime.gd](../enemies/slime/slime.gd) |
 | Buvard (*Blotter*) | Ajouté après la phase 8. Il roule sur une rangée de tuiles peignables, au sol ou au plafond, et boit leur peinture (voir [plus bas](#le-buvard)). Au contact, il inflige 10 dégâts. Il a 180 PV, soit 0,3 s de tir continu. | [blotter.gd](../enemies/blotter/blotter.gd) |
 | Pics (*Spike*) | Mort immédiate (100 dégâts), y compris pour les slimes depuis qu'ils réagissent à la peinture, et pour les buvards | [spike.tscn](../level_objects/spike/spike.tscn), avec une zone [ContactDamage](../components/contact_damage.gd) depuis l'étape 6.5 (`death_object.gd` avant) |
-| Barrière laser | Mort immédiate, y compris pour les slimes et les buvards. Elle est coupée tant que le bouton qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
-| Bouton au sol | Actif tant que le joueur ou un slime est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
+| Barrière laser | Mort immédiate, y compris pour les slimes et les buvards. Elle est coupée tant que le bouton ou la fresque qui lui est relié est actif. | [laser_barrier.gd](../level_objects/laser_barrier/laser_barrier.gd), qui remplace depuis l'étape 6.1 `horizontal_laser.gd` et `vertical_laser.gd` |
+| Bouton au sol | Actif tant que le joueur ou un slime est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4). Avec `hold`, ajouté pour les énigmes, il faut rester dessus ce nombre de secondes avant qu'il s'active, et une jauge le montre. | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
 | Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_switch.gd](../level_objects/switches/wall_switch.gd) (`wall_button.gd` avant l'étape 6.2) |
+| Miroir (*Mirror*) | Ajouté pour les énigmes. Renvoie le laser, des deux côtés. La portée de 300 px repart de zéro. | [mirror.gd](../level_objects/mirror/mirror.gd) |
+| Vitre teintée (*TintedGlass*) | Ajoutée pour les énigmes. Le laser la traverse et prend sa couleur, même si le joueur n'a pas ce laser. Ni le joueur ni les slimes ne passent. | [tinted_glass.gd](../level_objects/glass/tinted_glass.gd) |
+| Fresque (*Mural*) | Ajoutée pour les énigmes. Un bouton actif tant que les tuiles peignables placées dessous ont ses couleurs, tuiles neutres comprises. Un voyant par tuile montre ce qui est juste, et chaque couleur porte aussi un signe. | [mural.gd](../level_objects/switches/mural.gd) |
 | Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.tscn](../level_objects/out_of_zone/out_of_zone.tscn), une zone `ContactDamage` depuis l'étape 6.5 (`out_of_zone.gd` avant) |
 | Téléporteur | Joue une animation, puis charge le niveau suivant. Depuis l'animation de téléportation ajoutée après la phase 8, le joueur s'arrête et glisse au centre du socle. Une colonne de lumière monte avec des étincelles, et le joueur s'y efface en 0,75 s : il brille, puis s'amincit en un trait. Pendant ce temps, il n'obéit plus aux commandes et ne subit aucun dégât. | [teleporter.gd](../level_objects/teleporter/teleporter.gd), [Player.teleport_from](../player/player.gd#L171) |
 
@@ -120,6 +123,22 @@ Il ne subit aucun effet de la peinture et n'enfonce pas les boutons au sol. Boir
 **Niveau 4**
 ![Carte du niveau 4](images/level4_map.png)
 
+#### Les salles d'énigmes
+
+Ajoutées après la phase 8. Quatre salles d'un écran où le laser sert à réfléchir. Elles ne sont pas encore placées dans le jeu : aucun niveau n'y mène. Leur ordre et les lasers que chacune donne au départ sont dans [room_sequence.tres](../levels/room_sequence.tres), et [tools/play_rooms.tscn](../tools/play_rooms.tscn) permet d'y jouer (voir le [README](../README.md#development)).
+
+| 1. Le miroir (laser bleu) | 2. La vitre (bleu, vert) |
+| --- | --- |
+| ![Le laser bleu passe sous un pilier, rebondit sur un miroir et atteint le bouton caché derrière](images/room_1.png) | ![Le laser vert rebondit sur le miroir du plafond, par-dessus une vitre rouge, et complète la fresque](images/room_2.png) |
+| Le bouton est derrière le pilier. Un tir sous le pilier, vers le miroir, revient dessus. | La fresque demande bleu, rouge, vert. La vitre donne le rouge de la tuile du milieu, et le miroir du plafond laisse passer les deux autres couleurs. |
+| **3. La fresque effacée (bleu, vert, rouge)** | **4. Le slime captif (les quatre)** |
+| ![Un Buvard repu a vidé trois tuiles et le joueur peint la dernière en vert](images/room_3.png) | ![Le laser rouge rebondit sur deux miroirs jusqu'à la tuile du bouton](images/room_4.png) |
+| Trois tuiles doivent redevenir neutres, et seul le Buvard le peut. Il faut le laisser boire, puis peindre les deux autres pendant qu'il digère. | Le bouton demande un poids pendant une seconde. Par les deux miroirs, le rouge y colle le slime. La vitre, elle, change le rouge en vert. |
+
+Un slime tué ou un Buvard abattu trop tôt rendent une salle insoluble. La touche R et le bouton *Restart level* du menu pause recommencent donc le niveau en cours. Le joueur garde ses lasers. Cela marche aussi dans les quatre niveaux.
+
+Le test de fumée joue la solution de chaque salle. Dans les trois salles à miroirs, il tire aussi dans toutes les directions depuis les endroits où le joueur peut se tenir, pour vérifier qu'aucun tir direct ne contourne la solution.
+
 ### 2.4 Menus
 
 | Écran titre | Réglages |
@@ -168,6 +187,7 @@ flowchart LR
     End -->|fin de l'animation| Title
     L1 & L2 & L3 & L4 -.->|Échap| Pause
     Pause -->|Resume| L1
+    Pause -->|Restart level| L1
     Pause --> Settings
     Pause -->|Main menu| Title
     Settings -->|Back| Title
@@ -182,9 +202,9 @@ flowchart LR
 | Chemin absolu `get_node("/root/Global")` | 10 scripts : player, laser, slime, stand, teleporter, title_screen, pause, settings, credits, level_end |
 | Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`). Depuis l'étape 4.2, le HUD écoute les signaux de `GameState`. | [player.gd](../player/player.gd), [laser.gd](../player/laser_weapon.gd), [stand.gd](../level_objects/stand/stand.gd) |
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter. Depuis l'étape 6.5, les pièges et le slime passent par [contact_damage.gd](../components/contact_damage.gd). |
-| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:74](../player/player.gd#L74), [laser.gd:31](../player/laser_weapon.gd#L31) |
+| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:74](../player/player.gd#L74), [laser.gd:47](../player/laser_weapon.gd#L47) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau. Depuis l'étape 6.2, chaque bouton a la liste `targets` de ses barrières ; depuis l'étape 8.4, ce sont les liens (`links`) des fichiers de niveau. | `[connection]` dans les fichiers `Level*.tscn` ; depuis l'étape 8.4, [levels/data/](../levels/data/level_1.json) |
-| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. | [laser.gd:47-52](../player/laser_weapon.gd#L47-L52) |
+| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. Depuis l'ajout des énigmes, il appelle d'abord `relay_laser` des miroirs et des vitres qu'il rencontre. | [laser.gd:68-72](../player/laser_weapon.gd#L68-L72) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
 
 ### 3.4 La peinture
@@ -195,6 +215,7 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 
 - **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L26) divise la coordonnée x de la tuile dans l'atlas par 3.
 - **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements. `PaintTiles.set_color` fait de même à partir d'une cellule : le Buvard s'en sert pour vider une tuile, et `PaintLayer.splash` pour en repeindre plusieurs.
+- **Viser :** le laser avance par étapes ([`LaserWeapon._trace`](../player/laser_weapon.gd#L129)). À chaque miroir ou vitre, son [LaserRay](../player/laser_ray.gd) change de direction ou de couleur, pour quatre relais au plus : deux miroirs face à face ne bloquent donc pas le jeu. Chaque étape est dessinée par un [LaserLeg](../player/laser_leg.gd). La ligne de visée suit le même chemin, s'arrête là où le tir arrive et a la couleur du laser. Avant, elle était toujours rouge et traversait la roche.
 - **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L215) appelle l'effet (`PaintEffect`) de la peinture touchée.
 - **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
 
@@ -249,7 +270,7 @@ Les lumières renseignent aussi le joueur :
 
 - un slime calme luit en vert, un slime qui poursuit le joueur en rouge ;
 - un Buvard luit de la couleur qu'il a bue, d'autant plus fort qu'il est plein, et la lumière de la peinture s'éteint sous lui ;
-- un bouton passe du turquoise au rouge quand il est actif ;
+- un bouton ou une fresque passe du turquoise au rouge quand il est actif ;
 - un socle s'éteint quand son laser est ramassé ;
 - une barrière coupée n'éclaire plus.
 
@@ -258,7 +279,7 @@ Pour régler ou étendre le système :
 - **Lumière d'une peinture :** export `glow_color` de son `PaintType`.
 - **Tuile lumineuse :** donnée personnalisée `glow` du tileset, dont l'alpha donne la force. Les autres tuiles gardent le noir par défaut.
 - **Pénombre :** export `ambient` du nœud `Lighting`. Elle s'applique au lancement du jeu : dans l'éditeur, le niveau reste clair.
-- **Limite du moteur :** un élément 2D reçoit 16 lumières au plus. Les tuiles sont donc dessinées par carrés de 8 (`rendering_quadrant_size`). Un niveau entièrement repeint d'une couleur ne dépasse pas 14 lumières par carré, ce que le test de fumée vérifie. Un damier de quatre couleurs pourrait la dépasser : quelques lumières manqueraient alors sur la roche.
+- **Limite du moteur :** un élément 2D reçoit 16 lumières au plus. Les tuiles sont donc dessinées par carrés de 8 (`rendering_quadrant_size`). Un niveau entièrement repeint d'une couleur ne dépasse pas 14 lumières par carré, ni une salle d'énigme avec le laser allumé, ce que le test de fumée vérifie. Un damier de quatre couleurs pourrait la dépasser : quelques lumières manqueraient alors sur la roche.
 
 ## 4. Diagnostic du code
 

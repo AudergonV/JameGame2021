@@ -30,10 +30,12 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	if not Input.is_action_just_pressed(InputActions.PAUSE):
+	if current_menu() or not is_playing():
 		return
-	if _menus and current_menu() == null and is_playing():
+	if _menus and Input.is_action_just_pressed(InputActions.PAUSE):
 		set_paused(true)
+	elif Input.is_action_just_pressed(InputActions.RESTART):
+		restart_level()
 
 
 ## Makes [param levels] hold the current level and [param menus] the current menu. The
@@ -80,6 +82,18 @@ func next_level() -> void:
 		restart()
 	else:
 		load_level(next)
+
+
+## Starts the current level again, as the player found it. The player keeps its lasers.
+func restart_level() -> void:
+	if get_tree().paused:
+		set_paused(false)
+	var level := current_level()
+	if _levels == null and level.scene_file_path != LevelBuilder.BASE_SCENE_PATH:
+		# A scene started alone, such as a level being edited: the sequence may hold another one.
+		get_tree().reload_current_scene()
+	else:
+		load_level(current_level_id())
 
 
 ## The current level: the child of the level container, or the current scene without one.

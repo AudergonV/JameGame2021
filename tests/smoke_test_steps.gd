@@ -654,6 +654,17 @@ func _run() -> void:
 	await get_tree().process_frame
 	Input.action_release(InputActions.PAUSE)
 	check(not get_tree().paused, "level 1 alone: no pause without the pause menu")
+	await _press(InputActions.RESTART)
+	var started_again := get_tree().current_scene
+	check(
+		(
+			not is_instance_valid(alone)
+			and not started_again.has_node("HorizontalLaser")
+			and SceneRouter.current_level_id() == &"level_1"
+		),
+		"level 1 alone: started again"
+	)
+	alone = started_again.get_node("Player")
 	alone.global_position = (
 		get_tree().current_scene.get_node("Teleporter").global_position + Vector2(0, -10)
 	)
@@ -662,9 +673,47 @@ func _run() -> void:
 	check(
 		get_tree().current_scene.has_node("HorizontalLaser"), "level 1 alone: teleported to level 2"
 	)
+	await _check_edited_level()
 
 	print("DONE failures=%d" % failures)
 	get_tree().quit(1 if failures > 0 else 0)
+
+
+## A level scene being edited starts again from its scene: the level of the sequence is another one.
+func _check_edited_level() -> void:
+	var path := "user://smoke_test_level.tscn"
+	var edited := LevelBuilder.new().build(LevelFile.read("res://levels/data/level_1.json"), true)
+	var spawn: Node2D = edited.get_node("Spawn")
+	spawn.position.x += 48.0
+	var place := spawn.position
+	var scene := PackedScene.new()
+	scene.pack(edited)
+	edited.free()
+	ResourceSaver.save(scene, path)
+	get_tree().change_scene_to_file(path)
+	await frames(10)
+	var first := get_tree().current_scene
+	await _press(InputActions.RESTART)
+	await frames(5)
+	var second := get_tree().current_scene
+	DirAccess.remove_absolute(path)
+	check(
+		(
+			not is_instance_valid(first)
+			and second.scene_file_path == path
+			and absf(second.get_node("Player").position.x - place.x) < 1.0
+		),
+		"edited level alone: started again from its scene"
+	)
+
+
+## Presses the key of [param action] at the start of a frame, before SceneRouter reads it.
+func _press(action: StringName) -> void:
+	Input.action_press(action)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release(action)
+	await get_tree().process_frame
 
 
 ## Turns [param barrier] off then on again, as its button would.
