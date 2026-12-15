@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://qgr81jpss6xe"]
+
+[ext_resource type="Script" uid="uid://b4u4s8ebvwkql" path="res://ui/menus/levels.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://13bq248xavja" path="res://ui/menus/level_button.tscn" id="2"]
+
+[node name="Levels" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+button_scene = ExtResource("2")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -76.0
+offset_right = 76.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LevelButtons" type="VBoxContainer" parent="VBoxContainer"]
+unique_name_in_owner = true
+
+[node name="BackButton" parent="VBoxContainer" instance=ExtResource("2")]
+text = "Back"
+
+[connection signal="pressed" from="VBoxContainer/BackButton" to="." method="_on_back_button_pressed"]

@@ -7,6 +7,7 @@
 [ext_resource type="FontFile" uid="uid://1u0xoe811kwg" path="res://assets/fonts/FFFFORWA.TTF" id="5"]
 [ext_resource type="PackedScene" uid="uid://ccdanj27g3kal" path="res://ui/menus/settings.tscn" id="6"]
 [ext_resource type="PackedScene" uid="uid://db5m7j4hrs4ec" path="res://ui/menus/credits.tscn" id="7"]
+[ext_resource type="PackedScene" uid="uid://qgr81jpss6xe" path="res://ui/menus/levels.tscn" id="8"]
 
 [sub_resource type="Theme" id="Theme_2"]
 default_font = ExtResource("5")
@@ -16,6 +17,7 @@ default_font_size = 72
 anchor_right = 1.0
 anchor_bottom = 1.0
 script = ExtResource("1")
+levels_menu = ExtResource("8")
 settings_menu = ExtResource("6")
 credits_menu = ExtResource("7")
 
@@ -30,9 +32,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -76.0
-offset_top = -85.0
+offset_top = -107.0
 offset_right = 76.0
-offset_bottom = 85.0
+offset_bottom = 107.0
 
 [node name="PlayButton" type="Button" parent="VBoxContainer"]
 theme = ExtResource("2")
@@ -42,6 +44,13 @@ theme_override_styles/normal = ExtResource("3")
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(0.521569, 0.521569, 0.521569, 1)
 text = "Play"
+
+[node name="LevelsButton" type="Button" parent="VBoxContainer"]
+theme = ExtResource("2")
+theme_override_styles/hover = ExtResource("4")
+theme_override_styles/pressed = ExtResource("4")
+theme_override_styles/normal = ExtResource("3")
+text = "Levels"
 
 [node name="SettingsButton" type="Button" parent="VBoxContainer"]
 theme = ExtResource("2")
@@ -73,6 +82,7 @@ theme = SubResource("Theme_2")
 text = "Paint Runner"
 
 [connection signal="pressed" from="VBoxContainer/PlayButton" to="." method="_on_play_button_pressed"]
+[connection signal="pressed" from="VBoxContainer/LevelsButton" to="." method="_on_levels_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/SettingsButton" to="." method="_on_settings_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/CreditsButton" to="." method="_on_credits_button_pressed"]
 [connection signal="pressed" from="VBoxContainer/ExitButton" to="." method="_on_exit_button_pressed"]

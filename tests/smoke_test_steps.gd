@@ -67,7 +67,7 @@ func _run() -> void:
 	check(sequence.get_problems().is_empty(), "level sequence valid %s" % [sequence.get_problems()])
 	var ids := sequence.levels.map(func(entry: LevelEntry) -> StringName: return entry.id)
 	check(
-		ids == [&"level_1", &"level_2", &"level_3", &"level_4", &"level_end"],
+		ids == [&"level_1", &"level_2", &"level_3", &"level_4", &"level_5", &"level_end"],
 		"level order %s" % [ids]
 	)
 	# One complete paint type per color but the neutral one.
@@ -184,6 +184,12 @@ func _run() -> void:
 	add_child(rooms)
 	await rooms.run(self)
 	rooms.queue_free()
+
+	# Level 5, played from its start to its teleporter.
+	var level_5: Node = load("res://tests/level_5_test.gd").new()
+	add_child(level_5)
+	await level_5.run(self)
+	level_5.queue_free()
 
 	# The lights of the levels, of the paint and of the objects.
 	var lighting: Node2D = load("res://tests/lighting_test.gd").new()
@@ -567,7 +573,7 @@ func _run() -> void:
 	dying_level.free()
 
 	# Every other level runs for a while.
-	for id: StringName in [&"level_3", &"level_4"]:
+	for id: StringName in [&"level_3", &"level_4", &"level_5"]:
 		SceneRouter.load_level(id)
 		var spawn: Vector2 = level().get_node("Spawn").position
 		check(
@@ -604,8 +610,10 @@ func _run() -> void:
 	SceneRouter.load_level(&"level_9")
 	check(SceneRouter.current_level_id() == &"level_4", "unknown level refused")
 	SceneRouter.next_level()
+	check(SceneRouter.current_level_id() == &"level_5", "level 4 -> level 5")
+	SceneRouter.next_level()
 	await get_tree().process_frame
-	check(SceneRouter.current_level_id() == &"level_end", "level 4 -> end screen")
+	check(SceneRouter.current_level_id() == &"level_end", "level 5 -> end screen")
 	check(not main.get_node("UI").visible, "no HUD on the end screen")
 	Input.action_press(InputActions.PAUSE)
 	await get_tree().process_frame
@@ -640,6 +648,45 @@ func _run() -> void:
 	menu().get_node("BackButton").pressed.emit()
 	await get_tree().process_frame
 	check(menu().name == "TitleScreen", "credits back")
+
+	# Levels menu: each level starts with the lasers of the stands before it.
+	menu().get_node("VBoxContainer/LevelsButton").pressed.emit()
+	await get_tree().process_frame
+	var labels: Array = menu().get_node("%LevelButtons").get_children().map(
+		func(button: Button) -> String: return button.text
+	)
+	check(
+		(
+			menu().name == "Levels"
+			and labels == ["Level 1", "Level 2", "Level 3", "Level 4", "Level 5"]
+		),
+		"levels menu from the title screen %s" % [labels]
+	)
+	menu().get_node("VBoxContainer/BackButton").pressed.emit()
+	await get_tree().process_frame
+	check(menu().name == "TitleScreen", "levels menu back")
+	var expected_lasers := []
+	for i in labels.size():
+		menu().get_node("VBoxContainer/LevelsButton").pressed.emit()
+		await get_tree().process_frame
+		menu().get_node("%LevelButtons").get_child(i).pressed.emit()
+		await get_tree().process_frame
+		var started := StringName("level_%d" % (i + 1))
+		var lasers := PaintTiles.PaintColor.values().filter(GameState.is_laser_unlocked)
+		check(
+			(
+				menu() == null
+				and SceneRouter.current_level_id() == started
+				and lasers == expected_lasers
+				and main.get_node("UI").visible
+			),
+			"%s started from the menu, with the lasers %s" % [started, lasers]
+		)
+		if started in stand_colors:
+			expected_lasers.append(PaintTiles.PaintColor[stand_colors[started]])
+			expected_lasers.sort()
+		SceneRouter.restart()
+		await get_tree().process_frame
 
 	# A level without the main scene, as when a level scene made by tools/import_level.gd is
 	# started alone with F6 in the editor: the level replaces the current scene.

@@ -150,10 +150,10 @@ func show_title_menu() -> void:
 	load_menu(_title_menu)
 
 
-## Leaves the menus for the first level.
-func start_game() -> void:
+## Leaves the menus for the level [param id], or for the first one.
+func start_game(id := level_sequence.first_id()) -> void:
 	clear_menu()
-	load_level(level_sequence.first_id())
+	load_level(id)
 
 
 ## Pauses the game behind the pause menu, or resumes it.
