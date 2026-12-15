@@ -7,8 +7,7 @@
 [ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="18"]
 [ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
 [ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
-[ext_resource type="Material" uid="uid://b58d15m5opepb" path="res://lighting/beam_material.tres" id="beam"]
-[ext_resource type="Texture2D" uid="uid://c7bb4ddj3k4p" path="res://lighting/beam_texture.tres" id="beam_texture"]
+[ext_resource type="PackedScene" uid="uid://bhc80sltaonss" path="res://player/laser_leg.tscn" id="leg"]
 
 [sub_resource type="Gradient" id="Gradient_sparks"]
 colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
@@ -29,21 +28,10 @@ color = Color(1.6, 1.6, 1.6, 1)
 color_ramp = SubResource("GradientTexture1D_sparks")
 
 [node name="LaserWeapon" type="RayCast2D"]
+enabled = false
 target_position = Vector2(300, 0)
 script = ExtResource("1")
-laser_width = 3.0
-
-[node name="AimLine" type="Line2D" parent="."]
-z_index = -1
-material = ExtResource("bright")
-points = PackedVector2Array(0, 0, 300, 0)
-width = 1.5
-default_color = Color(1, 0, 0, 0.0823529)
-
-[node name="BeamLight" parent="." instance=ExtResource("glow")]
-strength = 0.0
-radius = 36.0
-halo = 0.25
+leg_scene = ExtResource("leg")
 
 [node name="ImpactLight" parent="." instance=ExtResource("glow")]
 strength = 0.0
@@ -59,17 +47,6 @@ emitting = false
 amount = 18
 lifetime = 0.3
 process_material = SubResource("ParticleProcessMaterial_sparks")
-
-[node name="Beam" type="Line2D" parent="."]
-material = ExtResource("beam")
-points = PackedVector2Array(0, 0, 0, 0)
-width = 0.0
-default_color = Color(0.780392, 0.94902, 1.25, 1)
-texture = ExtResource("beam_texture")
-texture_mode = 2
-joint_mode = 2
-end_cap_mode = 2
-antialiased = true
 
 [node name="Arm" type="Sprite2D" parent="."]
 material = ExtResource("17")

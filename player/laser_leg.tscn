@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://bhc80sltaonss"]
+
+[ext_resource type="Script" uid="uid://cvp6dqmoduexd" path="res://player/laser_leg.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
+[ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
+[ext_resource type="Material" uid="uid://b58d15m5opepb" path="res://lighting/beam_material.tres" id="beam"]
+[ext_resource type="Texture2D" uid="uid://c7bb4ddj3k4p" path="res://lighting/beam_texture.tres" id="beam_texture"]
+
+[node name="LaserLeg" type="Node2D"]
+script = ExtResource("1")
+
+[node name="AimLine" type="Line2D" parent="."]
+z_index = -1
+material = ExtResource("bright")
+points = PackedVector2Array(0, 0, 300, 0)
+width = 1.5
+default_color = Color(1, 0, 0, 0.0823529)
+
+[node name="Light" parent="." instance=ExtResource("glow")]
+strength = 0.0
+radius = 36.0
+halo = 0.25
+
+[node name="Beam" type="Line2D" parent="."]
+material = ExtResource("beam")
+points = PackedVector2Array(0, 0, 0, 0)
+width = 0.0
+default_color = Color(0.780392, 0.94902, 1.25, 1)
+texture = ExtResource("beam_texture")
+texture_mode = 2
+joint_mode = 2
+end_cap_mode = 2
+antialiased = true

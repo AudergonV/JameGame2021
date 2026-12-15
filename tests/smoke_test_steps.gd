@@ -160,6 +160,12 @@ func _run() -> void:
 	await blotter.run(self)
 	blotter.queue_free()
 
+	# The mirrors and the tinted glass, which send the laser on its way again.
+	var relays: Node2D = load("res://tests/laser_relays_test.gd").new()
+	add_child(relays)
+	await relays.run(self)
+	relays.queue_free()
+
 	# The lights of the levels, of the paint and of the objects.
 	var lighting: Node2D = load("res://tests/lighting_test.gd").new()
 	add_child(lighting)
@@ -455,7 +461,7 @@ func _run() -> void:
 		(
 			GameState.selected_laser == PaintTiles.PaintColor.GREEN
 			and weapon.get_node("Arm").texture == green.arm_texture
-			and weapon.get_node("Beam").default_color == green.beam_color
+			and weapon.get_node("LaserLeg/Beam").default_color == green.beam_color
 			and main.get_node("UI/Control/%WeaponLabel").text == "Jump"
 		),
 		"level 2: green laser kept, HUD in step"

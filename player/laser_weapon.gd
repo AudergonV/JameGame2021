@@ -3,27 +3,43 @@ extends RayCast2D
 ## The player's paint gun: a ray that hits laser targets, such as the paintable platforms.
 ##
 ## A laser target has a method [code]on_laser_hit(paint_type: PaintType, point: Vector2,
-## normal: Vector2)[/code], named by [constant HIT_METHOD]. The laser calls it every physics
-## frame on what its ray hits, with the [PaintType] of the laser selected and the point and
+## normal: Vector2)[/code], named by [constant HIT_METHOD]. While the laser is on, it calls it
+## every physics frame on what its ray hits, with the [PaintType] of the laser and the point and
 ## normal of the hit. Hits on anything else go to the level's [PaintLayer], found by its group
 ## [constant PaintTiles.GROUP]: the paint tiles lie over terrain tiles that collide too.
+##
+## A relay, such as a [Mirror] or a [TintedGlass], sends the ray on its way again, in another
+## direction or with the paint type of another color: see [LaserRay]. Each part of the way is a
+## [LaserLeg]. The aim line follows the same way, so the player sees where the laser would go.
+##
+## This node only gives the ray its length and its collision mask: the weapon casts the ray of
+## each leg itself.
 
 ## Method of the laser targets.
 const HIT_METHOD := &"on_laser_hit"
-## Strength of the lights of the laser, along its beam and where it hits.
-const _BEAM_LIGHT := 0.7
+## Method of the relays, see [LaserRay].
+const RELAY_METHOD := &"relay_laser"
+## Relays that the laser goes through at most: two mirrors can face each other.
+const MAX_RELAYS := 4
+## Strength of the light where the laser hits.
 const _IMPACT_LIGHT := 1.6
 
-@export var laser_width := 1.5
+@export var leg_scene: PackedScene
 
 var _is_casting := false
 var _hflipped := false
 var _vflipped := false
 var _tween: Tween
+## The legs of the laser, from the gun. The weapon makes them when it needs them.
+var _legs: Array[LaserLeg] = []
+## Strength of the laser, from 0, off, to 1.
+var _power := 0.0:
+	set(value):
+		_power = value
+		for leg in _legs:
+			leg.power = _power
 
 @onready var _audio: AudioStreamPlayer2D = $Audio
-@onready var _beam: Line2D = $Beam
-@onready var _beam_light: Glow = $BeamLight
 @onready var _impact_light: Glow = $ImpactLight
 @onready var _sparks: GPUParticles2D = $Sparks
 @onready var _arm: Sprite2D = $Arm
@@ -32,29 +48,33 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	set_physics_process(false)
 	_show_laser(GameState.selected_laser)
 
 
 func _physics_process(_delta: float) -> void:
-	var cast_point := target_position
-	force_raycast_update()
-	_sparks.emitting = is_colliding()
-	_impact_light.visible = is_colliding()
-	if is_colliding():
-		var point := get_collision_point()
-		cast_point = to_local(point)
-		var target := get_collider()
+	var ray := LaserRay.new(
+		global_position,
+		to_global(target_position) - global_position,
+		PaintPalette.get_type(GameState.selected_laser)
+	)
+	var hit := _trace(ray)
+	if not _is_casting:
+		return
+	_sparks.emitting = not hit.is_empty()
+	_impact_light.visible = not hit.is_empty()
+	if hit.is_empty():
+		return
+	var target: Object = hit.collider
+	if not target.has_method(RELAY_METHOD):
 		if not target.has_method(HIT_METHOD):
 			target = _paint_layer
 		if target:
-			var paint_type := PaintPalette.get_type(GameState.selected_laser)
-			target.call(HIT_METHOD, paint_type, point, get_collision_normal())
-		_sparks.position = cast_point
-		_sparks.global_rotation = get_collision_normal().angle()
-	_beam.set_point_position(1, cast_point)
-	_beam_light.stretch(Vector2.ZERO, cast_point)
-	_impact_light.position = cast_point
+			target.call(HIT_METHOD, ray.paint_type, hit.position, hit.normal)
+	_sparks.position = to_local(hit.position)
+	_sparks.global_rotation = hit.normal.angle()
+	_sparks.modulate = ray.paint_type.beam_color
+	_impact_light.position = _sparks.position
+	_impact_light.color = ray.paint_type.glow_color
 
 
 func flip(left: bool, upside_down: bool) -> void:
@@ -69,13 +89,13 @@ func flip(left: bool, upside_down: bool) -> void:
 func toggle_casting(casting: bool) -> void:
 	if not GameState.has_any_laser():
 		return
-	if casting != _is_casting:
-		_is_casting = casting
-		if casting:
-			_appear()
-		else:
-			_disappear()
-	set_physics_process(_is_casting)
+	if casting == _is_casting:
+		return
+	_is_casting = casting
+	if casting:
+		_appear()
+	else:
+		_disappear()
 
 
 ## Switches to the laser of [param color], if the player picked it up.
@@ -104,10 +124,54 @@ func flash() -> void:
 	_arm_flash.flash()
 
 
+## Casts [param ray] from relay to relay, and draws its legs. Returns its last hit, as
+## [method PhysicsDirectSpaceState2D.intersect_ray] does: empty if it goes off without any.
+func _trace(ray: LaserRay) -> Dictionary:
+	var space := get_world_2d().direct_space_state
+	var armed := GameState.has_any_laser()
+	# Like the RayCast2D: not the body that holds the weapon. Then, not the relay just left either.
+	var ignored: Array[RID] = []
+	if get_parent() is CollisionObject2D:
+		ignored.append((get_parent() as CollisionObject2D).get_rid())
+	var own := ignored.size()
+	var hit := {}
+	var count := 0
+	while count <= MAX_RELAYS:
+		var query := PhysicsRayQueryParameters2D.create(
+			ray.origin, ray.get_end(), collision_mask, ignored
+		)
+		hit = space.intersect_ray(query)
+		var point: Vector2 = ray.get_end() if hit.is_empty() else hit.position
+		_get_leg(count).stretch(
+			to_local(ray.origin), to_local(point), ray.paint_type if armed else null
+		)
+		count += 1
+		if hit.is_empty() or not hit.collider.has_method(RELAY_METHOD) or count > MAX_RELAYS:
+			break
+		ignored.resize(own)
+		ignored.append(hit.rid)
+		ray.advance(point)
+		hit.collider.call(RELAY_METHOD, ray, hit.normal)
+	for i in _legs.size():
+		_legs[i].visible = i < count
+	return hit
+
+
+## The leg number [param index] of the laser, made if it is the first time.
+func _get_leg(index: int) -> LaserLeg:
+	if index == _legs.size():
+		var leg: LaserLeg = leg_scene.instantiate()
+		add_child(leg)
+		# Behind the sparks and the arm.
+		move_child(leg, index)
+		leg.power = _power
+		_legs.append(leg)
+	return _legs[index]
+
+
 func _appear() -> void:
 	_restart_tween()
-	_tween.tween_property(_beam, "width", laser_width, 0.2).from(0.0)
-	_beam_light.fade_to(_BEAM_LIGHT, 0.2)
+	_tween.tween_property(self, ^"_power", 1.0, 0.2).from(0.0)
 	_impact_light.fade_to(_IMPACT_LIGHT, 0.2)
 	_tween.tween_property(_audio, "volume_db", 1.0, 0.2).from(-40.0)
 	_audio.play()
@@ -115,8 +179,7 @@ func _appear() -> void:
 
 func _disappear() -> void:
 	_restart_tween()
-	_tween.tween_property(_beam, "width", 0.0, 0.2).from(laser_width)
-	_beam_light.fade_to(0.0, 0.2)
+	_tween.tween_property(self, ^"_power", 0.0, 0.2).from(1.0)
 	_impact_light.fade_to(0.0, 0.2)
 	_sparks.emitting = false
 	_tween.tween_property(_audio, "volume_db", -40.0, 0.2).from(1.0)
@@ -129,11 +192,6 @@ func _restart_tween() -> void:
 	_tween = create_tween().set_parallel()
 
 
-## Gives the beam and the arm the look of the laser of [param color].
+## Gives the arm the look of the laser of [param color]. The beam follows at the next frame.
 func _show_laser(color: PaintTiles.PaintColor) -> void:
-	var paint_type := PaintPalette.get_type(color)
-	_beam.default_color = paint_type.beam_color
-	_beam_light.color = paint_type.glow_color
-	_impact_light.color = paint_type.glow_color
-	_sparks.modulate = paint_type.beam_color
-	_arm.texture = paint_type.arm_texture
+	_arm.texture = PaintPalette.get_type(color).arm_texture

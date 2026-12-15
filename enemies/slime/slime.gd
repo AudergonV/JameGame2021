@@ -161,7 +161,7 @@ func _is_held() -> bool:
 func _look_ahead() -> void:
 	for ray: RayCast2D in [_wall_cast, _floor_cast, _jump_cast]:
 		ray.force_raycast_update()
-	if _wall_cast.is_colliding() and _wall_cast.get_collider() is TileMapLayer:
+	if _wall_cast.is_colliding() and _is_wall(_wall_cast.get_collider()):
 		if _jump_cast.is_colliding():
 			direction = -direction
 		else:
@@ -172,6 +172,11 @@ func _look_ahead() -> void:
 		direction = -direction
 	elif _target == null and _avoids(direction) and not _avoids(-direction):
 		direction = -direction
+
+
+## Whether [param body], ahead, is a wall rather than someone.
+static func _is_wall(body: Object) -> bool:
+	return body is TileMapLayer or body is TintedGlass
 
 
 ## Whether the next tile of the floor, toward [param side], has a paint that the slime avoids.
