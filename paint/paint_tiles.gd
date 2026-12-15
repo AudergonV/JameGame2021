@@ -39,6 +39,12 @@ static func get_color(layer: TileMapLayer, cell: Vector2i) -> int:
 static func paint_hit(layer: TileMapLayer, point: Vector2, normal: Vector2, color: int) -> bool:
 	# Half a pixel into the surface is inside the tile that was hit.
 	var cell := layer.local_to_map(layer.to_local(point - normal * 0.5))
+	return set_color(layer, cell, color)
+
+
+## Gives the paint tile at [param cell] the [param color]. Returns [code]false[/code] if there is
+## no paint tile there or if it already has this color.
+static func set_color(layer: TileMapLayer, cell: Vector2i, color: int) -> bool:
 	var current := get_color(layer, cell)
 	if current == NO_PAINT or current == color:
 		return false

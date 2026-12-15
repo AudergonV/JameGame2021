@@ -56,6 +56,7 @@ func _run() -> void:
 	check(unknown.is_empty(), "input actions exist %s" % [unknown])
 	_check_animations("res://player/player.tscn", "Sprite")
 	_check_animations("res://enemies/slime/slime.tscn")
+	_check_animations("res://enemies/blotter/blotter.tscn")
 	_check_animations("res://level_objects/stand/stand.tscn")
 	_check_animations("res://level_objects/teleporter/teleporter.tscn")
 	_check_animations("res://ui/hud/game_ui.tscn", "TextBox")
@@ -153,6 +154,12 @@ func _run() -> void:
 	await slime_paint.run(self)
 	slime_paint.queue_free()
 
+	# The Blotter, which drinks the paint.
+	var blotter: Node2D = load("res://tests/blotter_test.gd").new()
+	add_child(blotter)
+	await blotter.run(self)
+	blotter.queue_free()
+
 	# The lights of the levels, of the paint and of the objects.
 	var lighting: Node2D = load("res://tests/lighting_test.gd").new()
 	add_child(lighting)
@@ -229,7 +236,7 @@ func _run() -> void:
 	await get_tree().create_timer(1.1).timeout
 	check(
 		(
-			effects.size() == 6
+			effects.size() == 7
 			and started
 			and not effects.any(func(effect) -> bool: return is_instance_valid(effect))
 		),

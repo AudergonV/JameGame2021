@@ -40,6 +40,7 @@ texture = ExtResource("beam_texture")
 texture_mode = 2
 
 [node name="Area2D" type="Area2D" parent="."]
+collision_mask = 5
 script = ExtResource("4")
 kills_enemies = true
 

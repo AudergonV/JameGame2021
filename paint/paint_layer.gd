@@ -17,16 +17,28 @@ signal cells_changed
 ## Laser target: paints the tile hit at [param point], on a surface facing [param normal].
 func on_laser_hit(paint_type: PaintType, point: Vector2, normal: Vector2) -> void:
 	if PaintTiles.paint_hit(self, point, normal, paint_type.color):
-		_spawn_paint_effects(paint_type, point, normal)
+		_spawn_particles(paint_type, point, normal)
+		OneShotEffect.spawn(splat_sound_scene, point)
+
+
+## Paints [param cells] at once, on their surface facing [param normal], such as when a [Blotter]
+## bursts.
+func splash(paint_type: PaintType, cells: Array[Vector2i], normal: Vector2) -> void:
+	var point := Vector2.INF
+	for cell in cells:
+		if PaintTiles.set_color(self, cell, paint_type.color):
+			point = to_global(map_to_local(cell)) + normal * tile_set.tile_size.y / 2.0
+			_spawn_particles(paint_type, point, normal)
+	if point.is_finite():
+		OneShotEffect.spawn(splat_sound_scene, point)
 
 
 func _update_cells(_coords: Array[Vector2i], _forced_cleanup: bool) -> void:
 	cells_changed.emit()
 
 
-func _spawn_paint_effects(paint_type: PaintType, point: Vector2, normal: Vector2) -> void:
+func _spawn_particles(paint_type: PaintType, point: Vector2, normal: Vector2) -> void:
 	var particles := OneShotEffect.spawn(particles_scene, point) as GPUParticles2D
 	particles.process_material = paint_type.particles_material
 	if normal.y > 0:
 		particles.rotation = PI
-	OneShotEffect.spawn(splat_sound_scene, point)

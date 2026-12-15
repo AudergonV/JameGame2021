@@ -17,6 +17,7 @@ position = Vector2(0.157665, 5.93883)
 shape = SubResource("RectangleShape2D_1")
 
 [node name="Area" type="Area2D" parent="."]
+collision_mask = 5
 script = ExtResource("2")
 kills_enemies = true
 

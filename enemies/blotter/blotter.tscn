@@ -1,0 +1,207 @@
+[gd_scene format=3 uid="uid://dx5s4f2gct8p0"]
+
+[ext_resource type="Script" uid="uid://dxqgamodp81ln" path="res://enemies/blotter/blotter.gd" id="script"]
+[ext_resource type="Shader" uid="uid://df8x0bs838hos" path="res://assets/shaders/blotter.gdshader" id="shader"]
+[ext_resource type="Script" uid="uid://csyk7ex620o5f" path="res://components/health.gd" id="health"]
+[ext_resource type="Script" uid="uid://doo5y4taj7g1t" path="res://components/hit_flash.gd" id="hit_flash"]
+[ext_resource type="Script" uid="uid://dy3f01tt5rn07" path="res://components/contact_damage.gd" id="contact_damage"]
+[ext_resource type="PackedScene" uid="uid://1pemr2ca6xpu" path="res://lighting/glow.tscn" id="glow"]
+[ext_resource type="Material" uid="uid://n74vcpk36ry0" path="res://lighting/bright_material.tres" id="bright"]
+[ext_resource type="Texture2D" uid="uid://dt6rqw8pcynhc" path="res://assets/sprites/ui/LifeBarProgress.png" id="bar_progress"]
+[ext_resource type="Texture2D" uid="uid://c4uhegn24lt3a" path="res://assets/sprites/ui/LifeBarUnder.png" id="bar_under"]
+[ext_resource type="Texture2D" uid="uid://3k3kx47343o8" path="res://assets/sprites/mobs/blotter/blotter_sleep_1.png" id="sleep_1"]
+[ext_resource type="Texture2D" uid="uid://djdcehs05h4s0" path="res://assets/sprites/mobs/blotter/blotter_sleep_2.png" id="sleep_2"]
+[ext_resource type="Texture2D" uid="uid://crjt8jucbwl8b" path="res://assets/sprites/mobs/blotter/blotter_roll_1.png" id="roll_1"]
+[ext_resource type="Texture2D" uid="uid://cyqhmuenwdjny" path="res://assets/sprites/mobs/blotter/blotter_roll_2.png" id="roll_2"]
+[ext_resource type="Texture2D" uid="uid://cdtkingbehgta" path="res://assets/sprites/mobs/blotter/blotter_roll_3.png" id="roll_3"]
+[ext_resource type="Texture2D" uid="uid://ce4sabkslaq1l" path="res://assets/sprites/mobs/blotter/blotter_drink_1.png" id="drink_1"]
+[ext_resource type="Texture2D" uid="uid://br3ld1eykqf36" path="res://assets/sprites/mobs/blotter/blotter_drink_2.png" id="drink_2"]
+[ext_resource type="Texture2D" uid="uid://bb78g5cm2487i" path="res://assets/sprites/mobs/blotter/blotter_drink_3.png" id="drink_3"]
+[ext_resource type="Texture2D" uid="uid://bk4a4e28euj68" path="res://assets/sprites/mobs/blotter/blotter_full_1.png" id="full_1"]
+[ext_resource type="Texture2D" uid="uid://cl54pqb2ewme8" path="res://assets/sprites/mobs/blotter/blotter_full_2.png" id="full_2"]
+[ext_resource type="Texture2D" uid="uid://bafkp5eqooyo8" path="res://assets/sprites/mobs/blotter/blotter_full_3.png" id="full_3"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_paper"]
+shader = ExtResource("shader")
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_blotter"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("drink_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("drink_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("drink_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("drink_3")
+}],
+"loop": true,
+"name": &"drink",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("full_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("full_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("full_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("full_3")
+}],
+"loop": true,
+"name": &"full",
+"speed": 3.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("roll_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("roll_2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("roll_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("roll_3")
+}],
+"loop": true,
+"name": &"roll",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("sleep_1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("sleep_2")
+}],
+"loop": true,
+"name": &"sleep",
+"speed": 1.5
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(12, 9)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_wake"]
+resource_local_to_scene = true
+radius = 160.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_slip"]
+particle_flag_disable_z = true
+direction = Vector3(1, 0, 0)
+spread = 75.0
+initial_velocity_min = 40.0
+initial_velocity_max = 90.0
+gravity = Vector3(0, 160, 0)
+scale_min = 1.0
+scale_max = 2.0
+
+[sub_resource type="Gradient" id="Gradient_snore"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_snore"]
+gradient = SubResource("Gradient_snore")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_snore"]
+particle_flag_disable_z = true
+direction = Vector3(0.4, -1, 0)
+spread = 8.0
+initial_velocity_min = 6.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, 0, 0)
+scale_min = 1.0
+scale_max = 2.0
+color_ramp = SubResource("GradientTexture1D_snore")
+
+[node name="Blotter" type="AnimatableBody2D"]
+collision_layer = 4
+collision_mask = 0
+sync_to_physics = false
+script = ExtResource("script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Light" parent="." instance=ExtResource("glow")]
+position = Vector2(0, 2)
+color = Color(1, 0.9, 0.95, 1)
+strength = 0.3
+radius = 36.0
+halo = 0.12
+pulse = 0.25
+pulse_time = 2.2
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+material = SubResource("ShaderMaterial_paper")
+sprite_frames = SubResource("SpriteFrames_blotter")
+animation = &"sleep"
+autoplay = "sleep"
+
+[node name="HitFlash" type="Node" parent="Sprite"]
+script = ExtResource("hit_flash")
+pattern = PackedFloat32Array(0.05)
+
+[node name="Snore" type="GPUParticles2D" parent="."]
+material = ExtResource("bright")
+position = Vector2(8, -4)
+amount = 2
+lifetime = 2.4
+process_material = SubResource("ParticleProcessMaterial_snore")
+local_coords = true
+
+[node name="Slip" type="GPUParticles2D" parent="."]
+z_index = 3
+material = ExtResource("bright")
+emitting = false
+amount = 14
+lifetime = 0.35
+process_material = SubResource("ParticleProcessMaterial_slip")
+
+[node name="LifeBar" type="TextureProgressBar" parent="."]
+material = ExtResource("bright")
+offset_left = -8.0
+offset_top = -11.0
+offset_right = 8.0
+offset_bottom = -9.0
+texture_under = ExtResource("bar_under")
+texture_progress = ExtResource("bar_progress")
+tint_progress = Color(0, 1, 0.623529, 1)
+
+[node name="ContactArea" type="Area2D" parent="."]
+script = ExtResource("contact_damage")
+damage = 10
+continuous = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea"]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_contact")
+
+[node name="WakeArea" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WakeArea"]
+shape = SubResource("CircleShape2D_wake")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("health")
+max_life = 180
+
+[connection signal="body_entered" from="WakeArea" to="." method="_on_wake_area_body_entered"]
+[connection signal="body_exited" from="WakeArea" to="." method="_on_wake_area_body_exited"]
+[connection signal="changed" from="Health" to="LifeBar" method="set_value"]
+[connection signal="damaged" from="Health" to="." method="_on_health_damaged"]
+[connection signal="died" from="Health" to="." method="_on_health_died"]
