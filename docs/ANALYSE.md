@@ -68,7 +68,7 @@ Le clic droit passe au laser suivant parmi ceux déjà ramassés. Les commandes 
 | Bouton au sol | Actif tant que le joueur ou un slime est dessus, puis pendant `time` secondes (0,25 s au niveau 1, 5 s au niveau 4) | [floor_switch.gd](../level_objects/switches/floor_switch.gd) (`floor_button.gd` avant l'étape 6.2) |
 | Bouton mural | S'active quand le laser le touche, puis reste actif `time` secondes (1 s si `time` vaut 0, à cause de la valeur par défaut du `Timer`) | [wall_switch.gd](../level_objects/switches/wall_switch.gd) (`wall_button.gd` avant l'étape 6.2) |
 | Zone hors-jeu | Placée sous le niveau, elle renvoie le joueur au point de départ et lui inflige 30 dégâts | [out_of_zone.tscn](../level_objects/out_of_zone/out_of_zone.tscn), une zone `ContactDamage` depuis l'étape 6.5 (`out_of_zone.gd` avant) |
-| Téléporteur | Joue une animation, puis charge le niveau suivant. Depuis l'animation de téléportation ajoutée après la phase 8, le joueur s'arrête et glisse au centre du socle. Une colonne de lumière monte avec des étincelles, et le joueur s'y efface en 0,75 s : il brille, puis s'amincit en un trait. Pendant ce temps, il n'obéit plus aux commandes et ne subit aucun dégât. | [teleporter.gd](../level_objects/teleporter/teleporter.gd), [Player.teleport_from](../player/player.gd#L170) |
+| Téléporteur | Joue une animation, puis charge le niveau suivant. Depuis l'animation de téléportation ajoutée après la phase 8, le joueur s'arrête et glisse au centre du socle. Une colonne de lumière monte avec des étincelles, et le joueur s'y efface en 0,75 s : il brille, puis s'amincit en un trait. Pendant ce temps, il n'obéit plus aux commandes et ne subit aucun dégât. | [teleporter.gd](../level_objects/teleporter/teleporter.gd), [Player.teleport_from](../player/player.gd#L171) |
 
 Le joueur a 100 PV, affichés en haut à gauche. À 0, il clignote puis réapparaît au point de départ du niveau avec 100 PV. Il n'y a pas de *game over*, et la peinture posée reste en place.
 
@@ -127,6 +127,7 @@ Global (Node, global.gd) : état partagé, volumes, armes, pause, navigation
 ├── SceneLoader (Node2D, scene_loader.gd) : contient le niveau courant
 │   └── LevelN (Node2D ; depuis l'étape 7.1, `level.gd`, hérite de `level_base.tscn` ; depuis l'étape 8.4, construit à partir de `levels/data/level_N.json`)
 │       ├── WorldEnvironment : glow 2D
+│       ├── Lighting, PostProcess : pénombre, ombres, lumières et image finale (ajoutés après la phase 8, voir 3.7)
 │       ├── Player (CharacterBody2D, player.gd ; depuis l'étape 7.2, avec `Controls` et `Sprite` (`player_controls.gd`, `player_animator.gd`))
 │       │   ├── Camera2D : limites propres à chaque niveau
 │       │   └── Weapon (RayCast2D, laser.gd) : 4 Line2D et 4 bras, un par couleur (un seul de chaque depuis l'étape 5.2)
@@ -164,9 +165,9 @@ flowchart LR
 | Chemin absolu `get_node("/root/Global")` | 10 scripts : player, laser, slime, stand, teleporter, title_screen, pause, settings, credits, level_end |
 | Appels directs au HUD (`_global.ui.set_life`, `set_weapon`, `show_text`). Depuis l'étape 4.2, le HUD écoute les signaux de `GameState`. | [player.gd](../player/player.gd), [laser.gd](../player/laser_weapon.gd), [stand.gd](../level_objects/stand/stand.gd) |
 | Test de type `body is Player` dans les zones de contact | death_object, out_of_zone, barrières, boutons, slime, stand, teleporter. Depuis l'étape 6.5, les pièges et le slime passent par [contact_damage.gd](../components/contact_damage.gd). |
-| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:73](../player/player.gd#L73), [laser.gd:25](../player/laser_weapon.gd#L25) |
+| Groupe `paint_platforms` pour trouver la couche peignable | [player.gd:74](../player/player.gd#L74), [laser.gd:31](../player/laser_weapon.gd#L31) |
 | Signal `status_changed(bool)` des boutons, relié à `toggle_laser` des barrières dans chaque niveau. Depuis l'étape 6.2, chaque bouton a la liste `targets` de ses barrières ; depuis l'étape 8.4, ce sont les liens (`links`) des fichiers de niveau. | `[connection]` dans les fichiers `Level*.tscn` ; depuis l'étape 8.4, [levels/data/](../levels/data/level_1.json) |
-| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. | [laser.gd:39-44](../player/laser_weapon.gd#L39-L44) |
+| Le laser teste le type de ce qu'il touche : `WallButton`, puis `Slime`, sinon il peint. Depuis l'étape 5.3, il appelle la méthode `on_laser_hit` de sa cible. | [laser.gd:47-52](../player/laser_weapon.gd#L47-L52) |
 | Pistes d'animation qui appellent des méthodes | `Teleporter.teleport()`, `LevelEnd.end()` |
 
 ### 3.4 La peinture
@@ -177,12 +178,12 @@ Les tuiles peignables sont dans la source 0 du tileset `CaveTileSet.tres`. L'atl
 
 - **Lire une couleur :** [`PaintTiles.get_color`](../paint/paint_tiles.gd#L26) divise la coordonnée x de la tuile dans l'atlas par 3.
 - **Peindre :** [`PaintTiles.paint_hit`](../paint/paint_tiles.gd#L39) déplace la tuile vers le bloc de la nouvelle couleur. Elle garde sa forme (position dans le bloc) et ses retournements.
-- **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L213) appelle l'effet (`PaintEffect`) de la peinture touchée.
+- **Effets sur le joueur :** à chaque image de physique, `Player._get_surface` lit la tuile sous les pieds du joueur, ou au-dessus de sa tête pour le rouge, puis applique l'effet de la couleur. Depuis l'étape 5.4, [`Player._apply_paint`](../player/player.gd#L215) appelle l'effet (`PaintEffect`) de la peinture touchée.
 - **Collisions :** le tileset a deux couches physiques. Les tuiles peignables sont sur les calques 1, 2 et 3 (masque 7). Le terrain est sur les calques 1 et 3 (masque 5). Ces calques n'ont pas de nom dans `project.godot`.
 
 ### 3.5 Physique du joueur
 
-- **Gravité :** elle est ajoutée à chaque image de physique, sans facteur `delta` : `velocity.y += gravity * 10` ([player.gd:90](../player/player.gd#L90)). À 60 images par seconde, cela fait 600 px/s². Depuis l'étape 7.3, `GamePhysics.GRAVITY` vaut 600 px/s² et il est multiplié par `delta`.
+- **Gravité :** elle est ajoutée à chaque image de physique, sans facteur `delta` : `velocity.y += gravity * 10` ([player.gd:91](../player/player.gd#L91)). À 60 images par seconde, cela fait 600 px/s². Depuis l'étape 7.3, `GamePhysics.GRAVITY` vaut 600 px/s² et il est multiplié par `delta`.
 - **Freinage :** des `lerp` à facteur fixe (0,1, 0,3, 0,05) sont appliqués à chaque image.
 - **Vitesse et saut :** ils varient entre des bornes en constantes (`MIN_SPEED`/`MAX_SPEED`, `MIN_JUMP_FORCE`/`MAX_JUMP_FORCE`).
 - **Élan (ajouté après la phase 8) :** la course part à 40 % de sa vitesse et l'atteint en 0,3 s, puis recommence après un demi-tour. Avant, elle était immédiate. Les exports `run_start` et `run_up_time` le règlent. Un saut à l'arrêt doit encore franchir 5 tuiles (69 px), car les niveaux en ont besoin : il porte à 70 px, contre 85 px avec de l'élan.
@@ -206,6 +207,39 @@ paintrunner.exe  build Windows de 2021 (Godot 3.3), 42 Mo
 ```
 
 L'étape 3.1 de la roadmap a réorganisé ces fichiers par fonctionnalité (voir le [README](../README.md#project-layout)). Les liens de ce document pointent vers les nouveaux emplacements.
+
+### 3.7 Lumières et shaders
+
+Ajoutés après la phase 8. Les grottes sont dans la pénombre, éclairées par la peinture, les lasers, les cristaux et une lueur autour du joueur. Les lumières ne changent rien aux règles du jeu : les slimes suivent les mêmes trajectoires qu'avant.
+
+| Élément | Rôle | Fichier |
+| --- | --- | --- |
+| `Glow` | Lumière douce que les objets partagent : une `PointLight2D`, avec un halo dans l'air et une pulsation. `stretch` l'étire le long d'un segment, `fade_to` change sa force. | [glow.gd](../lighting/glow.gd) |
+| `LevelLighting` | Ambiance d'un niveau, dans le nœud `Lighting` de la scène de base : assombrit la grotte (`ambient`), crée les ombres, éclaire les tuiles lumineuses et fait flotter la poussière. | [level_lighting.gd](../lighting/level_lighting.gd) |
+| `PaintGlow` | Lumière de la peinture : une `Glow` par groupe de 4 colonnes, par rangée et par couleur. Elle suit la couche peignable quand le joueur la repeint. | [paint_glow.gd](../lighting/paint_glow.gd) |
+| `TerrainShadows` | Ombres de la roche : un occulteur par côté, 9 px à l'intérieur, pour que le bord reste éclairé. Seule la lumière du joueur projette des ombres. | [terrain_shadows.gd](../lighting/terrain_shadows.gd) |
+| `PostProcess` | Dernière retouche de l'image, sous le HUD : vignette, contraste, ombres violettes, léger décalage des couleurs sur les bords. Cachée dans l'éditeur, où elle couvrirait le niveau. | [post_process.gd](../lighting/post_process.gd) |
+
+Les shaders sont dans `assets/shaders/` :
+
+- [tiles.gdshader](../assets/shaders/tiles.gdshader) donne du relief à la roche et fait briller la peinture, les cristaux et les champignons malgré la pénombre ;
+- [background.gdshader](../assets/shaders/background.gdshader), [mist.gdshader](../assets/shaders/mist.gdshader) et [light_shafts.gdshader](../assets/shaders/light_shafts.gdshader) habillent le fond : brume selon la profondeur, nappes qui dérivent, rayons de lumière ;
+- [beam.gdshader](../assets/shaders/beam.gdshader) dessine le laser du joueur et les barrières : cœur blanc, bords colorés, pulsations ;
+- [post_process.gdshader](../assets/shaders/post_process.gdshader) applique la retouche finale.
+
+Les lumières renseignent aussi le joueur :
+
+- un slime calme luit en vert, un slime qui poursuit le joueur en rouge ;
+- un bouton passe du turquoise au rouge quand il est actif ;
+- un socle s'éteint quand son laser est ramassé ;
+- une barrière coupée n'éclaire plus.
+
+Pour régler ou étendre le système :
+
+- **Lumière d'une peinture :** export `glow_color` de son `PaintType`.
+- **Tuile lumineuse :** donnée personnalisée `glow` du tileset, dont l'alpha donne la force. Les autres tuiles gardent le noir par défaut.
+- **Pénombre :** export `ambient` du nœud `Lighting`. Elle s'applique au lancement du jeu : dans l'éditeur, le niveau reste clair.
+- **Limite du moteur :** un élément 2D reçoit 16 lumières au plus. Les tuiles sont donc dessinées par carrés de 8 (`rendering_quadrant_size`). Un niveau entièrement repeint d'une couleur ne dépasse pas 14 lumières par carré, ce que le test de fumée vérifie. Un damier de quatre couleurs pourrait la dépasser : quelques lumières manqueraient alors sur la roche.
 
 ## 4. Diagnostic du code
 
@@ -263,7 +297,7 @@ Les effets de couleur partagent cinq variables d'état (`_sticky`, `_on_gravity_
 
 La phase 2 de la roadmap traite ce point.
 
-**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L82-L96) et [slime.gd:90](../enemies/slime/slime.gd#L90). Changer `physics_ticks_per_second` changerait donc le comportement du jeu. L'étape 7.3 les a exprimés par seconde : à 30 et 120 images par seconde, la course sur le bleu et le rebond sur le vert restent à moins de 8 % de leur valeur à 60, alors que le rebond variait avant du simple au double.
+**F7. La physique dépend de la fréquence des images.** La gravité et les freinages sont appliqués par image, sans `delta`, dans [player.gd](../player/player.gd#L83-L97) et [slime.gd:95](../enemies/slime/slime.gd#L95). Changer `physics_ticks_per_second` changerait donc le comportement du jeu. L'étape 7.3 les a exprimés par seconde : à 30 et 120 images par seconde, la course sur le bleu et le rebond sur le vert restent à moins de 8 % de leur valeur à 60, alors que le rebond variait avant du simple au double.
 
 **F8. Chaque niveau recopie la même structure.** Chaque niveau redéclare son `Environment`, sa caméra, le `ParallaxBackground`, l'`OutOfZone` et le joueur. L'étape 7.1 a regroupé ces nœuds dans [level_base.tscn](../levels/level_base.tscn), dont les niveaux héritent. Le point de réapparition est saisi deux fois (`Player.respawn_point` et `OutOfZone.respawn_point`) ; depuis l'étape 6.5, la zone hors-jeu reprend celui du joueur, et depuis l'étape 7.1, un marqueur `Spawn` le donne au joueur. L'ordre des niveaux est réparti entre les téléporteurs (`teleport_to`) ; l'étape 4.3 l'a centralisé dans `levels/level_sequence.tres`. Les niveaux 1, 2 et 3 contiennent des couches `TileMapLayer` vides (`TileMap`, `Traps`, `Traps2`). Depuis l'étape 8.3, [level_builder.gd](../levels/level_builder.gd) peut remplir cette base à partir d'un fichier de niveau.
 
@@ -324,12 +358,12 @@ Ces défauts existaient déjà dans la version de 2021, sauf mention contraire. 
 | D1 | Après un changement de niveau, le HUD affiche le dernier laser choisi, mais le nouveau joueur repart avec le laser bleu. **Corrigé après l'étape 4.2 :** le laser choisi est gardé dans `GameState`, et le joueur du niveau suivant le reprend. La barre de vie suit aussi le nouveau joueur, et le HUD n'affiche plus de laser après un retour au titre. | [laser.gd](../player/laser_weapon.gd) : le HUD n'est mis à jour que dans `change_weapon` |
 | D2 | Deux messages de tutoriel rapprochés : le minuteur du premier masque le second trop tôt. **Corrigé après l'étape 4.2 :** un nouveau message relance le minuteur de la boîte et se tape depuis le début. | [text_box.gd](../ui/hud/text_box.gd) |
 | D3 | Le HUD n'est jamais masqué : il reste visible sur l'écran de fin. Sur l'écran titre, les réglages et les crédits, seul le fond opaque de ces menus le cache. **Corrigé après l'étape 4.1 :** le HUD ne s'affiche que pendant un niveau joué. | `UI` n'est masqué nulle part (`Global.tscn`, `Global.restart`) |
-| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. **Corrigé après l'étape 7.4 :** l'export `speed` est remplacé par `patrol_speed` (40) et `chase_speed` (60), que le slime utilise. Aucun niveau ne réglait la vitesse : les niveaux ne changent pas. | [slime.gd:82-86](../enemies/slime/slime.gd#L82-L86) |
+| D4 | La vitesse exportée du slime est ignorée : elle est écrasée par 40 ou 60 à chaque image. **Corrigé après l'étape 7.4 :** l'export `speed` est remplacé par `patrol_speed` (40) et `chase_speed` (60), que le slime utilise. Aucun niveau ne réglait la vitesse : les niveaux ne changent pas. | [slime.gd:87-91](../enemies/slime/slime.gd#L87-L91) |
 | D5 | On peut mettre le jeu en pause sur l'écran de fin. **Corrigé après l'étape 4.1 :** la pause n'est possible que pendant un niveau joué. | `Global._process` ; depuis l'étape 4.1, [scene_router.gd](../autoload/scene_router.gd) |
 | D6 | Les particules et les sons ponctuels ne sont jamais libérés. Ceux ajoutés à la racine de l'arbre (sons de rebond et d'éclaboussure, particules de peinture) s'accumulent pendant toute la session. **Sans objet, erreur d'analyse :** chaque scène d'effet se libérait au bout d'1 s, par une piste de son animation qui appelle `queue_free`, et ce dès le projet de 2021. L'étape 6.6 a remplacé ces animations par le composant `OneShotEffect`, et le test automatique vérifie que les effets sont libérés. | [one_shot_effect.gd](../components/one_shot_effect.gd) ; avant l'étape 6.6, l'`AnimationPlayer` de chaque scène de `effects/` |
 | D7 | Le minuteur d'invincibilité n'est pas en `one_shot` : il se redéclenche toutes les secondes. C'est sans effet visible. **Corrigé après l'étape 6.4 :** le minuteur du composant `Health` s'arrête à la fin de l'invincibilité. | `Player.tscn` ; depuis l'étape 6.4, [health.gd](../components/health.gd) |
 | D8 | Les réglages (volumes, plein écran) ne sont pas sauvegardés, et le jeu repasse en plein écran à chaque lancement. **Corrigé après l'étape 4.1 :** ils sont enregistrés dans `user://settings.cfg` à la fermeture du menu des réglages. | `Global._ready` ; depuis l'étape 4.1, [settings.gd](../autoload/settings.gd) |
-| D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. **Corrigé après l'étape 7.2 :** le joueur n'est pas encore libéré, mais retiré de l'arbre : `SceneRouter` retire l'ancien niveau tout de suite et ne le libère qu'en fin d'image. Si un minuteur du clignotement ou de la réapparition expire dans cette image, `get_tree()` est nul et le script s'arrête sur une erreur. Le clignotement et la mort s'arrêtent maintenant quand le joueur a quitté l'arbre. | [player.gd:191-209](../player/player.gd#L191-L209), [hit_flash.gd](../components/hit_flash.gd) |
-| D10 | Si le joueur passe d'une case violette à une case verte, le rebond sur le vert inverse la gravité, comme un saut depuis le violet. Le joueur note la peinture de son sol à la fin de chaque image, après les effets. Quand l'effet vert le fait rebondir, `jump()` voit donc encore la peinture violette de l'image précédente, et c'est l'effet violet qui reçoit le saut. Le cas se produit aussi en tombant d'un bord violet sur du vert, sans sauter. **Corrigé après la phase 8, à la demande :** la peinture du sol est notée avant les effets, et le rebond part du vert. Une trace de 900 images où le joueur saute depuis le violet puis évolue en gravité inversée est identique avant et après la correction. | Le drapeau `_on_gravity_cell` du `player.gd` d'origine ; depuis l'étape 5.4, `_floor_paint` dans [player.gd:213-218](../player/player.gd#L213-L218) |
+| D9 | Si le niveau change pendant l'animation de mort, la suite des `await` de `Player.die()` reprend sur un nœud libéré. Ce cas n'a pas été observé. **Corrigé après l'étape 7.2 :** le joueur n'est pas encore libéré, mais retiré de l'arbre : `SceneRouter` retire l'ancien niveau tout de suite et ne le libère qu'en fin d'image. Si un minuteur du clignotement ou de la réapparition expire dans cette image, `get_tree()` est nul et le script s'arrête sur une erreur. Le clignotement et la mort s'arrêtent maintenant quand le joueur a quitté l'arbre. | [player.gd:193-211](../player/player.gd#L193-L211), [hit_flash.gd](../components/hit_flash.gd) |
+| D10 | Si le joueur passe d'une case violette à une case verte, le rebond sur le vert inverse la gravité, comme un saut depuis le violet. Le joueur note la peinture de son sol à la fin de chaque image, après les effets. Quand l'effet vert le fait rebondir, `jump()` voit donc encore la peinture violette de l'image précédente, et c'est l'effet violet qui reçoit le saut. Le cas se produit aussi en tombant d'un bord violet sur du vert, sans sauter. **Corrigé après la phase 8, à la demande :** la peinture du sol est notée avant les effets, et le rebond part du vert. Une trace de 900 images où le joueur saute depuis le violet puis évolue en gravité inversée est identique avant et après la correction. | Le drapeau `_on_gravity_cell` du `player.gd` d'origine ; depuis l'étape 5.4, `_floor_paint` dans [player.gd:215-220](../player/player.gd#L215-L220) |
 | D11 | Chaque slime part dans le sens opposé à son réglage `direction`. Sa zone de contact détecte son propre corps à la première image, et le slime fait demi-tour comme s'il croisait un autre slime. **Non corrigé :** la correction changerait les trajectoires de tous les slimes. Il faudrait inverser leur `direction` dans les fichiers de niveau en même temps. | `_on_death_area_body_entered` dans [slime.gd](../enemies/slime/slime.gd) |
 | D12 | Le joueur, son bras et les slimes sont plus sombres que leurs dessins : le shader de clignotement multiplie la texture deux fois. Le défaut date du portage : dans Godot 4, `COLOR` contient déjà la texture au début de `fragment()`. **Corrigé avant l'ajout des lumières.** | [flash.gdshader](../assets/shaders/flash.gdshader) |
